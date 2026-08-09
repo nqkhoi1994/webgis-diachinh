@@ -488,27 +488,26 @@
 
     // CHUYỂN ĐỔI TỌA ĐỘ VN-2000 -> MAP EPSG:3857
     function taoFeatureTuToaDo(strToaDo, ktt, muiChieu, idHoSo) {
-        if (!strToaDo || !strToaDo.trim()) return null;
-        
+        if (!strToaDo) return null;
         const scaleFactor = (muiChieu === '6' || muiChieu === 6) ? '0.9996' : '0.9999';
-        const projDef = `+proj=tmerc +lat_0=0 +lon_0=${ktt} +k=${scaleFactor} +x_0=500000 +y_0=0 +ellps=WGS84 +towgs84=-191.9,-39.3,-23.3,-0.009850,0.000286,-0.007365,-0.000003 +units=m +no_defs`;
-        proj4.defs("VN2000_CUSTOM", projDef);
+        const vn2000Def = `+proj=tmerc +lat_0=0 +lon_0=${ktt} +k=${scaleFactor} +x_0=500000 +y_0=0 +ellps=WGS84 +towgs84=-191.9041,-39.3032,-111.4503,-0.0092883,0.0097545,-0.0116906,0.0000000 +units=m +no_defs`;
+        proj4.defs("VN2000_CUSTOM", vn2000Def);
 
         const lines = strToaDo.trim().split('\n');
-        const listMapCoords = [];
-
+        const listWGS84 = [];
         lines.forEach(line => {
             const parts = line.split(/[, \t]+/).map(n => parseFloat(n.trim())).filter(n => !isNaN(n));
             if (parts.length >= 2) {
                 let x = parts[0], y = parts[1];
                 if (x < y) { const temp = x; x = y; y = temp; }
                 const wgs84 = proj4("VN2000_CUSTOM", "EPSG:4326", [y, x]);
-                listMapCoords.push(ol.proj.fromLonLat([wgs84[0], wgs84[1]]));
+                listWGS84.push(ol.proj.fromLonLat([wgs84[0], wgs84[1]]));
             }
         });
 
-        if (listMapCoords.length >= 3) {
-            const polygon = new ol.geom.Polygon([listMapCoords]);
+        if (listWGS84.length >= 3) {
+            if (listWGS84[0][0] !== listWGS84[listWGS84.length - 1][0] || listWGS84[0][1] !== listWGS84[listWGS84.length - 1][1]) listWGS84.push(listWGS84[0]);
+            const polygon = new ol.geom.Polygon([listWGS84]);
             const feature = new ol.Feature(polygon);
             feature.setId(idHoSo);
             return feature;
