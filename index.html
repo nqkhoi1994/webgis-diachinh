@@ -46,6 +46,7 @@
         .btn-upload { background: #198754; color: white; padding: 4px 8px; border-radius: 4px; font-size: 11px; cursor: pointer; border: none; font-weight: bold; }
         
         .btn-submit { width: 100%; background: #0d6efd; color: white; border: none; padding: 9px; border-radius: 4px; font-weight: bold; cursor: pointer; margin-top: 8px; font-size: 13px; }
+        .btn-submit:disabled { background: #6c757d; cursor: not-allowed; }
         .btn-reset { width: 100%; background: #6c757d; color: white; border: none; padding: 6px; border-radius: 4px; margin-top: 5px; cursor: pointer; font-size: 12px; }
         
         .map-switch { position: absolute; top: 10px; right: 10px; z-index: 1000; background: rgba(255,255,255,0.95); padding: 6px 10px; border-radius: 5px; font-size: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
@@ -291,7 +292,7 @@
                     </div>
                 </div>
                 
-                <button type="button" class="btn-submit" onclick="luuHoSo()">💾 Lưu hồ sơ địa chính</button>
+                <button type="button" class="btn-submit" id="btn-luu-ho-so" onclick="luuHoSo()">💾 Lưu hồ sơ địa chính</button>
                 <button type="button" class="btn-reset" onclick="xoaForm()">➕ Làm mới Form nhập liệu</button>
             </div>
         </div>
@@ -311,6 +312,7 @@
                 <button type="button" class="tool-btn" id="btn-measure-area" data-allow="admin,ky_thuat" onclick="toggleMeasure('Polygon')">📐 Đo diện tích</button>
                 <button type="button" class="tool-btn" onclick="fitAllFeatures()">🔍 Zoom toàn bộ vị trí</button>
                 <button type="button" class="tool-btn tool-btn-gps" onclick="dinhViGpsHienTai()">📍 Vị trí GPS của tôi</button>
+                <button type="button" class="tool-btn" style="background:#e7f1ff; color:#0a58ca; border-color:#b6d4fe;" onclick="taiHoSoTuSupabase()">🔄 Đồng bộ</button>
             </div>
 
             <div class="map-switch">
@@ -386,26 +388,75 @@
     </div>
 </div>
 
-<!-- Client Supabase -->
-<script src="supabase-client.js"></script>
+<!-- Client Supabase (khớp tên file supaBase-client.js trên GitHub) -->
+<script src="supaBase-client.js"></script>
 
 <script>
     let currentFilterStatus = 'all';
-
-    // DỮ LIỆU MẪU
-    let danhSachHoSoData = JSON.parse(localStorage.getItem('danhSachHoSoData')) || [
-        {
-            id: 'VH-09-08-2026-01',
-            maXa: 'VH',
-            soTo: '12', soThua: '45', chuDat: 'Nguyễn Văn Sử', cccd: '089012345678', sdt: '0912345678',
-            diaChi: 'Ấp Vĩnh Chánh, xã Vĩnh Hòa, Tỉnh An Giang', mucDich: 'ONT', mucDichChinhLy: 'Cấp đổi GCN', dienTich: '100',
-            trangThai: '1', kinhTuyen: '104.5', muiChieu: '3', 
-            toaDo: '1195120.5, 515230.1\n1195150.2, 515280.4\n1195110.8, 515300.6\n1195080.3, 515250.2'
-        }
-    ];
-
+    let danhSachHoSoData = [];
     let currentSelectedHoSoId = null;
     let customTemplates = [];
+
+    // CHUYỂN ĐỔI DỮ LIỆU GIỮA SUPABASE VÀ GIAO DIỆN
+    function mapRowFromDb(row) {
+        return {
+            id: row.id,
+            maXa: row.ma_xa || 'VH',
+            soTo: row.so_to || '',
+            soThua: row.so_thua || '',
+            chuDat: row.chu_dat || '',
+            cccd: row.cccd || '',
+            sdt: row.sdt || '',
+            diaChi: row.dia_chi || '',
+            mucDich: row.muc_dich || 'ONT',
+            mucDichChinhLy: row.muc_dich_chinh_ly || 'Chuyển nhượng',
+            dienTich: row.dien_tich || '0',
+            kinhTuyen: row.kinh_tuyen || '104.5',
+            muiChieu: row.mui_chieu || '3',
+            toaDo: row.toa_do || '',
+            trangThai: row.trang_thai || '1'
+        };
+    }
+
+    function mapRowToDb(hs) {
+        return {
+            id: hs.id,
+            ma_xa: hs.maXa,
+            so_to: hs.soTo,
+            so_thua: hs.soThua,
+            chu_dat: hs.chuDat,
+            cccd: hs.cccd,
+            sdt: hs.sdt,
+            dia_chi: hs.diaChi,
+            muc_dich: hs.mucDich,
+            muc_dich_chinh_ly: hs.mucDichChinhLy,
+            dien_tich: hs.dienTich,
+            kinh_tuyen: hs.kinhTuyen,
+            mui_chieu: hs.muiChieu,
+            toa_do: hs.toaDo,
+            trang_thai: hs.trangThai,
+            nguoi_tao: window.currentUserProfile?.id || null,
+            updated_at: new Date().toISOString()
+        };
+    }
+
+    // TẢI DANH SÁCH HỒ SƠ DÙNG CHUNG TỪ SUPABASE
+    async function taiHoSoTuSupabase() {
+        const { data, error } = await sbClient
+            .from('ho_so_dia_chinh')
+            .select('*')
+            .order('updated_at', { ascending: false });
+
+        if (error) {
+            alert('Lỗi đồng bộ dữ liệu từ Supabase: ' + error.message);
+            return;
+        }
+
+        danhSachHoSoData = (data || []).map(mapRowFromDb);
+        capNhatMaHoSoInput();
+        veTatCaThuaDat();
+        hienThiDanhSachHoSo();
+    }
 
     // ĐĂNG NHẬP & ĐĂNG XUẤT SUPABASE
     async function xuLyDangNhap() {
@@ -435,7 +486,8 @@
 
         const ok = await initAuthAndPermissions();
         if (ok) {
-            hienThiDanhSachHoSo();
+            await taiHoSoTuSupabase();
+            setTimeout(() => { fitAllFeatures(); }, 300);
         }
     }
 
@@ -598,8 +650,6 @@
     function fitAllFeatures() {
         if (vectorSource.getFeatures().length > 0) {
             map.getView().fit(vectorSource.getExtent(), { padding: [60, 60, 60, 60], duration: 800 });
-        } else {
-            alert("Chưa có hồ sơ nào có dữ liệu tọa độ VN-2000 trên bản đồ!");
         }
     }
 
@@ -616,8 +666,8 @@
         );
     }
 
-    // LƯU HỒ SƠ
-    function luuHoSo() {
+    // LƯU & ĐỒNG BỘ HỒ SƠ LÊN SUPABASE
+    async function luuHoSo() {
         const role = window.currentUserProfile?.role;
         const id = document.getElementById('hoSoId').value;
         const isEdit = document.getElementById('hoSoId').getAttribute('data-edit-mode') === 'true';
@@ -645,18 +695,24 @@
             trangThai: document.getElementById('trangThaiHoSo').value
         };
 
-        if (isEdit) {
-            const index = danhSachHoSoData.findIndex(item => item.id === id);
-            if (index !== -1) danhSachHoSoData[index] = hsData;
-        } else {
-            danhSachHoSoData.unshift(hsData);
+        const btnSave = document.getElementById('btn-luu-ho-so');
+        btnSave.disabled = true;
+        btnSave.textContent = '⏳ Đang lưu lên Supabase...';
+
+        const { error } = await sbClient
+            .from('ho_so_dia_chinh')
+            .upsert(mapRowToDb(hsData), { onConflict: 'id' });
+
+        btnSave.disabled = false;
+        btnSave.textContent = '💾 Lưu hồ sơ địa chính';
+
+        if (error) {
+            alert('Lỗi lưu hồ sơ lên Supabase: ' + error.message);
+            return;
         }
 
-        localStorage.setItem('danhSachHoSoData', JSON.stringify(danhSachHoSoData));
-        veTatCaThuaDat();
+        await taiHoSoTuSupabase();
         xoaForm();
-        hienThiDanhSachHoSo();
-        
         setTimeout(() => { chonHoSo(id, true); }, 200);
     }
 
@@ -712,29 +768,43 @@
         }
     }
 
-    function chuyenTrangThaiTiepTheo(id, event) {
+    async function chuyenTrangThaiTiepTheo(id, event) {
         event.stopPropagation();
         const hs = danhSachHoSoData.find(item => item.id === id);
-        if (hs) {
-            let next = parseInt(hs.trangThai || '1') + 1;
-            if (next > 4) next = 1;
-            hs.trangThai = next.toString();
-            localStorage.setItem('danhSachHoSoData', JSON.stringify(danhSachHoSoData));
-            hienThiDanhSachHoSo();
+        if (!hs) return;
+
+        let next = parseInt(hs.trangThai || '1') + 1;
+        if (next > 4) next = 1;
+
+        const { error } = await sbClient
+            .from('ho_so_dia_chinh')
+            .update({ trang_thai: next.toString(), updated_at: new Date().toISOString() })
+            .eq('id', id);
+
+        if (error) {
+            alert('Lỗi cập nhật trạng thái: ' + error.message);
+            return;
         }
+        await taiHoSoTuSupabase();
     }
 
-    function xoaHoSo(id, event) {
+    async function xoaHoSo(id, event) {
         event.stopPropagation();
         if (window.currentUserProfile?.role !== 'admin') {
             alert('Chỉ tài khoản Quản trị (ADMIN) mới có quyền xóa hồ sơ!');
             return;
         }
         if (confirm(`Bạn có chắc muốn xóa hồ sơ ${id}?`)) {
-            danhSachHoSoData = danhSachHoSoData.filter(hs => hs.id !== id);
-            localStorage.setItem('danhSachHoSoData', JSON.stringify(danhSachHoSoData));
-            veTatCaThuaDat();
-            hienThiDanhSachHoSo();
+            const { error } = await sbClient
+                .from('ho_so_dia_chinh')
+                .delete()
+                .eq('id', id);
+
+            if (error) {
+                alert('Lỗi xóa hồ sơ trên Supabase: ' + error.message);
+                return;
+            }
+            await taiHoSoTuSupabase();
         }
     }
 
@@ -962,18 +1032,16 @@
     function exportToCSV() { alert("Đã xuất danh sách ra file CSV!"); }
     function exportToGeoJSON() { alert("Đã xuất lớp không gian ra GeoJSON!"); }
 
-    // KHỞI TẠO HỆ THỐNG & KIỂM TRA ĐĂNG NHẬP
+    // KHỞI TẠO HỆ THỐNG, KIỂM TRA ĐĂNG NHẬP & TẢI DỮ LIỆU TỪ SUPABASE
     window.addEventListener('DOMContentLoaded', async () => {
         capNhatHienThiForm('1');
         capNhatMaHoSoInput();
-        veTatCaThuaDat();
-        hienThiDanhSachHoSo();
 
         const isLoggedIn = await initAuthAndPermissions();
         if (isLoggedIn) {
-            hienThiDanhSachHoSo();
+            await taiHoSoTuSupabase();
+            setTimeout(() => { fitAllFeatures(); }, 300);
         }
-        setTimeout(() => { fitAllFeatures(); }, 400);
     });
 </script>
 </body>
