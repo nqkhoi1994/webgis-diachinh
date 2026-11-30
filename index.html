@@ -875,7 +875,7 @@
 
     // QUẢN LÝ MẪU IN WORD (.DOCX)
     function themMauInMoi() {
-        if (window.currentUserProfile?.role !== 'admin') {
+        if (!['admin', 'ky_thuat'].includes(window.currentUserProfile?.role)) {
             alert('Chỉ tài khoản Quản trị (ADMIN) mới được thêm mẫu Word!');
             return;
         }
