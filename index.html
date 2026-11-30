@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hệ thống WebGIS Quản lý Hồ sơ Địa chính & Đo đạc</title>
+    <!-- Supabase JS v2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- OpenLayers CSS & JS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@v7.3.0/ol.css">
     <script src="https://cdn.jsdelivr.net/npm/ol@v7.3.0/dist/ol.js"></script>
@@ -27,8 +29,11 @@
         
         .table-container { flex: 0.9; background: #fff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); display: flex; flex-direction: column; overflow: hidden; }
         
-        .panel-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0d6efd; padding-bottom: 5px; margin-bottom: 10px; }
-        .panel-header h3 { margin: 0; font-size: 15px; color: #1a252f; text-transform: uppercase; }
+        .panel-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0d6efd; padding-bottom: 5px; margin-bottom: 10px; gap: 6px; flex-wrap: wrap; }
+        .panel-header h3 { margin: 0; font-size: 14px; color: #1a252f; text-transform: uppercase; }
+        .header-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .user-badge { background: #e7f1ff; color: #0a58ca; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; }
+        .btn-logout { background: #dc3545; color: white; border: none; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; cursor: pointer; }
         .btn-toggle-form { background: #6c757d; color: white; border: none; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; cursor: pointer; }
 
         .form-row { display: flex; gap: 10px; margin-bottom: 10px; }
@@ -99,9 +104,34 @@
         .template-item label { cursor: pointer; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; flex: 1; }
         .btn-del-tpl { color: #dc3545; cursor: pointer; font-weight: bold; font-size: 16px; padding: 0 5px; border: none; background: none; }
         .btn-del-tpl:hover { color: #a71d2a; }
+
+        /* MODAL ĐĂNG NHẬP NHÂN VIÊN */
+        #login-modal { display: flex; position: fixed; inset: 0; z-index: 9999; background: rgba(15, 23, 42, 0.8); align-items: center; justify-content: center; padding: 16px; }
+        .login-card { width: 100%; max-width: 370px; background: #fff; padding: 24px; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        .login-card h3 { margin: 0 0 6px; font-size: 18px; color: #1a252f; }
+        .login-card p { margin: 0 0 16px; font-size: 12px; color: #6c757d; }
+        .login-card label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: #333; }
+        .login-card input { width: 100%; padding: 9px 10px; margin-bottom: 12px; border: 1px solid #ccc; border-radius: 5px; font-size: 13px; }
+        .login-btn { width: 100%; padding: 10px; background: #0d6efd; color: #fff; border: none; border-radius: 5px; font-weight: bold; font-size: 14px; cursor: pointer; }
+        .login-btn:hover { background: #0b5ed7; }
+        #login-error { color: #dc3545; font-size: 12px; margin-top: 10px; min-height: 16px; }
     </style>
 </head>
 <body>
+
+<!-- MODAL ĐĂNG NHẬP -->
+<div id="login-modal">
+    <div class="login-card">
+        <h3>🔐 Đăng nhập WebGIS Địa chính</h3>
+        <p>Sử dụng tài khoản nhân viên do quản trị viên cấp</p>
+        <label for="login-email">Email nhân viên</label>
+        <input type="email" id="login-email" placeholder="nhanvien@domain.com" autocomplete="username">
+        <label for="login-password">Mật khẩu</label>
+        <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password">
+        <button type="button" class="login-btn" id="btn-login-submit" onclick="xuLyDangNhap()">Đăng nhập</button>
+        <div id="login-error"></div>
+    </div>
+</div>
 
 <div class="container">
     <!-- PANEL TRÁI -->
@@ -109,7 +139,11 @@
         <div>
             <div class="panel-header">
                 <h3>THÔNG TIN HỒ SƠ ĐỊA CHÍNH</h3>
-                <button class="btn-toggle-form" onclick="toggleForm(this)">▲ Thu gọn form</button>
+                <div class="header-actions">
+                    <span id="user-info-badge" class="user-badge">Chưa đăng nhập</span>
+                    <button type="button" class="btn-logout" onclick="xuLyDangXuat()">Đăng xuất</button>
+                    <button type="button" class="btn-toggle-form" onclick="toggleForm(this)">▲ Thu gọn form</button>
+                </div>
             </div>
             
             <div id="formContent">
@@ -136,7 +170,7 @@
                         </div>
                     </div>
 
-                    <!-- THAY ĐỔI 1: VỊ TRÍ SỐ TỜ / SỐ THỬA ĐƯỢC ĐẶT NAY DƯỚI MÃ HỒ SƠ (Hiển thị khi Trạng thái >= 3) -->
+                    <!-- VỊ TRÍ SỐ TỜ / SỐ THỬA (Hiển thị khi Trạng thái >= 3) -->
                     <div id="sec-to-thua" style="display: none;">
                         <div class="form-row">
                             <div class="form-group"><label>Số tờ BĐ</label><input type="text" id="soTo" placeholder="Số tờ"></div>
@@ -161,7 +195,6 @@
                 <!-- BƯỚC 2: ĐO VẼ & TỌA ĐỘ (Hiển thị khi Trạng thái >= 2) -->
                 <div id="sec-do-ve" style="display: none;">
                     <div class="form-row">
-                        <!-- THAY ĐỔI 3: DANH SÁCH MỤC ĐÍCH SỬ DỤNG ĐẤT ĐẦY ĐỦ THEO QUY ĐỊNH -->
                         <div class="form-group">
                             <label>Mục đích SD</label>
                             <select id="mucDich">
@@ -207,7 +240,6 @@
                             </select>
                         </div>
 
-                        <!-- THAY ĐỔI 2: MỤC ĐÍCH CHỈNH LÝ ĐẦY ĐỦ THEO QUY ĐỊNH ĐỊA CHÍNH -->
                         <div class="form-group">
                             <label>Mục đích chỉnh lý</label>
                             <select id="mucDichChinhLy">
@@ -249,7 +281,7 @@
                         </div>
                     </div>
                     
-                    <div class="form-group">
+                    <div class="form-group" data-allow="admin,ky_thuat">
                         <div class="upload-box">
                             <label>Tọa độ VN-2000 (X, Y)</label>
                             <button type="button" class="btn-upload" onclick="document.getElementById('fileInput').click()">📁 Tải Tọa độ (.txt/.csv)</button>
@@ -259,8 +291,8 @@
                     </div>
                 </div>
                 
-                <button class="btn-submit" onclick="luuHoSo()">💾 Lưu hồ sơ địa chính</button>
-                <button class="btn-reset" onclick="xoaForm()">➕ Làm mới Form nhập liệu</button>
+                <button type="button" class="btn-submit" onclick="luuHoSo()">💾 Lưu hồ sơ địa chính</button>
+                <button type="button" class="btn-reset" onclick="xoaForm()">➕ Làm mới Form nhập liệu</button>
             </div>
         </div>
 
@@ -274,11 +306,11 @@
     <div class="right-panel">
         <div class="map-container">
             <div class="map-tools">
-                <button class="tool-btn active" id="btn-select" onclick="toggleMeasure('none')">👆 Chọn thửa</button>
-                <button class="tool-btn" id="btn-measure-len" onclick="toggleMeasure('LineString')">📏 Đo chiều dài</button>
-                <button class="tool-btn" id="btn-measure-area" onclick="toggleMeasure('Polygon')">📐 Đo diện tích</button>
-                <button class="tool-btn" onclick="fitAllFeatures()">🔍 Zoom toàn bộ vị trí</button>
-                <button class="tool-btn tool-btn-gps" onclick="dinhViGpsHienTai()">📍 Vị trí GPS của tôi</button>
+                <button type="button" class="tool-btn active" id="btn-select" onclick="toggleMeasure('none')">👆 Chọn thửa</button>
+                <button type="button" class="tool-btn" id="btn-measure-len" data-allow="admin,ky_thuat" onclick="toggleMeasure('LineString')">📏 Đo chiều dài</button>
+                <button type="button" class="tool-btn" id="btn-measure-area" data-allow="admin,ky_thuat" onclick="toggleMeasure('Polygon')">📐 Đo diện tích</button>
+                <button type="button" class="tool-btn" onclick="fitAllFeatures()">🔍 Zoom toàn bộ vị trí</button>
+                <button type="button" class="tool-btn tool-btn-gps" onclick="dinhViGpsHienTai()">📍 Vị trí GPS của tôi</button>
             </div>
 
             <div class="map-switch">
@@ -291,17 +323,17 @@
 
         <div class="table-container">
             <div class="status-filter-bar">
-                <button class="filter-btn active" id="btn-filter-all" onclick="locTheoTrangThai('all', this)">📄 Tất cả <span class="badge" id="badge-all">0</span></button>
-                <button class="filter-btn" id="btn-filter-1" onclick="locTheoTrangThai('1', this)">🔵 1. Nhập mới <span class="badge" id="badge-1">0</span></button>
-                <button class="filter-btn" id="btn-filter-2" onclick="locTheoTrangThai('2', this)">🟡 2. Đang đo vẽ <span class="badge" id="badge-2">0</span></button>
-                <button class="filter-btn" id="btn-filter-3" onclick="locTheoTrangThai('3', this)">🟣 3. Xin số ký <span class="badge" id="badge-3">0</span></button>
-                <button class="filter-btn" id="btn-filter-4" onclick="locTheoTrangThai('4', this)">🟢 4. Đã có bản vẽ <span class="badge" id="badge-4">0</span></button>
+                <button type="button" class="filter-btn active" id="btn-filter-all" onclick="locTheoTrangThai('all', this)">📄 Tất cả <span class="badge" id="badge-all">0</span></button>
+                <button type="button" class="filter-btn" id="btn-filter-1" onclick="locTheoTrangThai('1', this)">🔵 1. Nhập mới <span class="badge" id="badge-1">0</span></button>
+                <button type="button" class="filter-btn" id="btn-filter-2" onclick="locTheoTrangThai('2', this)">🟡 2. Đang đo vẽ <span class="badge" id="badge-2">0</span></button>
+                <button type="button" class="filter-btn" id="btn-filter-3" onclick="locTheoTrangThai('3', this)">🟣 3. Xin số ký <span class="badge" id="badge-3">0</span></button>
+                <button type="button" class="filter-btn" id="btn-filter-4" onclick="locTheoTrangThai('4', this)">🟢 4. Đã có bản vẽ <span class="badge" id="badge-4">0</span></button>
             </div>
 
             <div class="search-bar">
                 <input type="text" id="searchInput" onkeyup="timKiemHoSo()" placeholder="🔍 Tìm nhanh mã hồ sơ, chủ đất, tờ/thửa...">
-                <button class="btn-export" onclick="exportToCSV()">📊 Xuất CSV</button>
-                <button class="btn-export" style="background:#0dcaf0; color:#000;" onclick="exportToGeoJSON()">🌍 Xuất GeoJSON</button>
+                <button type="button" class="btn-export" data-allow="admin,ky_thuat" onclick="exportToCSV()">📊 Xuất CSV</button>
+                <button type="button" class="btn-export" data-allow="admin,ky_thuat" style="background:#0dcaf0; color:#000;" onclick="exportToGeoJSON()">🌍 Xuất GeoJSON</button>
             </div>
             <div class="table-body">
                 <table>
@@ -328,14 +360,14 @@
     <div class="modal-content">
         <div class="modal-header">
             <h3>🖨 Chọn Mẫu In Hồ Sơ</h3>
-            <button class="close-btn" onclick="closePrintModal()">&times;</button>
+            <button type="button" class="close-btn" onclick="closePrintModal()">&times;</button>
         </div>
 
-        <button type="button" class="btn-add-toggle" onclick="toggleAddBox()">
+        <button type="button" class="btn-add-toggle" data-allow="admin" onclick="toggleAddBox()">
             ➕ Thêm mẫu Word mới (.docx)
         </button>
 
-        <div id="addTemplateBox" class="add-template-box">
+        <div id="addTemplateBox" class="add-template-box" data-allow="admin">
             <label style="font-weight: bold; font-size: 12px; color: #0d6efd; display: block; margin-bottom: 5px;">Thêm Mẫu Word Mới:</label>
             <input type="text" id="newTemplateName" placeholder="Tên mẫu (VD: Mẫu Tờ Trình, Mẫu Xác Nhận...)" style="width: 100%; padding: 6px; font-size: 12px; border: 1px solid #ccc; border-radius: 4px; margin-bottom: 6px;">
             <div style="display: flex; gap: 6px;">
@@ -348,11 +380,14 @@
         <div class="template-list" id="templateContainer"></div>
 
         <div style="display: flex; justify-content: flex-end; gap: 8px;">
-            <button style="padding: 7px 15px; border-radius: 4px; border: 1px solid #ccc; background: #fff; cursor: pointer;" onclick="closePrintModal()">Hủy</button>
-            <button style="padding: 7px 15px; border-radius: 4px; border: none; background: #0d6efd; color: white; font-weight: bold; cursor: pointer;" onclick="thucHienInHoSo()">Xác nhận In</button>
+            <button type="button" style="padding: 7px 15px; border-radius: 4px; border: 1px solid #ccc; background: #fff; cursor: pointer;" onclick="closePrintModal()">Hủy</button>
+            <button type="button" style="padding: 7px 15px; border-radius: 4px; border: none; background: #0d6efd; color: white; font-weight: bold; cursor: pointer;" onclick="thucHienInHoSo()">Xác nhận In</button>
         </div>
     </div>
 </div>
+
+<!-- Client Supabase -->
+<script src="supabase-client.js"></script>
 
 <script>
     let currentFilterStatus = 'all';
@@ -371,6 +406,43 @@
 
     let currentSelectedHoSoId = null;
     let customTemplates = [];
+
+    // ĐĂNG NHẬP & ĐĂNG XUẤT SUPABASE
+    async function xuLyDangNhap() {
+        const email = document.getElementById('login-email').value.trim();
+        const password = document.getElementById('login-password').value;
+        const errEl = document.getElementById('login-error');
+        const btn = document.getElementById('btn-login-submit');
+
+        errEl.textContent = '';
+        if (!email || !password) {
+            errEl.textContent = 'Vui lòng nhập đầy đủ email và mật khẩu.';
+            return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = 'Đang đăng nhập...';
+
+        const { error } = await sbClient.auth.signInWithPassword({ email, password });
+
+        btn.disabled = false;
+        btn.textContent = 'Đăng nhập';
+
+        if (error) {
+            errEl.textContent = 'Sai email hoặc mật khẩu, hoặc tài khoản chưa kích hoạt.';
+            return;
+        }
+
+        const ok = await initAuthAndPermissions();
+        if (ok) {
+            hienThiDanhSachHoSo();
+        }
+    }
+
+    async function xuLyDangXuat() {
+        await sbClient.auth.signOut();
+        location.reload();
+    }
 
     // INDEXEDDB LƯU MẪU WORD
     let db;
@@ -546,8 +618,14 @@
 
     // LƯU HỒ SƠ
     function luuHoSo() {
+        const role = window.currentUserProfile?.role;
         const id = document.getElementById('hoSoId').value;
         const isEdit = document.getElementById('hoSoId').getAttribute('data-edit-mode') === 'true';
+
+        if (isEdit && !['admin', 'ky_thuat'].includes(role)) {
+            alert('Bạn không có quyền sửa hồ sơ đã lưu!');
+            return;
+        }
 
         const hsData = {
             id: id,
@@ -648,6 +726,10 @@
 
     function xoaHoSo(id, event) {
         event.stopPropagation();
+        if (window.currentUserProfile?.role !== 'admin') {
+            alert('Chỉ tài khoản Quản trị (ADMIN) mới có quyền xóa hồ sơ!');
+            return;
+        }
         if (confirm(`Bạn có chắc muốn xóa hồ sơ ${id}?`)) {
             danhSachHoSoData = danhSachHoSoData.filter(hs => hs.id !== id);
             localStorage.setItem('danhSachHoSoData', JSON.stringify(danhSachHoSoData));
@@ -667,6 +749,7 @@
         const tbody = document.getElementById('danhSachHoSo');
         tbody.innerHTML = '';
         const searchVal = document.getElementById('searchInput').value.toLowerCase();
+        const role = window.currentUserProfile?.role || 'tiep_nhan';
 
         document.getElementById('badge-all').innerText = danhSachHoSoData.length;
         document.getElementById('badge-1').innerText = danhSachHoSoData.filter(h => h.trangThai === '1').length;
@@ -693,6 +776,9 @@
             else if (hs.trangThai === '4') stHtml = '<span class="badge-st-4">4. Đã có bản vẽ</span>';
             else stHtml = '<span class="badge-st-1">1. Nhập mới</span>';
 
+            const canEdit = ['admin', 'ky_thuat'].includes(role);
+            const canDelete = role === 'admin';
+
             tr.innerHTML = `
                 <td><b>${hs.id}</b></td>
                 <td>${hs.soTo && hs.soThua ? hs.soTo + '/' + hs.soThua : '-'}</td>
@@ -701,10 +787,10 @@
                 <td>${hs.mucDich}</td>
                 <td>${hs.dienTich} m²</td>
                 <td>
-                    <button class="btn-act btn-print-main" onclick="moModalInHoSo('${hs.id}'); event.stopPropagation();">🖨 In</button>
-                    <button class="btn-act btn-change" onclick="chuyenTrangThaiTiepTheo('${hs.id}', event)">➔ Chuyển</button>
-                    <button class="btn-act btn-edit" onclick="chonHoSo('${hs.id}', true); event.stopPropagation();">Sửa</button>
-                    <button class="btn-act btn-del" onclick="xoaHoSo('${hs.id}', event)">Xóa</button>
+                    <button type="button" class="btn-act btn-print-main" onclick="moModalInHoSo('${hs.id}'); event.stopPropagation();">🖨 In</button>
+                    <button type="button" class="btn-act btn-change" onclick="chuyenTrangThaiTiepTheo('${hs.id}', event)">➔ Chuyển</button>
+                    ${canEdit ? `<button type="button" class="btn-act btn-edit" onclick="chonHoSo('${hs.id}', true); event.stopPropagation();">Sửa</button>` : ''}
+                    ${canDelete ? `<button type="button" class="btn-act btn-del" onclick="xoaHoSo('${hs.id}', event)">Xóa</button>` : ''}
                 </td>
             `;
             tbody.appendChild(tr);
@@ -719,6 +805,10 @@
 
     // QUẢN LÝ MẪU IN WORD (.DOCX)
     function themMauInMoi() {
+        if (window.currentUserProfile?.role !== 'admin') {
+            alert('Chỉ tài khoản Quản trị (ADMIN) mới được thêm mẫu Word!');
+            return;
+        }
         const nameInput = document.getElementById('newTemplateName');
         const fileInput = document.getElementById('newTemplateFile');
         const name = nameInput.value.trim();
@@ -742,6 +832,10 @@
 
     function xoaMauIn(id, event) {
         event.stopPropagation();
+        if (window.currentUserProfile?.role !== 'admin') {
+            alert('Chỉ tài khoản Quản trị (ADMIN) mới được xóa mẫu Word!');
+            return;
+        }
         if (confirm("Bạn có chắc muốn xóa mẫu in này?")) {
             const tx = db.transaction(["templates"], "readwrite");
             tx.objectStore("templates").delete(id);
@@ -771,6 +865,7 @@
 
     function hienThiModalChonMau() {
         const container = document.getElementById('templateContainer');
+        const isAdmin = window.currentUserProfile?.role === 'admin';
         container.innerHTML = `<div class="template-item"><label><input type="radio" name="selectedTemplate" value="default" checked> 📄 Mẫu phiếu trích đo mặc định (HTML)</label></div>`;
         customTemplates.forEach(tpl => {
             const item = document.createElement('div');
@@ -780,7 +875,7 @@
                     <input type="radio" name="selectedTemplate" value="${tpl.id}"> 
                     📘 <b>${tpl.name}</b> <small style="color:#6c757d;">(${tpl.fileName})</small>
                 </label>
-                <button class="btn-del-tpl" title="Xóa mẫu" onclick="xoaMauIn(${tpl.id}, event)">&times;</button>
+                ${isAdmin ? `<button type="button" class="btn-del-tpl" title="Xóa mẫu" onclick="xoaMauIn(${tpl.id}, event)">&times;</button>` : ''}
             `;
             container.appendChild(item);
         });
@@ -867,13 +962,19 @@
     function exportToCSV() { alert("Đã xuất danh sách ra file CSV!"); }
     function exportToGeoJSON() { alert("Đã xuất lớp không gian ra GeoJSON!"); }
 
-    // KHỞI TẠO HỆ THỐNG
-    capNhatHienThiForm('1');
-    capNhatMaHoSoInput();
-    veTatCaThuaDat();
-    hienThiDanhSachHoSo();
-    
-    setTimeout(() => { fitAllFeatures(); }, 400);
+    // KHỞI TẠO HỆ THỐNG & KIỂM TRA ĐĂNG NHẬP
+    window.addEventListener('DOMContentLoaded', async () => {
+        capNhatHienThiForm('1');
+        capNhatMaHoSoInput();
+        veTatCaThuaDat();
+        hienThiDanhSachHoSo();
+
+        const isLoggedIn = await initAuthAndPermissions();
+        if (isLoggedIn) {
+            hienThiDanhSachHoSo();
+        }
+        setTimeout(() => { fitAllFeatures(); }, 400);
+    });
 </script>
 </body>
 </html>
