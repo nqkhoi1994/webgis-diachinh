@@ -186,11 +186,67 @@
                         <div class="form-group"><label>Số CCCD</label><input type="text" id="cccd" placeholder="CCCD"></div>
                         <div class="form-group"><label>Số điện thoại</label><input type="text" id="sdt" placeholder="Số ĐT"></div>
                     </div>
+                    <!-- BỘ CHỌN 34 TỈNH/THÀNH + XÃ/PHƯỜNG + ẤP/KHU PHỐ -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Tỉnh / Thành phố</label>
+                            <select id="chonTinh" onchange="capNhatDanhSachXa()">
+                                <option value="">-- Chọn Tỉnh/TP --</option>
+                                <optgroup label="Thành phố trực thuộc Trung ương (6)">
+                                    <option value="TP. Hà Nội">TP. Hà Nội</option>
+                                    <option value="TP. Hồ Chí Minh">TP. Hồ Chí Minh</option>
+                                    <option value="TP. Hải Phòng">TP. Hải Phòng</option>
+                                    <option value="TP. Đà Nẵng">TP. Đà Nẵng</option>
+                                    <option value="TP. Cần Thơ">TP. Cần Thơ</option>
+                                    <option value="TP. Huế">TP. Huế</option>
+                                </optgroup>
+                                <optgroup label="Các Tỉnh (28)">
+                                    <option value="Tỉnh An Giang" selected>Tỉnh An Giang</option>
+                                    <option value="Tỉnh Bắc Ninh">Tỉnh Bắc Ninh</option>
+                                    <option value="Tỉnh Cà Mau">Tỉnh Cà Mau</option>
+                                    <option value="Tỉnh Cao Bằng">Tỉnh Cao Bằng</option>
+                                    <option value="Tỉnh Đắk Lắk">Tỉnh Đắk Lắk</option>
+                                    <option value="Tỉnh Điện Biên">Tỉnh Điện Biên</option>
+                                    <option value="Tỉnh Đồng Nai">Tỉnh Đồng Nai</option>
+                                    <option value="Tỉnh Đồng Tháp">Tỉnh Đồng Tháp</option>
+                                    <option value="Tỉnh Gia Lai">Tỉnh Gia Lai</option>
+                                    <option value="Tỉnh Hà Tĩnh">Tỉnh Hà Tĩnh</option>
+                                    <option value="Tỉnh Hưng Yên">Tỉnh Hưng Yên</option>
+                                    <option value="Tỉnh Khánh Hòa">Tỉnh Khánh Hòa</option>
+                                    <option value="Tỉnh Lai Châu">Tỉnh Lai Châu</option>
+                                    <option value="Tỉnh Lâm Đồng">Tỉnh Lâm Đồng</option>
+                                    <option value="Tỉnh Lạng Sơn">Tỉnh Lạng Sơn</option>
+                                    <option value="Tỉnh Lào Cai">Tỉnh Lào Cai</option>
+                                    <option value="Tỉnh Nghệ An">Tỉnh Nghệ An</option>
+                                    <option value="Tỉnh Ninh Bình">Tỉnh Ninh Bình</option>
+                                    <option value="Tỉnh Phú Thọ">Tỉnh Phú Thọ</option>
+                                    <option value="Tỉnh Quảng Ngãi">Tỉnh Quảng Ngãi</option>
+                                    <option value="Tỉnh Quảng Ninh">Tỉnh Quảng Ninh</option>
+                                    <option value="Tỉnh Quảng Trị">Tỉnh Quảng Trị</option>
+                                    <option value="Tỉnh Sơn La">Tỉnh Sơn La</option>
+                                    <option value="Tỉnh Tây Ninh">Tỉnh Tây Ninh</option>
+                                    <option value="Tỉnh Thái Nguyên">Tỉnh Thái Nguyên</option>
+                                    <option value="Tỉnh Thanh Hóa">Tỉnh Thanh Hóa</option>
+                                    <option value="Tỉnh Tuyên Quang">Tỉnh Tuyên Quang</option>
+                                    <option value="Tỉnh Vĩnh Long">Tỉnh Vĩnh Long</option>
+                                </optgroup>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Xã / Phường / Thị trấn</label>
+                            <select id="chonXa" onchange="ghepDiaChiTuDong()">
+                                <option value="">-- Chọn Xã/Phường --</option>
+                            </select>
+                        </div>
+                    </div>
                     <div class="form-group" style="margin-bottom: 10px;">
-                        <label>Địa chỉ thửa đất</label>
-                        <input type="text" id="diaChi" value="Ấp Vĩnh Chánh, xã Vĩnh Hòa, Tỉnh An Giang" oninput="tuDongTaoMaXa(this.value)">
+                        <label>Ấp / Khu phố / Số nhà (nhập thêm)</label>
+                        <input type="text" id="nhapAp" value="Ấp Vĩnh Chánh" placeholder="Ví dụ: Ấp Vĩnh Chánh..." oninput="ghepDiaChiTuDong()">
+                        <input type="hidden" id="diaChi" value="Ấp Vĩnh Chánh, Xã Vĩnh Hòa, Tỉnh An Giang">
+                        <small id="previewDiaChi" style="color: #0d6efd; font-size: 11px; margin-top: 3px; font-weight: 600;"></small>
                     </div>
                 </div>
+
 
                 <!-- BƯỚC 2: ĐO VẼ & TỌA ĐỘ (Hiển thị khi Trạng thái >= 2) -->
                 <div id="sec-do-ve" style="display: none;">
