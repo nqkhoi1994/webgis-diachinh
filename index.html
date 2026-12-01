@@ -190,7 +190,31 @@
                     <div class="form-row">
     <div class="form-group">
         <label>Tỉnh / Thành phố</label>
-        <select id="chonTinh" onchange="capNhatDanhSachXa()">
+        <select id="chonTinh" onchange="function layDanhSachXaTheoTinh(tenTinh) {
+    if (!tenTinh) return [];
+    const tenChuan = tenTinh.replace(/^(Tỉnh|TP\.?|Thành phố)\s+/i, '').trim();
+    return DU_LIEU_HANH_CHINH[tenChuan] || DU_LIEU_HANH_CHINH[tenTinh] || [];
+}
+
+function capNhatDanhSachXa() {
+    const tinhEl = document.getElementById('chonTinh');
+    const selectXa = document.getElementById('chonXa');
+    if (!tinhEl || !selectXa) return;
+
+    const tinh = tinhEl.value;
+    selectXa.innerHTML = '<option value="">-- Chọn Xã/Phường --</option>';
+
+    const dsXa = layDanhSachXaTheoTinh(tinh);
+    dsXa.forEach(item => {
+        const opt = document.createElement('option');
+        opt.value = item.ten;
+        opt.setAttribute('data-ma', item.ma);
+        opt.textContent = item.ten;
+        selectXa.appendChild(opt);
+    });
+
+    ghepDiaChiTuDong();
+}">
             <option value="">-- Chọn Tỉnh/TP --</option>
             <option value="An Giang">Tỉnh An Giang</option>
             <option value="Kiên Giang">Tỉnh Kiên Giang</option>
