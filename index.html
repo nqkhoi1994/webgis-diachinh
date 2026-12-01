@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hệ thống WebGIS Quản lý Hồ sơ Địa chính & Đo đạc</title>
+    <!-- Supabase JS v2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- OpenLayers CSS & JS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@v7.3.0/ol.css">
     <script src="https://cdn.jsdelivr.net/npm/ol@v7.3.0/dist/ol.js"></script>
@@ -27,8 +29,11 @@
         
         .table-container { flex: 0.9; background: #fff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); display: flex; flex-direction: column; overflow: hidden; }
         
-        .panel-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0d6efd; padding-bottom: 5px; margin-bottom: 10px; }
-        .panel-header h3 { margin: 0; font-size: 15px; color: #1a252f; text-transform: uppercase; }
+        .panel-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0d6efd; padding-bottom: 5px; margin-bottom: 10px; gap: 6px; flex-wrap: wrap; }
+        .panel-header h3 { margin: 0; font-size: 14px; color: #1a252f; text-transform: uppercase; }
+        .header-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .user-badge { background: #e7f1ff; color: #0a58ca; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; }
+        .btn-logout { background: #dc3545; color: white; border: none; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; cursor: pointer; }
         .btn-toggle-form { background: #6c757d; color: white; border: none; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; cursor: pointer; }
 
         .form-row { display: flex; gap: 10px; margin-bottom: 10px; }
@@ -99,9 +104,34 @@
         .template-item label { cursor: pointer; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; flex: 1; }
         .btn-del-tpl { color: #dc3545; cursor: pointer; font-weight: bold; font-size: 16px; padding: 0 5px; border: none; background: none; }
         .btn-del-tpl:hover { color: #a71d2a; }
+
+        /* MODAL ĐĂNG NHẬP NHÂN VIÊN */
+        #login-modal { display: flex; position: fixed; inset: 0; z-index: 9999; background: rgba(15, 23, 42, 0.8); align-items: center; justify-content: center; padding: 16px; }
+        .login-card { width: 100%; max-width: 370px; background: #fff; padding: 24px; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        .login-card h3 { margin: 0 0 6px; font-size: 18px; color: #1a252f; }
+        .login-card p { margin: 0 0 16px; font-size: 12px; color: #6c757d; }
+        .login-card label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: #333; }
+        .login-card input { width: 100%; padding: 9px 10px; margin-bottom: 12px; border: 1px solid #ccc; border-radius: 5px; font-size: 13px; }
+        .login-btn { width: 100%; padding: 10px; background: #0d6efd; color: #fff; border: none; border-radius: 5px; font-weight: bold; font-size: 14px; cursor: pointer; }
+        .login-btn:hover { background: #0b5ed7; }
+        #login-error { color: #dc3545; font-size: 12px; margin-top: 10px; min-height: 16px; }
     </style>
 </head>
 <body>
+
+<!-- MODAL ĐĂNG NHẬP -->
+<div id="login-modal">
+    <div class="login-card">
+        <h3>🔐 Đăng nhập WebGIS Địa chính</h3>
+        <p>Sử dụng tài khoản nhân viên do quản trị viên cấp</p>
+        <label for="login-email">Email nhân viên</label>
+        <input type="email" id="login-email" placeholder="nhanvien@domain.com" autocomplete="username">
+        <label for="login-password">Mật khẩu</label>
+        <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password">
+        <button type="button" class="login-btn" id="btn-login-submit" onclick="xuLyDangNhap()">Đăng nhập</button>
+        <div id="login-error"></div>
+    </div>
+</div>
 
 <div class="container">
     <!-- PANEL TRÁI -->
@@ -109,7 +139,11 @@
         <div>
             <div class="panel-header">
                 <h3>THÔNG TIN HỒ SƠ ĐỊA CHÍNH</h3>
-                <button type="button" class="btn-toggle-form" onclick="toggleForm(this)">▲ Thu gọn form</button>
+                <div class="header-actions">
+                    <span id="user-info-badge" class="user-badge">Chưa đăng nhập</span>
+                    <button type="button" class="btn-logout" onclick="xuLyDangXuat()">Đăng xuất</button>
+                    <button type="button" class="btn-toggle-form" onclick="toggleForm(this)">▲ Thu gọn form</button>
+                </div>
             </div>
             
             <div id="formContent">
@@ -152,65 +186,9 @@
                         <div class="form-group"><label>Số CCCD</label><input type="text" id="cccd" placeholder="CCCD"></div>
                         <div class="form-group"><label>Số điện thoại</label><input type="text" id="sdt" placeholder="Số ĐT"></div>
                     </div>
-
-                    <!-- BỘ CHỌN 34 TỈNH/THÀNH + XÃ/PHƯỜNG + ẤP/KHU PHỐ -->
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>Tỉnh / Thành phố</label>
-                            <select id="chonTinh" onchange="capNhatDanhSachXa()">
-                                <option value="">-- Chọn Tỉnh/TP --</option>
-                                <optgroup label="Thành phố trực thuộc Trung ương (6)">
-                                    <option value="TP. Hà Nội">TP. Hà Nội</option>
-                                    <option value="TP. Hồ Chí Minh">TP. Hồ Chí Minh</option>
-                                    <option value="TP. Hải Phòng">TP. Hải Phòng</option>
-                                    <option value="TP. Đà Nẵng">TP. Đà Nẵng</option>
-                                    <option value="TP. Cần Thơ">TP. Cần Thơ</option>
-                                    <option value="TP. Huế">TP. Huế</option>
-                                </optgroup>
-                                <optgroup label="Các Tỉnh (28)">
-                                    <option value="Tỉnh An Giang" selected>Tỉnh An Giang</option>
-                                    <option value="Tỉnh Bắc Ninh">Tỉnh Bắc Ninh</option>
-                                    <option value="Tỉnh Cà Mau">Tỉnh Cà Mau</option>
-                                    <option value="Tỉnh Cao Bằng">Tỉnh Cao Bằng</option>
-                                    <option value="Tỉnh Đắk Lắk">Tỉnh Đắk Lắk</option>
-                                    <option value="Tỉnh Điện Biên">Tỉnh Điện Biên</option>
-                                    <option value="Tỉnh Đồng Nai">Tỉnh Đồng Nai</option>
-                                    <option value="Tỉnh Đồng Tháp">Tỉnh Đồng Tháp</option>
-                                    <option value="Tỉnh Gia Lai">Tỉnh Gia Lai</option>
-                                    <option value="Tỉnh Hà Tĩnh">Tỉnh Hà Tĩnh</option>
-                                    <option value="Tỉnh Hưng Yên">Tỉnh Hưng Yên</option>
-                                    <option value="Tỉnh Khánh Hòa">Tỉnh Khánh Hòa</option>
-                                    <option value="Tỉnh Lai Châu">Tỉnh Lai Châu</option>
-                                    <option value="Tỉnh Lâm Đồng">Tỉnh Lâm Đồng</option>
-                                    <option value="Tỉnh Lạng Sơn">Tỉnh Lạng Sơn</option>
-                                    <option value="Tỉnh Lào Cai">Tỉnh Lào Cai</option>
-                                    <option value="Tỉnh Nghệ An">Tỉnh Nghệ An</option>
-                                    <option value="Tỉnh Ninh Bình">Tỉnh Ninh Bình</option>
-                                    <option value="Tỉnh Phú Thọ">Tỉnh Phú Thọ</option>
-                                    <option value="Tỉnh Quảng Ngãi">Tỉnh Quảng Ngãi</option>
-                                    <option value="Tỉnh Quảng Ninh">Tỉnh Quảng Ninh</option>
-                                    <option value="Tỉnh Quảng Trị">Tỉnh Quảng Trị</option>
-                                    <option value="Tỉnh Sơn La">Tỉnh Sơn La</option>
-                                    <option value="Tỉnh Tây Ninh">Tỉnh Tây Ninh</option>
-                                    <option value="Tỉnh Thái Nguyên">Tỉnh Thái Nguyên</option>
-                                    <option value="Tỉnh Thanh Hóa">Tỉnh Thanh Hóa</option>
-                                    <option value="Tỉnh Tuyên Quang">Tỉnh Tuyên Quang</option>
-                                    <option value="Tỉnh Vĩnh Long">Tỉnh Vĩnh Long</option>
-                                </optgroup>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label>Xã / Phường / Thị trấn</label>
-                            <select id="chonXa" onchange="ghepDiaChiTuDong()">
-                                <option value="">-- Chọn Xã/Phường --</option>
-                            </select>
-                        </div>
-                    </div>
                     <div class="form-group" style="margin-bottom: 10px;">
-                        <label>Ấp / Khu phố / Số nhà (nhập thêm)</label>
-                        <input type="text" id="nhapAp" value="Ấp Vĩnh Chánh" placeholder="Ví dụ: Ấp Vĩnh Chánh..." oninput="ghepDiaChiTuDong()">
-                        <input type="hidden" id="diaChi" value="Ấp Vĩnh Chánh, Xã Vĩnh Hòa, Tỉnh An Giang">
-                        <small id="previewDiaChi" style="color: #0d6efd; font-size: 11px; margin-top: 3px; font-weight: 600;"></small>
+                        <label>Địa chỉ thửa đất</label>
+                        <input type="text" id="diaChi" value="Ấp Vĩnh Chánh, xã Vĩnh Hòa, Tỉnh An Giang" oninput="tuDongTaoMaXa(this.value)">
                     </div>
                 </div>
 
@@ -303,7 +281,7 @@
                         </div>
                     </div>
                     
-                    <div class="form-group">
+                    <div class="form-group" data-allow="admin,ky_thuat">
                         <div class="upload-box">
                             <label>Tọa độ VN-2000 (X, Y)</label>
                             <button type="button" class="btn-upload" onclick="document.getElementById('fileInput').click()">📁 Tải Tọa độ (.txt/.csv)</button>
@@ -329,8 +307,8 @@
         <div class="map-container">
             <div class="map-tools">
                 <button type="button" class="tool-btn active" id="btn-select" onclick="toggleMeasure('none')">👆 Chọn thửa</button>
-                <button type="button" class="tool-btn" id="btn-measure-len" onclick="toggleMeasure('LineString')">📏 Đo chiều dài</button>
-                <button type="button" class="tool-btn" id="btn-measure-area" onclick="toggleMeasure('Polygon')">📐 Đo diện tích</button>
+                <button type="button" class="tool-btn" id="btn-measure-len" data-allow="admin,ky_thuat" onclick="toggleMeasure('LineString')">📏 Đo chiều dài</button>
+                <button type="button" class="tool-btn" id="btn-measure-area" data-allow="admin,ky_thuat" onclick="toggleMeasure('Polygon')">📐 Đo diện tích</button>
                 <button type="button" class="tool-btn" onclick="fitAllFeatures()">🔍 Zoom toàn bộ vị trí</button>
                 <button type="button" class="tool-btn tool-btn-gps" onclick="dinhViGpsHienTai()">📍 Vị trí GPS của tôi</button>
             </div>
@@ -354,8 +332,8 @@
 
             <div class="search-bar">
                 <input type="text" id="searchInput" onkeyup="timKiemHoSo()" placeholder="🔍 Tìm nhanh mã hồ sơ, chủ đất, tờ/thửa...">
-                <button type="button" class="btn-export" onclick="exportToCSV()">📊 Xuất CSV</button>
-                <button type="button" class="btn-export" style="background:#0dcaf0; color:#000;" onclick="exportToGeoJSON()">🌍 Xuất GeoJSON</button>
+                <button type="button" class="btn-export" data-allow="admin,ky_thuat" onclick="exportToCSV()">📊 Xuất CSV</button>
+                <button type="button" class="btn-export" data-allow="admin,ky_thuat" style="background:#0dcaf0; color:#000;" onclick="exportToGeoJSON()">🌍 Xuất GeoJSON</button>
             </div>
             <div class="table-body">
                 <table>
@@ -385,11 +363,11 @@
             <button type="button" class="close-btn" onclick="closePrintModal()">&times;</button>
         </div>
 
-        <button type="button" class="btn-add-toggle" onclick="toggleAddBox()">
+        <button type="button" class="btn-add-toggle" data-allow="admin" onclick="toggleAddBox()">
             ➕ Thêm mẫu Word mới (.docx)
         </button>
 
-        <div id="addTemplateBox" class="add-template-box">
+        <div id="addTemplateBox" class="add-template-box" data-allow="admin">
             <label style="font-weight: bold; font-size: 12px; color: #0d6efd; display: block; margin-bottom: 5px;">Thêm Mẫu Word Mới:</label>
             <input type="text" id="newTemplateName" placeholder="Tên mẫu (VD: Mẫu Tờ Trình, Mẫu Xác Nhận...)" style="width: 100%; padding: 6px; font-size: 12px; border: 1px solid #ccc; border-radius: 4px; margin-bottom: 6px;">
             <div style="display: flex; gap: 6px;">
@@ -408,154 +386,11 @@
     </div>
 </div>
 
+<!-- Client Supabase -->
+<script src="supabase-client.js"></script>
+
 <script>
     let currentFilterStatus = 'all';
-
-    // DỮ LIỆU HÀNH CHÍNH 34 TỈNH/THÀNH PHỐ
-    const DU_LIEU_HANH_CHINH = {
-        "TP. Hà Nội": [],
-        "TP. Hồ Chí Minh": [],
-        "TP. Hải Phòng": [],
-        "TP. Đà Nẵng": [],
-        "TP. Cần Thơ": [
-            { ten: "Phường Ninh Kiều", ma: "NK" },
-            { ten: "Phường Cái Răng", ma: "CR" }
-        ],
-        "TP. Huế": [],
-        "Tỉnh An Giang": [
-            { ten: "Xã Vĩnh Hòa", ma: "VH" },
-            { ten: "Xã U Minh Thượng", ma: "UMT" },
-            { ten: "Xã An Minh Bắc", ma: "AMB" },
-            { ten: "Xã Minh Thuận", ma: "MT" },
-            { ten: "Xã Thạnh Yên", ma: "TY" },
-            { ten: "Xã Hòa Chánh", ma: "HC" },
-            { ten: "Phường Rạch Giá", ma: "RG" },
-            { ten: "Phường Long Xuyên", ma: "LX" }
-        ],
-        "Tỉnh Bắc Ninh": [],
-        "Tỉnh Cà Mau": [
-            { ten: "Xã Thới Bình", ma: "TB" },
-            { ten: "Xã Trí Phải", ma: "TP" }
-        ],
-        "Tỉnh Cao Bằng": [],
-        "Tỉnh Đắk Lắk": [],
-        "Tỉnh Điện Biên": [],
-        "Tỉnh Đồng Nai": [],
-        "Tỉnh Đồng Tháp": [],
-        "Tỉnh Gia Lai": [],
-        "Tỉnh Hà Tĩnh": [],
-        "Tỉnh Hưng Yên": [],
-        "Tỉnh Khánh Hòa": [],
-        "Tỉnh Lai Châu": [],
-        "Tỉnh Lâm Đồng": [],
-        "Tỉnh Lạng Sơn": [],
-        "Tỉnh Lào Cai": [],
-        "Tỉnh Nghệ An": [],
-        "Tỉnh Ninh Bình": [],
-        "Tỉnh Phú Thọ": [],
-        "Tỉnh Quảng Ngãi": [],
-        "Tỉnh Quảng Ninh": [],
-        "Tỉnh Quảng Trị": [],
-        "Tỉnh Sơn La": [],
-        "Tỉnh Tây Ninh": [],
-        "Tỉnh Thái Nguyên": [],
-        "Tỉnh Thanh Hóa": [],
-        "Tỉnh Tuyên Quang": [],
-        "Tỉnh Vĩnh Long": []
-    };
-
-    function chuanHoaTenTinh(ten) {
-        return (ten || '').replace(/^(Tỉnh|TP\.?|Thành phố)\s+/i, '').trim().toLowerCase();
-    }
-
-    function layDanhSachXaTheoTinh(tenTinh) {
-        if (!tenTinh) return [];
-        if (DU_LIEU_HANH_CHINH[tenTinh]) return DU_LIEU_HANH_CHINH[tenTinh];
-        const target = chuanHoaTenTinh(tenTinh);
-        const key = Object.keys(DU_LIEU_HANH_CHINH).find(k => chuanHoaTenTinh(k) === target);
-        return key ? DU_LIEU_HANH_CHINH[key] : [];
-    }
-
-    function capNhatDanhSachXa(xaMacDinh = '') {
-        const tinhEl = document.getElementById('chonTinh');
-        const selectXa = document.getElementById('chonXa');
-        if (!tinhEl || !selectXa) return;
-
-        selectXa.innerHTML = '<option value="">-- Chọn Xã/Phường --</option>';
-        const dsXa = layDanhSachXaTheoTinh(tinhEl.value);
-
-        dsXa.forEach(item => {
-            const opt = document.createElement('option');
-            opt.value = item.ten;
-            opt.setAttribute('data-ma', item.ma);
-            opt.textContent = item.ten;
-            selectXa.appendChild(opt);
-        });
-
-        if (xaMacDinh) {
-            selectXa.value = xaMacDinh;
-        }
-        ghepDiaChiTuDong();
-    }
-
-    function ghepDiaChiTuDong() {
-        const apEl = document.getElementById('nhapAp');
-        const xaEl = document.getElementById('chonXa');
-        const tinhEl = document.getElementById('chonTinh');
-        const diaChiEl = document.getElementById('diaChi');
-        const previewEl = document.getElementById('previewDiaChi');
-        if (!apEl || !xaEl || !tinhEl || !diaChiEl) return;
-
-        const ap = apEl.value.trim();
-        const xa = xaEl.value;
-        const tinh = tinhEl.value;
-
-        const selectedOpt = xaEl.options[xaEl.selectedIndex];
-        const maXa = selectedOpt ? selectedOpt.getAttribute('data-ma') : '';
-        if (maXa) {
-            document.getElementById('maXa').value = maXa;
-            capNhatMaHoSoInput();
-        }
-
-        const parts = [];
-        if (ap) parts.push(ap);
-        if (xa) parts.push(xa);
-        if (tinh) parts.push(tinh);
-
-        const diaChiDayDu = parts.join(', ');
-        diaChiEl.value = diaChiDayDu;
-        if (previewEl) {
-            previewEl.textContent = diaChiDayDu ? `📍 Địa chỉ lưu hồ sơ: ${diaChiDayDu}` : '';
-        }
-    }
-
-    function ganDiaChiVaoForm(diaChiStr) {
-        const str = diaChiStr || '';
-        document.getElementById('diaChi').value = str;
-        const previewEl = document.getElementById('previewDiaChi');
-        if (previewEl) {
-            previewEl.textContent = str ? `📍 Địa chỉ lưu hồ sơ: ${str}` : '';
-        }
-
-        const parts = str.split(',').map(s => s.trim()).filter(Boolean);
-        const tinhPart = parts.find(p => /^(Tỉnh|TP\.?|Thành phố)\s+/i.test(p)) || '';
-        const tinhSelect = document.getElementById('chonTinh');
-
-        if (tinhPart) {
-            const matchedOpt = Array.from(tinhSelect.options).find(
-                o => o.value && chuanHoaTenTinh(o.value) === chuanHoaTenTinh(tinhPart)
-            );
-            tinhSelect.value = matchedOpt ? matchedOpt.value : tinhPart;
-        } else {
-            tinhSelect.value = '';
-        }
-
-        const xaPart = parts.find(p => /^(Xã|Phường|Thị trấn|Đặc khu)\s+/i.test(p)) || '';
-        capNhatDanhSachXa(xaPart);
-
-        const apParts = parts.filter(p => p !== tinhPart && p !== xaPart);
-        document.getElementById('nhapAp').value = apParts.join(', ');
-    }
 
     // DỮ LIỆU MẪU
     let danhSachHoSoData = JSON.parse(localStorage.getItem('danhSachHoSoData')) || [
@@ -563,7 +398,7 @@
             id: 'VH-09-08-2026-01',
             maXa: 'VH',
             soTo: '12', soThua: '45', chuDat: 'Nguyễn Văn Sử', cccd: '089012345678', sdt: '0912345678',
-            diaChi: 'Ấp Vĩnh Chánh, Xã Vĩnh Hòa, Tỉnh An Giang', mucDich: 'ONT', mucDichChinhLy: 'Cấp đổi GCN', dienTich: '100',
+            diaChi: 'Ấp Vĩnh Chánh, xã Vĩnh Hòa, Tỉnh An Giang', mucDich: 'ONT', mucDichChinhLy: 'Cấp đổi GCN', dienTich: '100',
             trangThai: '1', kinhTuyen: '104.5', muiChieu: '3', 
             toaDo: '1195120.5, 515230.1\n1195150.2, 515280.4\n1195110.8, 515300.6\n1195080.3, 515250.2'
         }
@@ -571,6 +406,43 @@
 
     let currentSelectedHoSoId = null;
     let customTemplates = [];
+
+    // ĐĂNG NHẬP & ĐĂNG XUẤT SUPABASE
+    async function xuLyDangNhap() {
+        const email = document.getElementById('login-email').value.trim();
+        const password = document.getElementById('login-password').value;
+        const errEl = document.getElementById('login-error');
+        const btn = document.getElementById('btn-login-submit');
+
+        errEl.textContent = '';
+        if (!email || !password) {
+            errEl.textContent = 'Vui lòng nhập đầy đủ email và mật khẩu.';
+            return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = 'Đang đăng nhập...';
+
+        const { error } = await sbClient.auth.signInWithPassword({ email, password });
+
+        btn.disabled = false;
+        btn.textContent = 'Đăng nhập';
+
+        if (error) {
+            errEl.textContent = 'Sai email hoặc mật khẩu, hoặc tài khoản chưa kích hoạt.';
+            return;
+        }
+
+        const ok = await initAuthAndPermissions();
+        if (ok) {
+            hienThiDanhSachHoSo();
+        }
+    }
+
+    async function xuLyDangXuat() {
+        await sbClient.auth.signOut();
+        location.reload();
+    }
 
     // INDEXEDDB LƯU MẪU WORD
     let db;
@@ -626,6 +498,16 @@
     function toggleAddBox() {
         const box = document.getElementById('addTemplateBox');
         box.style.display = (box.style.display === 'none' || box.style.display === '') ? 'block' : 'none';
+    }
+
+    function tuDongTaoMaXa(diaChiText) {
+        if (!diaChiText) return;
+        const match = diaChiText.match(/(Xã|Phường|Thị trấn)\s+([^,]+)/i);
+        let tenXa = match && match[2] ? match[2].trim() : diaChiText.replace(/(Huyện|Tỉnh|Ấp|Thôn|Khu phố|Khóm)/gi, '').trim();
+        const words = tenXa.split(/\s+/).filter(w => w.length > 0);
+        let maXa = words.length >= 2 ? (words[0][0] + words[1][0]).toUpperCase() : 'VH';
+        document.getElementById('maXa').value = maXa;
+        capNhatMaHoSoInput();
     }
 
     function taoMaHoSoTuDong() {
@@ -736,9 +618,14 @@
 
     // LƯU HỒ SƠ
     function luuHoSo() {
-        ghepDiaChiTuDong();
+        const role = window.currentUserProfile?.role;
         const id = document.getElementById('hoSoId').value;
         const isEdit = document.getElementById('hoSoId').getAttribute('data-edit-mode') === 'true';
+
+        if (isEdit && !['admin', 'ky_thuat'].includes(role)) {
+            alert('Bạn không có quyền sửa hồ sơ đã lưu!');
+            return;
+        }
 
         const hsData = {
             id: id,
@@ -785,7 +672,6 @@
         document.getElementById('trangThaiHoSo').value = '1';
         capNhatHienThiForm('1');
         capNhatMaHoSoInput();
-        ghepDiaChiTuDong();
     }
 
     function chonHoSo(id, triggerMap = true) {
@@ -800,7 +686,7 @@
         document.getElementById('chuDat').value = hs.chuDat || '';
         document.getElementById('cccd').value = hs.cccd || '';
         document.getElementById('sdt').value = hs.sdt || '';
-        ganDiaChiVaoForm(hs.diaChi || '');
+        document.getElementById('diaChi').value = hs.diaChi || '';
         document.getElementById('mucDich').value = hs.mucDich || 'ONT';
         document.getElementById('mucDichChinhLy').value = hs.mucDichChinhLy || 'Chuyển nhượng';
         document.getElementById('dienTich').value = hs.dienTich || '0';
@@ -840,6 +726,10 @@
 
     function xoaHoSo(id, event) {
         event.stopPropagation();
+        if (window.currentUserProfile?.role !== 'admin') {
+            alert('Chỉ tài khoản Quản trị (ADMIN) mới có quyền xóa hồ sơ!');
+            return;
+        }
         if (confirm(`Bạn có chắc muốn xóa hồ sơ ${id}?`)) {
             danhSachHoSoData = danhSachHoSoData.filter(hs => hs.id !== id);
             localStorage.setItem('danhSachHoSoData', JSON.stringify(danhSachHoSoData));
@@ -859,6 +749,7 @@
         const tbody = document.getElementById('danhSachHoSo');
         tbody.innerHTML = '';
         const searchVal = document.getElementById('searchInput').value.toLowerCase();
+        const role = window.currentUserProfile?.role || 'tiep_nhan';
 
         document.getElementById('badge-all').innerText = danhSachHoSoData.length;
         document.getElementById('badge-1').innerText = danhSachHoSoData.filter(h => h.trangThai === '1').length;
@@ -885,6 +776,9 @@
             else if (hs.trangThai === '4') stHtml = '<span class="badge-st-4">4. Đã có bản vẽ</span>';
             else stHtml = '<span class="badge-st-1">1. Nhập mới</span>';
 
+            const canEdit = ['admin', 'ky_thuat'].includes(role);
+            const canDelete = role === 'admin';
+
             tr.innerHTML = `
                 <td><b>${hs.id}</b></td>
                 <td>${hs.soTo && hs.soThua ? hs.soTo + '/' + hs.soThua : '-'}</td>
@@ -895,8 +789,8 @@
                 <td>
                     <button type="button" class="btn-act btn-print-main" onclick="moModalInHoSo('${hs.id}'); event.stopPropagation();">🖨 In</button>
                     <button type="button" class="btn-act btn-change" onclick="chuyenTrangThaiTiepTheo('${hs.id}', event)">➔ Chuyển</button>
-                    <button type="button" class="btn-act btn-edit" onclick="chonHoSo('${hs.id}', true); event.stopPropagation();">Sửa</button>
-                    <button type="button" class="btn-act btn-del" onclick="xoaHoSo('${hs.id}', event)">Xóa</button>
+                    ${canEdit ? `<button type="button" class="btn-act btn-edit" onclick="chonHoSo('${hs.id}', true); event.stopPropagation();">Sửa</button>` : ''}
+                    ${canDelete ? `<button type="button" class="btn-act btn-del" onclick="xoaHoSo('${hs.id}', event)">Xóa</button>` : ''}
                 </td>
             `;
             tbody.appendChild(tr);
@@ -911,6 +805,10 @@
 
     // QUẢN LÝ MẪU IN WORD (.DOCX)
     function themMauInMoi() {
+        if (window.currentUserProfile?.role !== 'admin') {
+            alert('Chỉ tài khoản Quản trị (ADMIN) mới được thêm mẫu Word!');
+            return;
+        }
         const nameInput = document.getElementById('newTemplateName');
         const fileInput = document.getElementById('newTemplateFile');
         const name = nameInput.value.trim();
@@ -934,6 +832,10 @@
 
     function xoaMauIn(id, event) {
         event.stopPropagation();
+        if (window.currentUserProfile?.role !== 'admin') {
+            alert('Chỉ tài khoản Quản trị (ADMIN) mới được xóa mẫu Word!');
+            return;
+        }
         if (confirm("Bạn có chắc muốn xóa mẫu in này?")) {
             const tx = db.transaction(["templates"], "readwrite");
             tx.objectStore("templates").delete(id);
@@ -963,6 +865,7 @@
 
     function hienThiModalChonMau() {
         const container = document.getElementById('templateContainer');
+        const isAdmin = window.currentUserProfile?.role === 'admin';
         container.innerHTML = `<div class="template-item"><label><input type="radio" name="selectedTemplate" value="default" checked> 📄 Mẫu phiếu trích đo mặc định (HTML)</label></div>`;
         customTemplates.forEach(tpl => {
             const item = document.createElement('div');
@@ -972,7 +875,7 @@
                     <input type="radio" name="selectedTemplate" value="${tpl.id}"> 
                     📘 <b>${tpl.name}</b> <small style="color:#6c757d;">(${tpl.fileName})</small>
                 </label>
-                <button type="button" class="btn-del-tpl" title="Xóa mẫu" onclick="xoaMauIn(${tpl.id}, event)">&times;</button>
+                ${isAdmin ? `<button type="button" class="btn-del-tpl" title="Xóa mẫu" onclick="xoaMauIn(${tpl.id}, event)">&times;</button>` : ''}
             `;
             container.appendChild(item);
         });
@@ -1059,14 +962,19 @@
     function exportToCSV() { alert("Đã xuất danh sách ra file CSV!"); }
     function exportToGeoJSON() { alert("Đã xuất lớp không gian ra GeoJSON!"); }
 
-    // KHỞI TẠO HỆ THỐNG
-    capNhatHienThiForm('1');
-    capNhatDanhSachXa('Xã Vĩnh Hòa');
-    capNhatMaHoSoInput();
-    veTatCaThuaDat();
-    hienThiDanhSachHoSo();
-    
-    setTimeout(() => { fitAllFeatures(); }, 400);
+    // KHỞI TẠO HỆ THỐNG & KIỂM TRA ĐĂNG NHẬP
+    window.addEventListener('DOMContentLoaded', async () => {
+        capNhatHienThiForm('1');
+        capNhatMaHoSoInput();
+        veTatCaThuaDat();
+        hienThiDanhSachHoSo();
+
+        const isLoggedIn = await initAuthAndPermissions();
+        if (isLoggedIn) {
+            hienThiDanhSachHoSo();
+        }
+        setTimeout(() => { fitAllFeatures(); }, 400);
+    });
 </script>
 </body>
 </html>
