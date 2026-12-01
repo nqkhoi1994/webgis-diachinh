@@ -534,7 +534,6 @@
             .toLowerCase();
     }
 
-    // Trả về đúng 1 trong 5 tên thư mục xã ('U Minh Thượng', 'Vĩnh Bình', 'Vĩnh Hoà', 'Vĩnh Thuận', 'Vĩnh Phong') hoặc 'Khác'
     function xacDinhThuMucXa(rawXa, rawDiaChi = '', maXa = '') {
         const gop = `${rawXa || ''} ${rawDiaChi || ''}`
             .normalize('NFC')
@@ -561,7 +560,7 @@
         ghepDiaChiTuDong();
         const xaChon = document.getElementById('chonXa').value;
         const tenThuMuc = xacDinhThuMucXa(xaChon);
-        if (MA_XA_THEO_TEN[tenThuMuc] && !document.getElementById('hoSoId').getAttribute('data-edit-mode')) {
+        if (MA_XA_THEO_TEN[tenThuMuc]) {
             document.getElementById('maXa').value = MA_XA_THEO_TEN[tenThuMuc];
             capNhatMaHoSoInput();
         }
@@ -978,7 +977,7 @@
         box.style.display = (box.style.display === 'none' || box.style.display === '') ? 'block' : 'none';
     }
 
-    // TẠO MÃ HỒ SƠ KHÔNG CÓ NGÀY THÁNG (DẠNG: VH-01, VH-02, UMT-01...)
+    // TẠO MÃ HỒ SƠ TỰ ĐỘNG THEO MÃ XÃ / PHƯỜNG (DẠNG: VH-01, UMT-01, VB-01...)
     function taoMaHoSoTuDong() {
         const maXa = (document.getElementById('maXa').value || 'VH').trim().toUpperCase();
         const prefix = `${maXa}-`;
@@ -987,7 +986,6 @@
         danhSachHoSoData.forEach(hs => {
             if (!hs.id || !hs.id.toUpperCase().startsWith(prefix)) return;
             const suffix = hs.id.slice(prefix.length);
-            // Lấy số thứ tự (hỗ trợ cả mã mới VH-01 và mã cũ có ngày tháng VH-30-11-2026-01)
             const parts = suffix.split('-');
             const lastNum = parseInt(parts[parts.length - 1], 10);
             if (!isNaN(lastNum) && lastNum > maxNum) {
@@ -1005,9 +1003,13 @@
     }
 
     function capNhatMaHoSoInput() {
-        if (!document.getElementById('hoSoId').getAttribute('data-edit-mode')) {
-            document.getElementById('hoSoId').value = taoMaHoSoTuDong();
+        const hoSoIdEl = document.getElementById('hoSoId');
+        const maXa = (document.getElementById('maXa').value || 'VH').trim().toUpperCase();
+        const isEdit = hoSoIdEl.getAttribute('data-edit-mode') === 'true';
+        if (isEdit && hoSoIdEl.value.toUpperCase().startsWith(`${maXa}-`)) {
+            return;
         }
+        hoSoIdEl.value = taoMaHoSoTuDong();
     }
 
     // OPENLAYERS MAP SETUP
@@ -1104,8 +1106,10 @@
     async function luuHoSo() {
         ghepDiaChiTuDong();
         const role = window.currentUserProfile?.role;
-        const id = document.getElementById('hoSoId').value;
-        const isEdit = document.getElementById('hoSoId').getAttribute('data-edit-mode') === 'true';
+        const hoSoIdEl = document.getElementById('hoSoId');
+        const id = hoSoIdEl.value;
+        const oldId = hoSoIdEl.getAttribute('data-old-id');
+        const isEdit = hoSoIdEl.getAttribute('data-edit-mode') === 'true';
 
         if (isEdit && !['admin', 'ky_thuat'].includes(role)) {
             alert('Bạn không có quyền sửa hồ sơ đã lưu!');
@@ -1114,7 +1118,7 @@
 
         const xaChon = document.getElementById('chonXa').value;
         const diaChiDayDu = document.getElementById('diaChi').value;
-        const maXaVal = document.getElementById('maXa').value;
+        const maXaVal = (document.getElementById('maXa').value || 'VH').trim().toUpperCase();
         const xaThuMuc = xacDinhThuMucXa(xaChon, diaChiDayDu, maXaVal);
 
         const hsData = {
@@ -1144,6 +1148,10 @@
             .from('ho_so_dia_chinh')
             .upsert(mapRowToDb(hsData), { onConflict: 'id' });
 
+        if (!error && oldId && oldId !== id) {
+            await sbClient.from('ho_so_dia_chinh').delete().eq('id', oldId);
+        }
+
         btnSave.disabled = false;
         btnSave.textContent = '💾 Lưu hồ sơ địa chính';
 
@@ -1154,11 +1162,12 @@
 
         await taiHoSoTuSupabase();
         xoaForm();
-        setTimeout(() => { chonHoSo(id, true); }, 200);
     }
 
     function xoaForm() {
-        document.getElementById('hoSoId').removeAttribute('data-edit-mode');
+        const hoSoIdEl = document.getElementById('hoSoId');
+        hoSoIdEl.removeAttribute('data-edit-mode');
+        hoSoIdEl.removeAttribute('data-old-id');
         document.getElementById('soTo').value = '';
         document.getElementById('soThua').value = '';
         document.getElementById('chuDat').value = '';
@@ -1178,8 +1187,10 @@
         const hs = danhSachHoSoData.find(item => item.id === id);
         if (!hs) return;
 
-        document.getElementById('hoSoId').value = hs.id;
-        document.getElementById('hoSoId').setAttribute('data-edit-mode', 'true');
+        const hoSoIdEl = document.getElementById('hoSoId');
+        hoSoIdEl.value = hs.id;
+        hoSoIdEl.setAttribute('data-edit-mode', 'true');
+        hoSoIdEl.setAttribute('data-old-id', hs.id);
         document.getElementById('maXa').value = hs.maXa || 'VH';
         document.getElementById('soTo').value = hs.soTo || '';
         document.getElementById('soThua').value = hs.soThua || '';
@@ -1275,7 +1286,6 @@
         const searchVal = document.getElementById('searchInput').value.toLowerCase();
         const role = window.currentUserProfile?.role || 'tiep_nhan';
 
-        // Cập nhật số lượng trên 5 thư mục xã
         document.getElementById('xa-badge-all').innerText = danhSachHoSoData.length;
         document.getElementById('xa-badge-umt').innerText = danhSachHoSoData.filter(h => h.xaThuMuc === 'U Minh Thượng').length;
         document.getElementById('xa-badge-vb').innerText = danhSachHoSoData.filter(h => h.xaThuMuc === 'Vĩnh Bình').length;
@@ -1283,7 +1293,6 @@
         document.getElementById('xa-badge-vt').innerText = danhSachHoSoData.filter(h => h.xaThuMuc === 'Vĩnh Thuận').length;
         document.getElementById('xa-badge-vp').innerText = danhSachHoSoData.filter(h => h.xaThuMuc === 'Vĩnh Phong').length;
 
-        // Danh sách theo thư mục xã đang chọn để đếm badge trạng thái
         const baseByXa = danhSachHoSoData.filter(hs => currentFilterXa === 'all' || hs.xaThuMuc === currentFilterXa);
 
         document.getElementById('badge-all').innerText = baseByXa.length;
@@ -1505,6 +1514,7 @@
     window.addEventListener('DOMContentLoaded', async () => {
         document.getElementById('chonTinh').value = TINH_MAC_DINH;
         capNhatDanhSachXa(XA_MAC_DINH);
+        document.getElementById('maXa').value = MA_XA_THEO_TEN[xacDinhThuMucXa(XA_MAC_DINH)] || 'VH';
         capNhatHienThiForm('1');
         capNhatMaHoSoInput();
 
