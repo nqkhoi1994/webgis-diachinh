@@ -24,15 +24,16 @@
         
         .left-panel { flex: 1; min-width: 380px; background: #fff; padding: 15px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); overflow-y: auto; display: flex; flex-direction: column; justify-content: space-between; }
         .right-panel { flex: 1.4; display: flex; flex-direction: column; gap: 12px; }
-        .map-container { flex: 1.3; background: #fff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); position: relative; overflow: hidden; border: 1px solid #ddd; }
+        .map-container { flex: 1.25; background: #fff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); position: relative; overflow: hidden; border: 1px solid #ddd; }
         #map { width: 100%; height: 100%; }
         
-        .table-container { flex: 0.9; background: #fff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); display: flex; flex-direction: column; overflow: hidden; }
+        .table-container { flex: 1; background: #fff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); display: flex; flex-direction: column; overflow: hidden; }
         
         .panel-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0d6efd; padding-bottom: 5px; margin-bottom: 10px; gap: 6px; flex-wrap: wrap; }
         .panel-header h3 { margin: 0; font-size: 14px; color: #1a252f; text-transform: uppercase; }
         .header-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
         .user-badge { background: #e7f1ff; color: #0a58ca; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; }
+        .btn-users { background: #198754; color: white; border: none; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; cursor: pointer; display: none; }
         .btn-logout { background: #dc3545; color: white; border: none; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; cursor: pointer; }
         .btn-toggle-form { background: #6c757d; color: white; border: none; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; cursor: pointer; }
 
@@ -57,7 +58,15 @@
         .tool-btn.active { background: #0d6efd; color: white; border-color: #0d6efd; }
         .tool-btn-gps { background: #ffc107; color: #000; border-color: #ffc107; }
 
-        .status-filter-bar { display: flex; gap: 6px; padding: 8px 12px; background: #f8f9fa; border-bottom: 1px solid #e9ecef; flex-wrap: wrap; }
+        /* THANH 5 THƯ MỤC XÃ */
+        .xa-folder-bar { display: flex; gap: 6px; padding: 7px 12px; background: #eef4ff; border-bottom: 1px solid #cfe2ff; flex-wrap: wrap; align-items: center; }
+        .xa-folder-label { font-size: 11px; font-weight: 700; color: #0a58ca; margin-right: 2px; }
+        .xa-folder-btn { padding: 4px 10px; border: 1px solid #b6d4fe; background: #fff; color: #1e293b; border-radius: 6px; font-size: 11px; cursor: pointer; font-weight: 700; display: flex; align-items: center; gap: 5px; }
+        .xa-folder-btn.active { background: #0d6efd; color: #fff; border-color: #0d6efd; }
+        .xa-folder-btn .badge { background: #e9ecef; color: #333; padding: 1px 6px; border-radius: 10px; font-size: 10px; }
+        .xa-folder-btn.active .badge { background: #fff; color: #0d6efd; }
+
+        .status-filter-bar { display: flex; gap: 6px; padding: 7px 12px; background: #f8f9fa; border-bottom: 1px solid #e9ecef; flex-wrap: wrap; }
         .filter-btn { padding: 4px 10px; border: 1px solid #ccc; background: #fff; border-radius: 20px; font-size: 11px; cursor: pointer; font-weight: bold; display: flex; align-items: center; gap: 5px; }
         .filter-btn.active { background: #1a252f; color: white; border-color: #1a252f; }
         .filter-btn .badge { background: #e9ecef; color: #333; padding: 2px 6px; border-radius: 10px; font-size: 10px; }
@@ -89,9 +98,9 @@
         .stat-item { flex: 1; background: #eef2f5; padding: 6px; border-radius: 4px; text-align: center; }
         .stat-item span { font-weight: bold; color: #0d6efd; display: block; font-size: 14px; }
 
-        /* MODAL IN HỒ SƠ */
+        /* MODAL */
         .modal { display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; }
-        .modal-content { background: #fff; border-radius: 8px; width: 520px; max-width: 92%; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+        .modal-content { background: #fff; border-radius: 8px; width: 520px; max-width: 92%; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); max-height: 90vh; overflow-y: auto; }
         .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ddd; padding-bottom: 10px; margin-bottom: 12px; }
         .modal-header h3 { margin: 0; font-size: 16px; color: #1a252f; display: flex; align-items: center; gap: 8px; }
         .close-btn { font-size: 20px; cursor: pointer; font-weight: bold; border: none; background: none; }
@@ -134,6 +143,64 @@
     </div>
 </div>
 
+<!-- MODAL TẠO TÀI KHOẢN & ĐỒNG BỘ PHÂN QUYỀN NHÂN VIÊN -->
+<div id="userAdminModal" class="modal">
+    <div class="modal-content" style="width: 660px;">
+        <div class="modal-header">
+            <h3>👥 Tạo Tài Khoản & Đồng Bộ Phân Quyền Nhân Viên</h3>
+            <button type="button" class="close-btn" onclick="closeUserAdminModal()">&times;</button>
+        </div>
+
+        <div style="background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 6px; padding: 12px; margin-bottom: 14px;">
+            <div style="font-size: 12px; font-weight: 700; color: #0d6efd; margin-bottom: 8px;">➕ Tạo tài khoản nhân viên mới</div>
+            <div class="form-row" style="margin-bottom: 8px;">
+                <div class="form-group">
+                    <label>Họ tên nhân viên</label>
+                    <input type="text" id="newEmpName" placeholder="Ví dụ: Nguyễn Văn A">
+                </div>
+                <div class="form-group">
+                    <label>Vai trò (Role)</label>
+                    <select id="newEmpRole">
+                        <option value="tiep_nhan">Tiếp nhận (tiep_nhan)</option>
+                        <option value="ky_thuat">Kỹ thuật đo vẽ (ky_thuat)</option>
+                        <option value="admin">Quản trị (admin)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row" style="margin-bottom: 8px;">
+                <div class="form-group">
+                    <label>Email đăng nhập</label>
+                    <input type="email" id="newEmpEmail" placeholder="nhanvien@domain.com">
+                </div>
+                <div class="form-group">
+                    <label>Mật khẩu khởi tạo</label>
+                    <input type="password" id="newEmpPassword" placeholder="Tối thiểu 6 ký tự">
+                </div>
+            </div>
+            <button type="button" class="btn-upload" id="btnTaoTaiKhoanEmp" onclick="taoTaiKhoanNhanVien()">✨ Tạo tài khoản & Đồng bộ</button>
+            <div id="empAdminMsg" style="font-size: 12px; margin-top: 6px; font-weight: 600;"></div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <b style="font-size: 12px;">Danh sách nhân viên & phân quyền (đồng bộ trực tiếp)</b>
+            <button type="button" class="tool-btn" onclick="taiDanhSachNhanVien()">🔄 Tải lại quyền</button>
+        </div>
+        <div style="max-height: 240px; overflow-y: auto; border: 1px solid #ddd; border-radius: 6px;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Họ tên / Email</th>
+                        <th>Vai trò</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody id="danhSachNhanVienBody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
 <div class="container">
     <!-- PANEL TRÁI -->
     <div class="left-panel">
@@ -142,6 +209,7 @@
                 <h3>THÔNG TIN HỒ SƠ ĐỊA CHÍNH</h3>
                 <div class="header-actions">
                     <span id="user-info-badge" class="user-badge">Chưa đăng nhập</span>
+                    <button type="button" class="btn-users" id="btn-open-users" onclick="openUserAdminModal()">👥 Phân quyền</button>
                     <button type="button" class="btn-logout" onclick="xuLyDangXuat()">Đăng xuất</button>
                     <button type="button" class="btn-toggle-form" onclick="toggleForm(this)">▲ Thu gọn form</button>
                 </div>
@@ -187,7 +255,8 @@
                         <div class="form-group"><label>Số CCCD</label><input type="text" id="cccd" placeholder="CCCD"></div>
                         <div class="form-group"><label>Số điện thoại</label><input type="text" id="sdt" placeholder="Số ĐT"></div>
                     </div>
-<!-- MẶC ĐỊNH TỈNH AN GIANG + XÃ/PHƯỜNG + ẤP/KHU PHỐ -->
+
+                    <!-- MẶC ĐỊNH TỈNH AN GIANG + XÃ/PHƯỜNG + ẤP/KHU PHỐ -->
                     <div class="form-row">
                         <div class="form-group">
                             <label>Tỉnh / Thành phố</label>
@@ -203,7 +272,7 @@
                     <div class="form-group" style="margin-bottom: 10px;">
                         <label>Ấp / Khu phố / Số nhà (nhập thêm)</label>
                         <input type="text" id="nhapAp" value="Ấp Vĩnh Chánh" placeholder="Ví dụ: Ấp Vĩnh Chánh..." oninput="ghepDiaChiTuDong()">
-                        <input type="hidden" id="diaChi" value="Ấp Vĩnh Chánh, Xã Vĩnh Hòa, Tỉnh An Giang">
+                        <input type="hidden" id="diaChi" value="Ấp Vĩnh Chánh, Xã Vĩnh Hoà, Tỉnh An Giang">
                         <small id="previewDiaChi" style="color: #0d6efd; font-size: 11px; margin-top: 3px; font-weight: 600;"></small>
                     </div>
                 </div>
@@ -339,6 +408,17 @@
         </div>
 
         <div class="table-container">
+            <!-- THANH 5 THƯ MỤC XÃ -->
+            <div class="xa-folder-bar" id="xaFolderBar">
+                <span class="xa-folder-label">📁 Thư mục xã:</span>
+                <button type="button" class="xa-folder-btn active" data-xa="all" onclick="locTheoXa('all', this)">Tất cả <span class="badge" id="xa-badge-all">0</span></button>
+                <button type="button" class="xa-folder-btn" data-xa="U Minh Thượng" onclick="locTheoXa('U Minh Thượng', this)">U Minh Thượng <span class="badge" id="xa-badge-umt">0</span></button>
+                <button type="button" class="xa-folder-btn" data-xa="Vĩnh Bình" onclick="locTheoXa('Vĩnh Bình', this)">Vĩnh Bình <span class="badge" id="xa-badge-vb">0</span></button>
+                <button type="button" class="xa-folder-btn" data-xa="Vĩnh Hoà" onclick="locTheoXa('Vĩnh Hoà', this)">Vĩnh Hoà <span class="badge" id="xa-badge-vh">0</span></button>
+                <button type="button" class="xa-folder-btn" data-xa="Vĩnh Thuận" onclick="locTheoXa('Vĩnh Thuận', this)">Vĩnh Thuận <span class="badge" id="xa-badge-vt">0</span></button>
+                <button type="button" class="xa-folder-btn" data-xa="Vĩnh Phong" onclick="locTheoXa('Vĩnh Phong', this)">Vĩnh Phong <span class="badge" id="xa-badge-vp">0</span></button>
+            </div>
+
             <div class="status-filter-bar">
                 <button type="button" class="filter-btn active" id="btn-filter-all" onclick="locTheoTrangThai('all', this)">📄 Tất cả <span class="badge" id="badge-all">0</span></button>
                 <button type="button" class="filter-btn" id="btn-filter-1" onclick="locTheoTrangThai('1', this)">🔵 1. Nhập mới <span class="badge" id="badge-1">0</span></button>
@@ -357,6 +437,7 @@
                     <thead>
                         <tr>
                             <th>Mã HS</th>
+                            <th>Xã</th>
                             <th>Tờ/Thửa</th>
                             <th>Chủ đất</th>
                             <th>Trạng thái</th>
@@ -407,18 +488,19 @@
 <script src="supabase-client.js"></script>
 
 <script>
-
-    // DANH SÁCH XÃ / PHƯỜNG / ĐẶC KHU TỈNH AN GIANG (KHÔNG DÙNG MÃ VIẾT TẮT) & TỰ ĐỘNG GHÉP ĐỊA CHỈ
+    // 5 THƯ MỤC XÃ CHUẨN & TỰ ĐỘNG GHÉP ĐỊA CHỈ TỈNH AN GIANG
     const TINH_MAC_DINH = 'Tỉnh An Giang';
     const XA_MAC_DINH = 'Xã Vĩnh Hoà';
 
-    const DANH_SACH_XA_AN_GIANG = [
-        'Xã U Minh Thượng',
-        'Xã Vĩnh Hòa',
-        'Xã Vĩnh Thuận',
-        'Xã Vĩnh Phong',
-        'Xã Vĩnh Bình',
+    const NAM_THU_MUC_XA = [
+        'U Minh Thượng',
+        'Vĩnh Bình',
+        'Vĩnh Hoà',
+        'Vĩnh Thuận',
+        'Vĩnh Phong'
     ];
+
+    const DANH_SACH_XA_AN_GIANG = NAM_THU_MUC_XA.map(ten => `Xã ${ten}`);
 
     const DU_LIEU_HANH_CHINH = {
         'Tỉnh An Giang': DANH_SACH_XA_AN_GIANG
@@ -426,9 +508,34 @@
 
     function chuanHoaTenHanhChinh(ten) {
         return (ten || '')
+            .normalize('NFC')
+            .replace(/hòa/gi, 'hoà')
             .replace(/^(Tỉnh|TP\.?|Thành phố|Xã|Phường|Thị trấn|Đặc khu)\s+/i, '')
             .trim()
             .toLowerCase();
+    }
+
+    // Trả về đúng 1 trong 5 tên thư mục xã ('U Minh Thượng', 'Vĩnh Bình', 'Vĩnh Hoà', 'Vĩnh Thuận', 'Vĩnh Phong') hoặc 'Khác'
+    function xacDinhThuMucXa(rawXa, rawDiaChi = '', maXa = '') {
+        const gop = `${rawXa || ''} ${rawDiaChi || ''}`
+            .normalize('NFC')
+            .replace(/hòa/gi, 'hoà')
+            .toLowerCase();
+
+        if (gop.includes('u minh thượng')) return 'U Minh Thượng';
+        if (gop.includes('vĩnh bình')) return 'Vĩnh Bình';
+        if (gop.includes('vĩnh hoà')) return 'Vĩnh Hoà';
+        if (gop.includes('vĩnh thuận')) return 'Vĩnh Thuận';
+        if (gop.includes('vĩnh phong')) return 'Vĩnh Phong';
+
+        const prefix = (maXa || '').trim().toUpperCase();
+        if (prefix === 'UMT') return 'U Minh Thượng';
+        if (prefix === 'VB') return 'Vĩnh Bình';
+        if (prefix === 'VH') return 'Vĩnh Hoà';
+        if (prefix === 'VT') return 'Vĩnh Thuận';
+        if (prefix === 'VP') return 'Vĩnh Phong';
+
+        return 'Khác';
     }
 
     function capNhatDanhSachXa(xaMacDinh = '') {
@@ -504,22 +611,194 @@
         if (apEl) apEl.value = apParts.join(', ');
     }
 
+    let currentFilterXa = 'all';
     let currentFilterStatus = 'all';
     let danhSachHoSoData = [];
     let currentSelectedHoSoId = null;
     let customTemplates = [];
 
+    // ĐỒNG BỘ PHÂN QUYỀN GIAO DIỆN & REALTIME
+    function apDungPhanQuyenGiaoDien() {
+        const profile = window.currentUserProfile || {};
+        const role = profile.role || 'tiep_nhan';
+        const badge = document.getElementById('user-info-badge');
+        if (badge) {
+            badge.textContent = `${profile.full_name || profile.email || 'Nhân viên'} (${role.toUpperCase()})`;
+        }
+
+        const btnUsers = document.getElementById('btn-open-users');
+        if (btnUsers) {
+            btnUsers.style.display = role === 'admin' ? 'inline-block' : 'none';
+        }
+
+        document.querySelectorAll('[data-allow]').forEach(el => {
+            const allowedRoles = el.getAttribute('data-allow').split(',').map(s => s.trim());
+            el.style.display = allowedRoles.includes(role) ? '' : 'none';
+        });
+    }
+
+    let permissionChannel = null;
+    function dangKyDongBoQuyenRealtime() {
+        if (typeof sbClient === 'undefined' || !sbClient.channel) return;
+        if (permissionChannel) {
+            sbClient.removeChannel(permissionChannel);
+        }
+        permissionChannel = sbClient
+            .channel('sync-employee-permissions')
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'employees' }, async () => {
+                if (typeof initAuthAndPermissions === 'function') {
+                    await initAuthAndPermissions();
+                    apDungPhanQuyenGiaoDien();
+                    hienThiDanhSachHoSo();
+                }
+            })
+            .subscribe();
+    }
+
+    // QUẢN LÝ TÀI KHOẢN & PHÂN QUYỀN NHÂN VIÊN
+    function openUserAdminModal() {
+        if (window.currentUserProfile?.role !== 'admin') {
+            alert('Chỉ tài khoản ADMIN mới có quyền quản lý tài khoản & phân quyền!');
+            return;
+        }
+        document.getElementById('empAdminMsg').textContent = '';
+        document.getElementById('userAdminModal').style.display = 'flex';
+        taiDanhSachNhanVien();
+    }
+
+    function closeUserAdminModal() {
+        document.getElementById('userAdminModal').style.display = 'none';
+    }
+
+    async function taiDanhSachNhanVien() {
+        const tbody = document.getElementById('danhSachNhanVienBody');
+        tbody.innerHTML = '<tr><td colspan="4">Đang tải danh sách nhân viên...</td></tr>';
+
+        const { data, error } = await sbClient
+            .from('employees')
+            .select('id, email, full_name, role, is_active')
+            .order('email', { ascending: true });
+
+        if (error) {
+            tbody.innerHTML = `<tr><td colspan="4" style="color:#dc3545;">Lỗi tải bảng employees: ${error.message}</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = '';
+        (data || []).forEach(emp => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><b>${emp.full_name || '-'}</b><br><small style="color:#6c757d;">${emp.email}</small></td>
+                <td>
+                    <select onchange="capNhatQuyenNhanVien('${emp.id}', this.value, ${emp.is_active !== false})">
+                        <option value="tiep_nhan" ${emp.role === 'tiep_nhan' ? 'selected' : ''}>tiep_nhan</option>
+                        <option value="ky_thuat" ${emp.role === 'ky_thuat' ? 'selected' : ''}>ky_thuat</option>
+                        <option value="admin" ${emp.role === 'admin' ? 'selected' : ''}>admin</option>
+                    </select>
+                </td>
+                <td>
+                    <button type="button" class="btn-act ${emp.is_active !== false ? 'btn-print-main' : 'btn-del'}" onclick="capNhatQuyenNhanVien('${emp.id}', '${emp.role}', ${emp.is_active === false})">
+                        ${emp.is_active !== false ? 'Đang hoạt động' : 'Đã khóa'}
+                    </button>
+                </td>
+                <td><small style="color:#198754; font-weight:600;">Đã đồng bộ</small></td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    async function capNhatQuyenNhanVien(empId, newRole, nextActive) {
+        const { error } = await sbClient
+            .from('employees')
+            .update({ role: newRole, is_active: nextActive, updated_at: new Date().toISOString() })
+            .eq('id', empId);
+
+        const msgEl = document.getElementById('empAdminMsg');
+        if (error) {
+            msgEl.style.color = '#dc3545';
+            msgEl.textContent = 'Lỗi đồng bộ phân quyền: ' + error.message;
+            return;
+        }
+        msgEl.style.color = '#198754';
+        msgEl.textContent = 'Đã cập nhật và đồng bộ phân quyền nhân viên!';
+        await taiDanhSachNhanVien();
+    }
+
+    async function taoTaiKhoanNhanVien() {
+        const fullName = document.getElementById('newEmpName').value.trim();
+        const role = document.getElementById('newEmpRole').value;
+        const email = document.getElementById('newEmpEmail').value.trim();
+        const password = document.getElementById('newEmpPassword').value;
+        const msgEl = document.getElementById('empAdminMsg');
+        const btn = document.getElementById('btnTaoTaiKhoanEmp');
+
+        if (!email || !password || password.length < 6) {
+            msgEl.style.color = '#dc3545';
+            msgEl.textContent = 'Vui lòng nhập email hợp lệ và mật khẩu tối thiểu 6 ký tự.';
+            return;
+        }
+
+        btn.disabled = true;
+        msgEl.style.color = '#0d6efd';
+        msgEl.textContent = 'Đang tạo tài khoản và đồng bộ hồ sơ...';
+
+        // Thử gọi Edge Function create-employee nếu bạn đã triển khai; nếu chưa có sẽ fallback upsert vào employees
+        let createdViaAuth = false;
+        if (typeof sbClient.functions?.invoke === 'function') {
+            const { data: fnData, error: fnErr } = await sbClient.functions.invoke('create-employee', {
+                body: { email, password, full_name: fullName || email.split('@')[0], role }
+            });
+            if (!fnErr && !fnData?.error) {
+                createdViaAuth = true;
+            }
+        }
+
+        if (!createdViaAuth) {
+            const { error: upsertErr } = await sbClient
+                .from('employees')
+                .upsert({
+                    email,
+                    full_name: fullName || email.split('@')[0],
+                    role,
+                    is_active: true,
+                    updated_at: new Date().toISOString()
+                }, { onConflict: 'email' });
+
+            if (upsertErr) {
+                btn.disabled = false;
+                msgEl.style.color = '#dc3545';
+                msgEl.textContent = 'Lỗi lưu phân quyền: ' + upsertErr.message;
+                return;
+            }
+        }
+
+        btn.disabled = false;
+        document.getElementById('newEmpName').value = '';
+        document.getElementById('newEmpEmail').value = '';
+        document.getElementById('newEmpPassword').value = '';
+        msgEl.style.color = '#198754';
+        msgEl.textContent = createdViaAuth
+            ? `Đã tạo tài khoản đăng nhập & đồng bộ phân quyền cho ${email}!`
+            : `Đã lưu phân quyền cho ${email} trên bảng employees (hãy tạo user cùng email trong Supabase Auth nếu chưa có).`;
+
+        await taiDanhSachNhanVien();
+    }
+
     // CHUYỂN ĐỔI DỮ LIỆU GIỮA SUPABASE VÀ GIAO DIỆN
     function mapRowFromDb(row) {
+        const diaChi = row.dia_chi || '';
+        const maXa = row.ma_xa || 'VH';
+        const xaThuMuc = xacDinhThuMucXa(row.xa_phuong, diaChi, maXa);
         return {
             id: row.id,
-            maXa: row.ma_xa || 'VH',
+            maXa: maXa,
+            xaThuMuc: xaThuMuc,
             soTo: row.so_to || '',
             soThua: row.so_thua || '',
             chuDat: row.chu_dat || '',
             cccd: row.cccd || '',
             sdt: row.sdt || '',
-            diaChi: row.dia_chi || '',
+            diaChi: diaChi,
             mucDich: row.muc_dich || 'ONT',
             mucDichChinhLy: row.muc_dich_chinh_ly || 'Chuyển nhượng',
             dienTich: row.dien_tich || '0',
@@ -531,9 +810,11 @@
     }
 
     function mapRowToDb(hs) {
+        const xaThuMuc = xacDinhThuMucXa(hs.xaThuMuc, hs.diaChi, hs.maXa);
         return {
             id: hs.id,
             ma_xa: hs.maXa,
+            xa_phuong: xaThuMuc,
             so_to: hs.soTo,
             so_thua: hs.soThua,
             chu_dat: hs.chuDat,
@@ -598,6 +879,8 @@
 
         const ok = await initAuthAndPermissions();
         if (ok) {
+            apDungPhanQuyenGiaoDien();
+            dangKyDongBoQuyenRealtime();
             await taiHoSoTuSupabase();
             setTimeout(() => { fitAllFeatures(); }, 300);
         }
@@ -662,16 +945,6 @@
     function toggleAddBox() {
         const box = document.getElementById('addTemplateBox');
         box.style.display = (box.style.display === 'none' || box.style.display === '') ? 'block' : 'none';
-    }
-
-    function tuDongTaoMaXa(diaChiText) {
-        if (!diaChiText) return;
-        const match = diaChiText.match(/(Xã|Phường|Thị trấn)\s+([^,]+)/i);
-        let tenXa = match && match[2] ? match[2].trim() : diaChiText.replace(/(Huyện|Tỉnh|Ấp|Thôn|Khu phố|Khóm)/gi, '').trim();
-        const words = tenXa.split(/\s+/).filter(w => w.length > 0);
-        let maXa = words.length >= 2 ? (words[0][0] + words[1][0]).toUpperCase() : 'VH';
-        document.getElementById('maXa').value = maXa;
-        capNhatMaHoSoInput();
     }
 
     function taoMaHoSoTuDong() {
@@ -778,8 +1051,9 @@
         );
     }
 
-    // LƯU & ĐỒNG BỘ HỒ SƠ LÊN SUPABASE
+    // LƯU & TỰ ĐỘNG PHÂN LOẠI THEO TỪNG XÃ LÊN SUPABASE
     async function luuHoSo() {
+        ghepDiaChiTuDong();
         const role = window.currentUserProfile?.role;
         const id = document.getElementById('hoSoId').value;
         const isEdit = document.getElementById('hoSoId').getAttribute('data-edit-mode') === 'true';
@@ -789,15 +1063,21 @@
             return;
         }
 
+        const xaChon = document.getElementById('chonXa').value;
+        const diaChiDayDu = document.getElementById('diaChi').value;
+        const maXaVal = document.getElementById('maXa').value;
+        const xaThuMuc = xacDinhThuMucXa(xaChon, diaChiDayDu, maXaVal);
+
         const hsData = {
             id: id,
-            maXa: document.getElementById('maXa').value,
+            maXa: maXaVal,
+            xaThuMuc: xaThuMuc,
             soTo: document.getElementById('soTo').value,
             soThua: document.getElementById('soThua').value,
             chuDat: document.getElementById('chuDat').value,
             cccd: document.getElementById('cccd').value,
             sdt: document.getElementById('sdt').value,
-            diaChi: document.getElementById('diaChi').value,
+            diaChi: diaChiDayDu,
             mucDich: document.getElementById('mucDich').value,
             mucDichChinhLy: document.getElementById('mucDichChinhLy').value,
             dienTich: document.getElementById('dienTich').value,
@@ -922,6 +1202,13 @@
         }
     }
 
+    function locTheoXa(xa, btn) {
+        currentFilterXa = xa;
+        document.querySelectorAll('.xa-folder-btn').forEach(b => b.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+        hienThiDanhSachHoSo();
+    }
+
     function locTheoTrangThai(st, btn) {
         currentFilterStatus = st;
         document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
@@ -935,16 +1222,28 @@
         const searchVal = document.getElementById('searchInput').value.toLowerCase();
         const role = window.currentUserProfile?.role || 'tiep_nhan';
 
-        document.getElementById('badge-all').innerText = danhSachHoSoData.length;
-        document.getElementById('badge-1').innerText = danhSachHoSoData.filter(h => h.trangThai === '1').length;
-        document.getElementById('badge-2').innerText = danhSachHoSoData.filter(h => h.trangThai === '2').length;
-        document.getElementById('badge-3').innerText = danhSachHoSoData.filter(h => h.trangThai === '3').length;
-        document.getElementById('badge-4').innerText = danhSachHoSoData.filter(h => h.trangThai === '4').length;
+        // Cập nhật số lượng trên 5 thư mục xã
+        document.getElementById('xa-badge-all').innerText = danhSachHoSoData.length;
+        document.getElementById('xa-badge-umt').innerText = danhSachHoSoData.filter(h => h.xaThuMuc === 'U Minh Thượng').length;
+        document.getElementById('xa-badge-vb').innerText = danhSachHoSoData.filter(h => h.xaThuMuc === 'Vĩnh Bình').length;
+        document.getElementById('xa-badge-vh').innerText = danhSachHoSoData.filter(h => h.xaThuMuc === 'Vĩnh Hoà').length;
+        document.getElementById('xa-badge-vt').innerText = danhSachHoSoData.filter(h => h.xaThuMuc === 'Vĩnh Thuận').length;
+        document.getElementById('xa-badge-vp').innerText = danhSachHoSoData.filter(h => h.xaThuMuc === 'Vĩnh Phong').length;
 
-        const dataFiltered = danhSachHoSoData.filter(hs => {
+        // Danh sách theo thư mục xã đang chọn để đếm badge trạng thái
+        const baseByXa = danhSachHoSoData.filter(hs => currentFilterXa === 'all' || hs.xaThuMuc === currentFilterXa);
+
+        document.getElementById('badge-all').innerText = baseByXa.length;
+        document.getElementById('badge-1').innerText = baseByXa.filter(h => h.trangThai === '1').length;
+        document.getElementById('badge-2').innerText = baseByXa.filter(h => h.trangThai === '2').length;
+        document.getElementById('badge-3').innerText = baseByXa.filter(h => h.trangThai === '3').length;
+        document.getElementById('badge-4').innerText = baseByXa.filter(h => h.trangThai === '4').length;
+
+        const dataFiltered = baseByXa.filter(hs => {
             const matchSearch = hs.id.toLowerCase().includes(searchVal) || 
                                 `${hs.soTo}/${hs.soThua}`.includes(searchVal) || 
-                                hs.chuDat.toLowerCase().includes(searchVal);
+                                hs.chuDat.toLowerCase().includes(searchVal) ||
+                                (hs.xaThuMuc || '').toLowerCase().includes(searchVal);
             const matchStatus = currentFilterStatus === 'all' || hs.trangThai === currentFilterStatus;
             return matchSearch && matchStatus;
         });
@@ -965,6 +1264,7 @@
 
             tr.innerHTML = `
                 <td><b>${hs.id}</b></td>
+                <td>${hs.xaThuMuc || '-'}</td>
                 <td>${hs.soTo && hs.soThua ? hs.soTo + '/' + hs.soThua : '-'}</td>
                 <td>${hs.chuDat || '-'}</td>
                 <td>${stHtml}</td>
@@ -1090,7 +1390,7 @@
                     <h2>PHIẾU TRÍCH ĐO HỒ SƠ ĐỊA CHÍNH</h2>
                     <p><b>Mã Hồ Sơ:</b> ${hs.id}</p>
                     <p><b>Tên chủ sử dụng:</b> ${hs.chuDat}</p>
-                    <p><b>Địa chỉ:</b> ${hs.diaChi}</p>
+                    <p><b>Xã:</b> ${hs.xaThuMuc} — <b>Địa chỉ:</b> ${hs.diaChi}</p>
                     <table>
                         <tr><th>Số Tờ</th><td>${hs.soTo}</td><th>Số Thửa</th><td>${hs.soThua}</td></tr>
                         <tr><th>Diện Tích</th><td>${hs.dienTich} m²</td><th>Mục Đích SD</th><td>${hs.mucDich}</td></tr>
@@ -1155,6 +1455,8 @@
 
         const isLoggedIn = await initAuthAndPermissions();
         if (isLoggedIn) {
+            apDungPhanQuyenGiaoDien();
+            dangKyDongBoQuyenRealtime();
             await taiHoSoTuSupabase();
             setTimeout(() => { fitAllFeatures(); }, 300);
         }
