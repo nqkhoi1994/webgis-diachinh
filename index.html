@@ -190,7 +190,7 @@
                     <div class="form-row">
     <div class="form-group">
         <label>Tỉnh / Thành phố</label>
-    <select id="chonTinh" onchange="capNhatDanhSachXa()">
+<select id="chonTinh" onchange="capNhatDanhSachXa()">
     <option value="">-- Chọn Tỉnh/TP --</option>
     <optgroup label="Thành phố trực thuộc Trung ương (6)">
         <option value="TP. Hà Nội">TP. Hà Nội</option>
@@ -229,10 +229,8 @@
         <option value="Tỉnh Thanh Hóa">Tỉnh Thanh Hóa</option>
         <option value="Tỉnh Tuyên Quang">Tỉnh Tuyên Quang</option>
         <option value="Tỉnh Vĩnh Long">Tỉnh Vĩnh Long</option>
-        </optgroup>
-   </select>
-}
-
+    </optgroup>
+</select>
 function capNhatDanhSachXa() {
     const tinhEl = document.getElementById('chonTinh');
     const selectXa = document.getElementById('chonXa');
