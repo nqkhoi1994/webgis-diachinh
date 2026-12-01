@@ -187,64 +187,67 @@
                         <div class="form-group"><label>Số CCCD</label><input type="text" id="cccd" placeholder="CCCD"></div>
                         <div class="form-group"><label>Số điện thoại</label><input type="text" id="sdt" placeholder="Số ĐT"></div>
                     </div>
-                // MẶC ĐỊNH TỈNH AN GIANG & DANH SÁCH XÃ/PHƯỜNG/ĐẶC KHU TỈNH AN GIANG
-    const TINH_MAC_DINH = "Tỉnh An Giang";
-    const XA_MAC_DINH = "Xã Vĩnh Hòa";
+    <!-- MẶC ĐỊNH TỈNH AN GIANG & DANH SÁCH XÃ/PHƯỜNG/ĐẶC KHU TỈNH AN GIANG -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Tỉnh / Thành phố</label>
+                            <select id="chonTinh" onchange="capNhatDanhSachXa()">
+                                <option value="">-- Chọn Tỉnh/TP --</option>
+                                <optgroup label="Thành phố trực thuộc Trung ương (6)">
+                                    <option value="TP. Hà Nội">TP. Hà Nội</option>
+                                    <option value="TP. Hồ Chí Minh">TP. Hồ Chí Minh</option>
+                                    <option value="TP. Hải Phòng">TP. Hải Phòng</option>
+                                    <option value="TP. Đà Nẵng">TP. Đà Nẵng</option>
+                                    <option value="TP. Cần Thơ">TP. Cần Thơ</option>
+                                    <option value="TP. Huế">TP. Huế</option>
+                                </optgroup>
+                                <optgroup label="Các Tỉnh (28)">
+                                    <option value="Tỉnh An Giang" selected>Tỉnh An Giang</option>
+                                    <option value="Tỉnh Bắc Ninh">Tỉnh Bắc Ninh</option>
+                                    <option value="Tỉnh Cà Mau">Tỉnh Cà Mau</option>
+                                    <option value="Tỉnh Cao Bằng">Tỉnh Cao Bằng</option>
+                                    <option value="Tỉnh Đắk Lắk">Tỉnh Đắk Lắk</option>
+                                    <option value="Tỉnh Điện Biên">Tỉnh Điện Biên</option>
+                                    <option value="Tỉnh Đồng Nai">Tỉnh Đồng Nai</option>
+                                    <option value="Tỉnh Đồng Tháp">Tỉnh Đồng Tháp</option>
+                                    <option value="Tỉnh Gia Lai">Tỉnh Gia Lai</option>
+                                    <option value="Tỉnh Hà Tĩnh">Tỉnh Hà Tĩnh</option>
+                                    <option value="Tỉnh Hưng Yên">Tỉnh Hưng Yên</option>
+                                    <option value="Tỉnh Khánh Hòa">Tỉnh Khánh Hòa</option>
+                                    <option value="Tỉnh Lai Châu">Tỉnh Lai Châu</option>
+                                    <option value="Tỉnh Lâm Đồng">Tỉnh Lâm Đồng</option>
+                                    <option value="Tỉnh Lạng Sơn">Tỉnh Lạng Sơn</option>
+                                    <option value="Tỉnh Lào Cai">Tỉnh Lào Cai</option>
+                                    <option value="Tỉnh Nghệ An">Tỉnh Nghệ An</option>
+                                    <option value="Tỉnh Ninh Bình">Tỉnh Ninh Bình</option>
+                                    <option value="Tỉnh Phú Thọ">Tỉnh Phú Thọ</option>
+                                    <option value="Tỉnh Quảng Ngãi">Tỉnh Quảng Ngãi</option>
+                                    <option value="Tỉnh Quảng Ninh">Tỉnh Quảng Ninh</option>
+                                    <option value="Tỉnh Quảng Trị">Tỉnh Quảng Trị</option>
+                                    <option value="Tỉnh Sơn La">Tỉnh Sơn La</option>
+                                    <option value="Tỉnh Tây Ninh">Tỉnh Tây Ninh</option>
+                                    <option value="Tỉnh Thái Nguyên">Tỉnh Thái Nguyên</option>
+                                    <option value="Tỉnh Thanh Hóa">Tỉnh Thanh Hóa</option>
+                                    <option value="Tỉnh Tuyên Quang">Tỉnh Tuyên Quang</option>
+                                    <option value="Tỉnh Vĩnh Long">Tỉnh Vĩnh Long</option>
+                                </optgroup>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Xã / Phường / Thị trấn</label>
+                            <select id="chonXa" onchange="ghepDiaChiTuDong()">
+                                <option value="">-- Chọn Xã/Phường --</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 10px;">
+                        <label>Ấp / Khu phố / Số nhà (nhập thêm)</label>
+                        <input type="text" id="nhapAp" value="Ấp Vĩnh Chánh" placeholder="Ví dụ: Ấp Vĩnh Chánh..." oninput="ghepDiaChiTuDong()">
+                        <input type="hidden" id="diaChi" value="Ấp Vĩnh Chánh, Xã Vĩnh Hòa, Tỉnh An Giang">
+                        <small id="previewDiaChi" style="color: #0d6efd; font-size: 11px; margin-top: 3px; font-weight: 600;"></small>
+                    </div>
+                </div>
 
-    const DU_LIEU_HANH_CHINH = {
-        "Tỉnh An Giang": [
-            // Khu vực U Minh Thượng & vùng lân cận
-            { ten: "Xã U Minh Thượng", ma: "UMT" },
-            { ten: "Xã Vĩnh Hòa", ma: "VH" },
-            { ten: "Xã Minh Thuận", ma: "MT" },
-            { ten: "Xã An Minh Bắc", ma: "AMB" },
-            { ten: "Xã Thạnh Yên", ma: "TY" },
-            { ten: "Xã Hòa Chánh", ma: "HC" },
-            { ten: "Xã Đông Hòa", ma: "DH" },
-            { ten: "Xã Vân Khánh", ma: "VK" },
-            { ten: "Xã An Biên", ma: "AB" },
-            { ten: "Xã Tây Yên", ma: "TYN" },
-            { ten: "Xã Vĩnh Thuận", ma: "VTH" },
-            { ten: "Xã Tân Thạnh", ma: "TT" },
-            { ten: "Xã Vĩnh Phong", ma: "VP" },
-
-            // Khu vực Rạch Giá & vùng ven
-            { ten: "Phường Rạch Giá", ma: "RG" },
-            { ten: "Phường Vĩnh Thông", ma: "VTG" },
-            { ten: "Phường Rạch Sỏi", ma: "RS" },
-            { ten: "Xã Châu Thành", ma: "CT" },
-            { ten: "Xã Giục Tượng", ma: "GT" },
-            { ten: "Xã Bình An", ma: "BA" },
-            { ten: "Xã Hòn Đất", ma: "HD" },
-            { ten: "Xã Sơn Hải", ma: "SH" },
-
-            // Khu vực Long Xuyên, Châu Đốc, Tân Châu & lân cận
-            { ten: "Phường Long Xuyên", ma: "LX" },
-            { ten: "Phường Bình Đức", ma: "BD" },
-            { ten: "Phường Mỹ Thới", ma: "MTI" },
-            { ten: "Phường Châu Đốc", ma: "CD" },
-            { ten: "Phường Vĩnh Tế", ma: "VT" },
-            { ten: "Phường Tân Châu", ma: "TC" },
-            { ten: "Phường Long Phú", ma: "LP" },
-            { ten: "Xã Thoại Sơn", ma: "TS" },
-            { ten: "Xã Óc Eo", ma: "OE" },
-            { ten: "Xã Phú Tân", ma: "PT" },
-            { ten: "Xã Chợ Mới", ma: "CM" },
-            { ten: "Xã An Phú", ma: "AP" },
-            { ten: "Xã Tri Tôn", ma: "TTN" },
-            { ten: "Xã Tịnh Biên", ma: "TB" },
-
-            // Khu vực Hà Tiên, Kiên Lương & hải đảo
-            { ten: "Phường Hà Tiên", ma: "HT" },
-            { ten: "Phường Tô Châu", ma: "TCZ" },
-            { ten: "Xã Kiên Lương", ma: "KL" },
-            { ten: "Xã Hòa Điền", ma: "HDI" },
-            { ten: "Xã Giang Thành", ma: "GTH" },
-            { ten: "Đặc khu Phú Quốc", ma: "PQ" },
-            { ten: "Đặc khu Kiên Hải", ma: "KH" },
-            { ten: "Đặc khu Thổ Châu", ma: "TCU" }
-        ]
-    };
 
                 <!-- BƯỚC 2: ĐO VẼ & TỌA ĐỘ (Hiển thị khi Trạng thái >= 2) -->
                 <div id="sec-do-ve" style="display: none;">
