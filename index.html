@@ -187,51 +187,11 @@
                         <div class="form-group"><label>Số CCCD</label><input type="text" id="cccd" placeholder="CCCD"></div>
                         <div class="form-group"><label>Số điện thoại</label><input type="text" id="sdt" placeholder="Số ĐT"></div>
                     </div>
-<!-- BỘ CHỌN 34 TỈNH/THÀNH + XÃ/PHƯỜNG + ẤP/KHU PHỐ -->
+<!-- MẶC ĐỊNH TỈNH AN GIANG + XÃ/PHƯỜNG + ẤP/KHU PHỐ -->
                     <div class="form-row">
                         <div class="form-group">
                             <label>Tỉnh / Thành phố</label>
-                            <select id="chonTinh" onchange="capNhatDanhSachXa()">
-                                <option value="">-- Chọn Tỉnh/TP --</option>
-                                <optgroup label="Thành phố trực thuộc Trung ương (6)">
-                                    <option value="TP. Hà Nội">TP. Hà Nội</option>
-                                    <option value="TP. Hồ Chí Minh">TP. Hồ Chí Minh</option>
-                                    <option value="TP. Hải Phòng">TP. Hải Phòng</option>
-                                    <option value="TP. Đà Nẵng">TP. Đà Nẵng</option>
-                                    <option value="TP. Cần Thơ">TP. Cần Thơ</option>
-                                    <option value="TP. Huế">TP. Huế</option>
-                                </optgroup>
-                                <optgroup label="Các Tỉnh (28)">
-                                    <option value="Tỉnh An Giang" selected>Tỉnh An Giang</option>
-                                    <option value="Tỉnh Bắc Ninh">Tỉnh Bắc Ninh</option>
-                                    <option value="Tỉnh Cà Mau">Tỉnh Cà Mau</option>
-                                    <option value="Tỉnh Cao Bằng">Tỉnh Cao Bằng</option>
-                                    <option value="Tỉnh Đắk Lắk">Tỉnh Đắk Lắk</option>
-                                    <option value="Tỉnh Điện Biên">Tỉnh Điện Biên</option>
-                                    <option value="Tỉnh Đồng Nai">Tỉnh Đồng Nai</option>
-                                    <option value="Tỉnh Đồng Tháp">Tỉnh Đồng Tháp</option>
-                                    <option value="Tỉnh Gia Lai">Tỉnh Gia Lai</option>
-                                    <option value="Tỉnh Hà Tĩnh">Tỉnh Hà Tĩnh</option>
-                                    <option value="Tỉnh Hưng Yên">Tỉnh Hưng Yên</option>
-                                    <option value="Tỉnh Khánh Hòa">Tỉnh Khánh Hòa</option>
-                                    <option value="Tỉnh Lai Châu">Tỉnh Lai Châu</option>
-                                    <option value="Tỉnh Lâm Đồng">Tỉnh Lâm Đồng</option>
-                                    <option value="Tỉnh Lạng Sơn">Tỉnh Lạng Sơn</option>
-                                    <option value="Tỉnh Lào Cai">Tỉnh Lào Cai</option>
-                                    <option value="Tỉnh Nghệ An">Tỉnh Nghệ An</option>
-                                    <option value="Tỉnh Ninh Bình">Tỉnh Ninh Bình</option>
-                                    <option value="Tỉnh Phú Thọ">Tỉnh Phú Thọ</option>
-                                    <option value="Tỉnh Quảng Ngãi">Tỉnh Quảng Ngãi</option>
-                                    <option value="Tỉnh Quảng Ninh">Tỉnh Quảng Ninh</option>
-                                    <option value="Tỉnh Quảng Trị">Tỉnh Quảng Trị</option>
-                                    <option value="Tỉnh Sơn La">Tỉnh Sơn La</option>
-                                    <option value="Tỉnh Tây Ninh">Tỉnh Tây Ninh</option>
-                                    <option value="Tỉnh Thái Nguyên">Tỉnh Thái Nguyên</option>
-                                    <option value="Tỉnh Thanh Hóa">Tỉnh Thanh Hóa</option>
-                                    <option value="Tỉnh Tuyên Quang">Tỉnh Tuyên Quang</option>
-                                    <option value="Tỉnh Vĩnh Long">Tỉnh Vĩnh Long</option>
-                                </optgroup>
-                            </select>
+                            <input type="text" id="chonTinh" value="Tỉnh An Giang" readonly style="background-color: #e9ecef; font-weight: 600; color: #333;">
                         </div>
                         <div class="form-group">
                             <label>Xã / Phường / Thị trấn</label>
@@ -447,6 +407,103 @@
 <script src="supabase-client.js"></script>
 
 <script>
+
+    // DANH SÁCH XÃ / PHƯỜNG / ĐẶC KHU TỈNH AN GIANG (KHÔNG DÙNG MÃ VIẾT TẮT) & TỰ ĐỘNG GHÉP ĐỊA CHỈ
+    const TINH_MAC_DINH = 'Tỉnh An Giang';
+    const XA_MAC_DINH = 'Xã Minh Thuận';
+
+    const DANH_SACH_XA_AN_GIANG = [
+        'Xã U Minh Thượng',
+        'Xã Vĩnh Hòa',
+        'Xã Vĩnh Bình',
+        'Xã Vĩnh Thuận',
+        'Xã Vĩnh Phong',
+    ];
+
+    const DU_LIEU_HANH_CHINH = {
+        'Tỉnh An Giang': DANH_SACH_XA_AN_GIANG
+    };
+
+    function chuanHoaTenHanhChinh(ten) {
+        return (ten || '')
+            .replace(/^(Tỉnh|TP\.?|Thành phố|Xã|Phường|Thị trấn|Đặc khu)\s+/i, '')
+            .trim()
+            .toLowerCase();
+    }
+
+    function capNhatDanhSachXa(xaMacDinh = '') {
+        const tinhEl = document.getElementById('chonTinh');
+        const xaEl = document.getElementById('chonXa');
+        if (!tinhEl || !xaEl) return;
+
+        if (!tinhEl.value) {
+            tinhEl.value = TINH_MAC_DINH;
+        }
+
+        const dsXa = DU_LIEU_HANH_CHINH[tinhEl.value] || [];
+        xaEl.innerHTML = '<option value="">-- Chọn Xã/Phường --</option>';
+
+        dsXa.forEach(tenXa => {
+            const opt = document.createElement('option');
+            opt.value = tenXa;
+            opt.textContent = tenXa;
+            xaEl.appendChild(opt);
+        });
+
+        if (xaMacDinh) {
+            const matched = Array.from(xaEl.options).find(
+                o => o.value && (o.value === xaMacDinh || chuanHoaTenHanhChinh(o.value) === chuanHoaTenHanhChinh(xaMacDinh))
+            );
+            xaEl.value = matched ? matched.value : '';
+        } else if (tinhEl.value === TINH_MAC_DINH) {
+            xaEl.value = XA_MAC_DINH;
+        }
+
+        ghepDiaChiTuDong();
+    }
+
+    function ghepDiaChiTuDong() {
+        const apEl = document.getElementById('nhapAp');
+        const xaEl = document.getElementById('chonXa');
+        const tinhEl = document.getElementById('chonTinh');
+        const diaChiEl = document.getElementById('diaChi');
+        const previewEl = document.getElementById('previewDiaChi');
+        if (!tinhEl || !xaEl || !diaChiEl) return;
+
+        const ap = apEl ? apEl.value.trim() : '';
+        const xa = xaEl.value || '';
+        const tinh = tinhEl.value || TINH_MAC_DINH;
+
+        const diaChiDayDu = [ap, xa, tinh].filter(Boolean).join(', ');
+        diaChiEl.value = diaChiDayDu;
+        if (previewEl) {
+            previewEl.textContent = diaChiDayDu ? `📍 Địa chỉ lưu hồ sơ: ${diaChiDayDu}` : '';
+        }
+    }
+
+    function ganDiaChiLenForm(diaChiFull) {
+        const str = diaChiFull || '';
+        document.getElementById('diaChi').value = str;
+        const previewEl = document.getElementById('previewDiaChi');
+        if (previewEl) {
+            previewEl.textContent = str ? `📍 Địa chỉ lưu hồ sơ: ${str}` : '';
+        }
+
+        const parts = str.split(',').map(p => p.trim()).filter(Boolean);
+        const tinhEl = document.getElementById('chonTinh');
+        const xaPart = parts.find(p => /^(Xã|Phường|Thị trấn|Đặc khu)\s+/i.test(p)) || '';
+        const tinhPart = parts.find(p => /^(Tỉnh|TP\.?|Thành phố)\s+/i.test(p)) || '';
+
+        if (tinhEl) {
+            tinhEl.value = TINH_MAC_DINH;
+        }
+
+        capNhatDanhSachXa(xaPart);
+        const apParts = parts.filter(p => p !== xaPart && p !== tinhPart);
+        const apEl = document.getElementById('nhapAp');
+        if (apEl) apEl.value = apParts.join(', ');
+    }
+
     let currentFilterStatus = 'all';
     let danhSachHoSoData = [];
     let currentSelectedHoSoId = null;
@@ -780,6 +837,8 @@
         document.getElementById('sdt').value = '';
         document.getElementById('dienTich').value = '0';
         document.getElementById('toaDo').value = '';
+        document.getElementById('chonTinh').value = TINH_MAC_DINH;
+        capNhatDanhSachXa(XA_MAC_DINH);
         document.getElementById('trangThaiHoSo').value = '1';
         capNhatHienThiForm('1');
         capNhatMaHoSoInput();
@@ -797,7 +856,7 @@
         document.getElementById('chuDat').value = hs.chuDat || '';
         document.getElementById('cccd').value = hs.cccd || '';
         document.getElementById('sdt').value = hs.sdt || '';
-        document.getElementById('diaChi').value = hs.diaChi || '';
+        ganDiaChiLenForm(hs.diaChi || '');
         document.getElementById('mucDich').value = hs.mucDich || 'ONT';
         document.getElementById('mucDichChinhLy').value = hs.mucDichChinhLy || 'Chuyển nhượng';
         document.getElementById('dienTich').value = hs.dienTich || '0';
@@ -1089,6 +1148,8 @@
 
     // KHỞI TẠO HỆ THỐNG, KIỂM TRA ĐĂNG NHẬP & TẢI DỮ LIỆU TỪ SUPABASE
     window.addEventListener('DOMContentLoaded', async () => {
+        document.getElementById('chonTinh').value = TINH_MAC_DINH;
+        capNhatDanhSachXa(XA_MAC_DINH);
         capNhatHienThiForm('1');
         capNhatMaHoSoInput();
 
