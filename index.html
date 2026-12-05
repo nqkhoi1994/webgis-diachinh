@@ -275,6 +275,19 @@
                         <input type="hidden" id="diaChi" value="Ấp Vĩnh Chánh, Xã Vĩnh Hoà, Tỉnh An Giang">
                         <small id="previewDiaChi" style="color: #0d6efd; font-size: 11px; margin-top: 3px; font-weight: 600;"></small>
                     </div>
+
+                    <!-- LỊCH ĐO ĐẠC & NGƯỜI THỰC HIỆN -->
+                    <div class="form-row" style="margin-bottom: 10px;">
+                        <div class="form-group">
+                            <label>📅 Lịch đo đạc</label>
+                            <input type="date" id="lichDoDac">
+                        </div>
+                        <div class="form-group">
+                            <label>👷 Người thực hiện</label>
+                            <input type="text" id="nguoiThucHien" list="dsNguoiThucHien" placeholder="Chọn hoặc nhập người thực hiện...">
+                            <datalist id="dsNguoiThucHien"></datalist>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- BƯỚC 2: ĐO VẼ & TỌA ĐỘ (Hiển thị khi Trạng thái >= 2) -->
@@ -428,7 +441,7 @@
             </div>
 
             <div class="search-bar">
-                <input type="text" id="searchInput" onkeyup="timKiemHoSo()" placeholder="🔍 Tìm nhanh mã hồ sơ, chủ đất, tờ/thửa...">
+                <input type="text" id="searchInput" onkeyup="timKiemHoSo()" placeholder="🔍 Tìm nhanh mã hồ sơ, chủ đất, tờ/thửa, người thực hiện, lịch đo...">
                 <button type="button" class="btn-export" data-allow="admin,ky_thuat" onclick="exportToCSV()">📊 Xuất CSV</button>
                 <button type="button" class="btn-export" data-allow="admin,ky_thuat" style="background:#0dcaf0; color:#000;" onclick="exportToGeoJSON()">🌍 Xuất GeoJSON</button>
             </div>
@@ -440,6 +453,8 @@
                             <th>Xã</th>
                             <th>Tờ/Thửa</th>
                             <th>Chủ đất</th>
+                            <th>Lịch đo</th>
+                            <th>Người thực hiện</th>
                             <th>Trạng thái</th>
                             <th>Ngày tháng</th>
                             <th>Mục đích</th>
@@ -473,7 +488,7 @@
                 <input type="file" id="newTemplateFile" accept=".docx" style="font-size: 11px; flex: 1;">
                 <button type="button" class="btn-upload" onclick="themMauInMoi()">Tải lên mẫu</button>
             </div>
-            <small style="color: #6c757d; font-size: 11px; display: block; margin-top: 4px;">Hỗ trợ thẻ: <code>{chuDat}</code>, <code>{soTo}</code>, <code>{soThua}</code>, <code>{dienTich}</code>, <code>{diaChi}</code>, <code>{ngayThang}</code>...</small>
+            <small style="color: #6c757d; font-size: 11px; display: block; margin-top: 4px;">Hỗ trợ thẻ: <code>{chuDat}</code>, <code>{soTo}</code>, <code>{soThua}</code>, <code>{dienTich}</code>, <code>{diaChi}</code>, <code>{lichDoDac}</code>, <code>{nguoiThucHien}</code>, <code>{ngayThang}</code>...</small>
         </div>
 
         <div class="template-list" id="templateContainer"></div>
@@ -639,6 +654,25 @@
         if (apEl) apEl.value = apParts.join(', ');
     }
 
+    async function taiDanhSachGoiYNguoiThucHien() {
+        const dl = document.getElementById('dsNguoiThucHien');
+        if (!dl || typeof sbClient === 'undefined') return;
+        const { data, error } = await sbClient
+            .from('employees')
+            .select('full_name, email')
+            .eq('is_active', true);
+
+        if (error || !data) return;
+        dl.innerHTML = '';
+        data.forEach(emp => {
+            const ten = (emp.full_name || '').trim();
+            if (!ten) return;
+            const opt = document.createElement('option');
+            opt.value = ten;
+            dl.appendChild(opt);
+        });
+    }
+
     let currentFilterXa = 'all';
     let currentFilterStatus = 'all';
     let danhSachHoSoData = [];
@@ -677,6 +711,7 @@
                 if (typeof initAuthAndPermissions === 'function') {
                     await initAuthAndPermissions();
                     apDungPhanQuyenGiaoDien();
+                    await taiDanhSachGoiYNguoiThucHien();
                     hienThiDanhSachHoSo();
                 }
             })
@@ -733,6 +768,7 @@
             `;
             tbody.appendChild(tr);
         });
+        await taiDanhSachGoiYNguoiThucHien();
     }
 
     async function capNhatQuyenNhanVien(empId, newRole, nextActive) {
@@ -827,6 +863,8 @@
             cccd: row.cccd || '',
             sdt: row.sdt || '',
             diaChi: diaChi,
+            lichDoDac: row.lich_do_dac || '',
+            nguoiThucHien: row.nguoi_thuc_hien || '',
             mucDich: row.muc_dich || 'ONT',
             mucDichChinhLy: row.muc_dich_chinh_ly || 'Chuyển nhượng',
             dienTich: row.dien_tich || '0',
@@ -851,6 +889,8 @@
             cccd: hs.cccd,
             sdt: hs.sdt,
             dia_chi: hs.diaChi,
+            lich_do_dac: hs.lichDoDac || null,
+            nguoi_thuc_hien: hs.nguoiThucHien || '',
             muc_dich: hs.mucDich,
             muc_dich_chinh_ly: hs.mucDichChinhLy,
             dien_tich: hs.dienTich,
@@ -911,6 +951,7 @@
         if (ok) {
             apDungPhanQuyenGiaoDien();
             dangKyDongBoQuyenRealtime();
+            await taiDanhSachGoiYNguoiThucHien();
             await taiHoSoTuSupabase();
             setTimeout(() => { fitAllFeatures(); }, 300);
         }
@@ -1131,6 +1172,8 @@
             cccd: document.getElementById('cccd').value,
             sdt: document.getElementById('sdt').value,
             diaChi: diaChiDayDu,
+            lichDoDac: document.getElementById('lichDoDac').value,
+            nguoiThucHien: document.getElementById('nguoiThucHien').value.trim(),
             mucDich: document.getElementById('mucDich').value,
             mucDichChinhLy: document.getElementById('mucDichChinhLy').value,
             dienTich: document.getElementById('dienTich').value,
@@ -1173,6 +1216,8 @@
         document.getElementById('chuDat').value = '';
         document.getElementById('cccd').value = '';
         document.getElementById('sdt').value = '';
+        document.getElementById('lichDoDac').value = '';
+        document.getElementById('nguoiThucHien').value = '';
         document.getElementById('dienTich').value = '0';
         document.getElementById('toaDo').value = '';
         document.getElementById('chonTinh').value = TINH_MAC_DINH;
@@ -1198,6 +1243,8 @@
         document.getElementById('cccd').value = hs.cccd || '';
         document.getElementById('sdt').value = hs.sdt || '';
         ganDiaChiLenForm(hs.diaChi || '');
+        document.getElementById('lichDoDac').value = hs.lichDoDac || '';
+        document.getElementById('nguoiThucHien').value = hs.nguoiThucHien || '';
         document.getElementById('mucDich').value = hs.mucDich || 'ONT';
         document.getElementById('mucDichChinhLy').value = hs.mucDichChinhLy || 'Chuyển nhượng';
         document.getElementById('dienTich').value = hs.dienTich || '0';
@@ -1302,9 +1349,13 @@
         document.getElementById('badge-4').innerText = baseByXa.filter(h => h.trangThai === '4').length;
 
         const dataFiltered = baseByXa.filter(hs => {
+            const lichDoVN = hs.lichDoDac ? dinhDangNgayVN(hs.lichDoDac) : '';
             const matchSearch = hs.id.toLowerCase().includes(searchVal) || 
                                 `${hs.soTo}/${hs.soThua}`.includes(searchVal) || 
                                 hs.chuDat.toLowerCase().includes(searchVal) ||
+                                (hs.nguoiThucHien || '').toLowerCase().includes(searchVal) ||
+                                (hs.lichDoDac || '').toLowerCase().includes(searchVal) ||
+                                lichDoVN.includes(searchVal) ||
                                 (hs.xaThuMuc || '').toLowerCase().includes(searchVal) ||
                                 (hs.ngayThang || '').includes(searchVal);
             const matchStatus = currentFilterStatus === 'all' || hs.trangThai === currentFilterStatus;
@@ -1324,12 +1375,16 @@
 
             const canEdit = ['admin', 'ky_thuat'].includes(role);
             const canDelete = role === 'admin';
+            const lichDoText = hs.lichDoDac ? dinhDangNgayVN(hs.lichDoDac) : '-';
+            const nguoiThucHienText = hs.nguoiThucHien || '-';
 
             tr.innerHTML = `
                 <td><b>${hs.id}</b></td>
                 <td>${hs.xaThuMuc || '-'}</td>
                 <td>${hs.soTo && hs.soThua ? hs.soTo + '/' + hs.soThua : '-'}</td>
                 <td>${hs.chuDat || '-'}</td>
+                <td style="white-space: nowrap; font-weight: 600; color: #198754;">${lichDoText}</td>
+                <td>${nguoiThucHienText}</td>
                 <td>${stHtml}</td>
                 <td style="white-space: nowrap; font-weight: 600; color: #0a58ca;">${hs.ngayThang || '-'}</td>
                 <td>${hs.mucDich}</td>
@@ -1436,6 +1491,12 @@
         const hs = danhSachHoSoData.find(item => item.id === currentSelectedHoSoId);
         if (!hs) { alert('Không tìm thấy thông tin hồ sơ!'); return; }
 
+        const lichDoVN = hs.lichDoDac ? dinhDangNgayVN(hs.lichDoDac) : '';
+        const printPayload = {
+            ...hs,
+            lichDoDacVN: lichDoVN
+        };
+
         const val = selectedRadio.value;
         if (val === 'default') {
             const printWin = window.open('', '_blank');
@@ -1455,6 +1516,7 @@
                     <p><b>Mã Hồ Sơ:</b> ${hs.id} — <b>Ngày:</b> ${hs.ngayThang}</p>
                     <p><b>Tên chủ sử dụng:</b> ${hs.chuDat}</p>
                     <p><b>Xã:</b> ${hs.xaThuMuc} — <b>Địa chỉ:</b> ${hs.diaChi}</p>
+                    <p><b>Lịch đo đạc:</b> ${lichDoVN || '-'} — <b>Người thực hiện:</b> ${hs.nguoiThucHien || '-'}</p>
                     <table>
                         <tr><th>Số Tờ</th><td>${hs.soTo}</td><th>Số Thửa</th><td>${hs.soThua}</td></tr>
                         <tr><th>Diện Tích</th><td>${hs.dienTich} m²</td><th>Mục Đích SD</th><td>${hs.mucDich}</td></tr>
@@ -1472,7 +1534,7 @@
             try {
                 const zip = new PizZip(tplObj.data);
                 const doc = new window.docxtemplater(zip, { paragraphLoop: true, linebreaks: true });
-                doc.render(hs);
+                doc.render(printPayload);
                 const out = doc.getZip().generate({ type: "blob", mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
                 saveAs(out, `HoSo_${hs.id}_${tplObj.name}.docx`);
             } catch (err) {
@@ -1522,6 +1584,7 @@
         if (isLoggedIn) {
             apDungPhanQuyenGiaoDien();
             dangKyDongBoQuyenRealtime();
+            await taiDanhSachGoiYNguoiThucHien();
             await taiHoSoTuSupabase();
             setTimeout(() => { fitAllFeatures(); }, 300);
         }
@@ -1529,3 +1592,4 @@
 </script>
 </body>
 </html>
+```[cite: 9]
