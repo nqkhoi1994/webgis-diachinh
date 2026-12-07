@@ -174,9 +174,16 @@
             border-radius: 12px; box-shadow: var(--shadow-lg); border: 1px solid var(--slate-200);
             display: flex; flex-direction: column; overflow: hidden; z-index: 33;
             transform: translateY(420px); opacity: 0; pointer-events: none;
-            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s;
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s, left 0.25s cubic-bezier(0.16, 1, 0.3, 1);
         }
         .table-container.open { transform: translateY(0); opacity: 1; pointer-events: auto; }
+
+        /* Tự động dịch bảng danh sách sang phải khi Form bên trái đang mở để không bị đè */
+        @media (min-width: 820px) {
+            .table-container.form-open {
+                left: 416px;
+            }
+        }
 
         .table-topbar {
             padding: 8px 12px; background: var(--slate-50); border-bottom: 1px solid var(--slate-200);
@@ -674,19 +681,25 @@
 <script src="supabase-client.js"></script>
 
 <script>
-    // ẨN / HIỆN NGĂN KÉO & TỪNG MỤC ACCORDION
+    // ẨN / HIỆN NGĂN KÉO & TỪNG MỤC ACCORDION (TỰ ĐỘNG NÉ NHAU KHI CÙNG MỞ)
     function openLeftDrawer() {
         document.getElementById('leftDrawer').classList.add('open');
+        document.getElementById('bottomDrawer').classList.add('form-open');
         document.getElementById('floatingTriggers').style.opacity = '0';
         document.getElementById('floatingTriggers').style.pointerEvents = 'none';
     }
     function closeLeftDrawer() {
         document.getElementById('leftDrawer').classList.remove('open');
+        document.getElementById('bottomDrawer').classList.remove('form-open');
         document.getElementById('floatingTriggers').style.opacity = '1';
         document.getElementById('floatingTriggers').style.pointerEvents = 'auto';
     }
     function openBottomDrawer() {
-        document.getElementById('bottomDrawer').classList.add('open');
+        const bottomEl = document.getElementById('bottomDrawer');
+        bottomEl.classList.add('open');
+        if (document.getElementById('leftDrawer').classList.contains('open')) {
+            bottomEl.classList.add('form-open');
+        }
     }
     function closeBottomDrawer() {
         document.getElementById('bottomDrawer').classList.remove('open');
@@ -1083,7 +1096,7 @@
             sdt: hs.sdt,
             dia_chi: hs.diaChi,
             lich_do_dac: hs.lichDoDac || null,
-            nguoi_thuc_hien: hs.nguoiThucHien || '',
+            nguoi_thucHien: hs.nguoiThucHien || '',
             muc_dich: hs.mucDich,
             muc_dich_chinh_ly: hs.mucDichChinhLy,
             dien_tich: hs.dienTich,
