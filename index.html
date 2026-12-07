@@ -178,7 +178,6 @@
         }
         .table-container.open { transform: translateY(0); opacity: 1; pointer-events: auto; }
 
-        /* Tự động dịch bảng danh sách sang phải khi Form bên trái đang mở để không bị đè */
         @media (min-width: 820px) {
             .table-container.form-open {
                 left: 416px;
@@ -399,8 +398,8 @@
                     </div>
                     <div class="form-group">
                         <label>👷 Người thực hiện</label>
-                        <input type="text" id="nguoi_thuc_hien" list="dsnguoi_thuc_hien" placeholder="Chọn/nhập người thực hiện...">
-                        <datalist id="dsnguoi_thuc_hienn"></datalist>
+                        <input type="text" id="nguoiThucHien" list="dsNguoiThucHien" placeholder="Chọn/nhập người thực hiện...">
+                        <datalist id="dsNguoiThucHien"></datalist>
                     </div>
                 </div>
             </div>
@@ -866,8 +865,8 @@
         if (!dl || typeof sbClient === 'undefined') return;
         const { data, error } = await sbClient
             .from('employees')
-            .select('full_name, email')
-            .eq('is_active', true);
+            .select('full_name, email, is_active')
+            .neq('is_active', false);
 
         if (error || !data) return;
         dl.innerHTML = '';
@@ -1096,7 +1095,7 @@
             sdt: hs.sdt,
             dia_chi: hs.diaChi,
             lich_do_dac: hs.lichDoDac || null,
-            nguoi_thuc_hien: hs.nguoi_thuc_hien || '',
+            nguoi_thuc_hien: hs.nguoiThucHien || '',
             muc_dich: hs.mucDich,
             muc_dich_chinh_ly: hs.mucDichChinhLy,
             dien_tich: hs.dienTich,
@@ -1848,7 +1847,6 @@
                 const len = ol.sphere.getLength(geom);
                 tooltipEl.textContent = `Chiều dài: ${len.toFixed(2)} m`;
             }
-            // Quay về chế độ chọn sau khi đo xong để tạo nhãn mới cho lần đo tiếp theo
             toggleMeasure('none');
         });
     }
