@@ -799,12 +799,14 @@
         document.getElementById('bottomDrawer').classList.add('form-open');
         document.getElementById('floatingTriggers').style.opacity = '0';
         document.getElementById('floatingTriggers').style.pointerEvents = 'none';
+        setTimeout(() => map.updateSize(), 260);
     }
     function closeLeftDrawer() {
         document.getElementById('leftDrawer').classList.remove('open');
         document.getElementById('bottomDrawer').classList.remove('form-open');
         document.getElementById('floatingTriggers').style.opacity = '1';
         document.getElementById('floatingTriggers').style.pointerEvents = 'auto';
+        setTimeout(() => map.updateSize(), 260);
     }
     function openBottomDrawer() {
         const bottomEl = document.getElementById('bottomDrawer');
@@ -812,9 +814,11 @@
         if (document.getElementById('leftDrawer').classList.contains('open')) {
             bottomEl.classList.add('form-open');
         }
+        setTimeout(() => map.updateSize(), 260);
     }
     function closeBottomDrawer() {
         document.getElementById('bottomDrawer').classList.remove('open');
+        setTimeout(() => map.updateSize(), 260);
     }
     function toggleSection(btn) {
         const sec = btn.parentElement;
@@ -1372,12 +1376,51 @@
         hoSoIdEl.value = taoMaHoSoTuDong();
     }
 
-    // OPENLAYERS MAP SETUP
-    const streetLayer = new ol.layer.Tile({ source: new ol.source.OSM(), visible: false });
-    const satLayer = new ol.layer.Tile({
-        source: new ol.source.XYZ({ url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', maxZoom: 19 }),
-        visible: true
-    });
+    // OPENLAYERS MAP SETUP + FALLBACK NỀN THƯỜNG & VỆ TINH
+    const STREET_URLS = [
+        'https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
+        'https://b.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
+        'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
+    ];
+
+    const SAT_URLS = [
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        'https://clarity.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
+    ];
+
+    function taoNguonTileDuPhong(urls, maxZoom = 19) {
+        let idx = 0;
+        let errorCount = 0;
+
+        const source = new ol.source.XYZ({
+            url: urls[0],
+            maxZoom: maxZoom,
+            crossOrigin: 'anonymous'
+        });
+
+        source.on('tileloaderror', function () {
+            errorCount++;
+            if (errorCount >= 4 && urls.length > 1) {
+                idx = (idx + 1) % urls.length;
+                errorCount = 0;
+                source.setUrl(urls[idx]);
+                source.refresh();
+            }
+        });
+
+        source.on('tileloadend', function () {
+            errorCount = Math.max(0, errorCount - 1);
+        });
+
+        return source;
+    }
+
+    const streetSource = taoNguonTileDuPhong(STREET_URLS, 19);
+    const satSource = taoNguonTileDuPhong(SAT_URLS, 19);
+
+    const streetLayer = new ol.layer.Tile({ source: streetSource, visible: false });
+    const satLayer = new ol.layer.Tile({ source: satSource, visible: true });
+
     const defaultStyle = new ol.style.Style({
         stroke: new ol.style.Stroke({ color: '#ff0000', width: 2.5 }),
         fill: new ol.style.Fill({ color: 'rgba(255, 0, 0, 0.25)' })
@@ -1411,7 +1454,17 @@
         }
     });
 
-    function switchLayer(val) { streetLayer.setVisible(val === 'street'); satLayer.setVisible(val === 'sat'); }
+    function switchLayer(val) {
+        const isStreet = val === 'street';
+        streetLayer.setVisible(isStreet);
+        satLayer.setVisible(!isStreet);
+        if (isStreet) {
+            streetSource.refresh();
+        } else {
+            satSource.refresh();
+        }
+        setTimeout(() => map.updateSize(), 80);
+    }
 
     function tinhDienTichTuToaDoVN2000(strToaDo) {
         if (!strToaDo) return 0;
