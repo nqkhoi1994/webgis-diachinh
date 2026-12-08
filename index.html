@@ -1376,50 +1376,21 @@
         hoSoIdEl.value = taoMaHoSoTuDong();
     }
 
-    // OPENLAYERS MAP SETUP + FALLBACK NỀN THƯỜNG & VỆ TINH
-    const STREET_URLS = [
-        'https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
-        'https://b.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
-        'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
-    ];
+    // OPENLAYERS MAP SETUP - NỀN THƯỜNG (OSM) & NỀN VỆ TINH (ARCGIS)
+    const streetSource = new ol.source.XYZ({
+        url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+        crossOrigin: 'anonymous',
+        maxZoom: 19
+    });
 
-    const SAT_URLS = [
-        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-        'https://clarity.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
-    ];
+    const satSource = new ol.source.XYZ({
+        url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        crossOrigin: 'anonymous',
+        maxZoom: 19
+    });
 
-    function taoNguonTileDuPhong(urls, maxZoom = 19) {
-        let idx = 0;
-        let errorCount = 0;
-
-        const source = new ol.source.XYZ({
-            url: urls[0],
-            maxZoom: maxZoom,
-            crossOrigin: 'anonymous'
-        });
-
-        source.on('tileloaderror', function () {
-            errorCount++;
-            if (errorCount >= 4 && urls.length > 1) {
-                idx = (idx + 1) % urls.length;
-                errorCount = 0;
-                source.setUrl(urls[idx]);
-                source.refresh();
-            }
-        });
-
-        source.on('tileloadend', function () {
-            errorCount = Math.max(0, errorCount - 1);
-        });
-
-        return source;
-    }
-
-    const streetSource = taoNguonTileDuPhong(STREET_URLS, 19);
-    const satSource = taoNguonTileDuPhong(SAT_URLS, 19);
-
-    const streetLayer = new ol.layer.Tile({ source: streetSource, visible: false });
-    const satLayer = new ol.layer.Tile({ source: satSource, visible: true });
+    const streetLayer = new ol.layer.Tile({ source: streetSource, visible: false, zIndex: 0 });
+    const satLayer = new ol.layer.Tile({ source: satSource, visible: true, zIndex: 0 });
 
     const defaultStyle = new ol.style.Style({
         stroke: new ol.style.Stroke({ color: '#ff0000', width: 2.5 }),
@@ -1435,10 +1406,10 @@
     });
 
     const vectorSource = new ol.source.Vector();
-    const vectorLayer = new ol.layer.Vector({ source: vectorSource, style: defaultStyle });
+    const vectorLayer = new ol.layer.Vector({ source: vectorSource, style: defaultStyle, zIndex: 1 });
 
     const measureSource = new ol.source.Vector();
-    const measureLayer = new ol.layer.Vector({ source: measureSource, style: measureStyle });
+    const measureLayer = new ol.layer.Vector({ source: measureSource, style: measureStyle, zIndex: 2 });
 
     const map = new ol.Map({
         target: 'map',
@@ -1463,6 +1434,7 @@
         } else {
             satSource.refresh();
         }
+        map.renderSync();
         setTimeout(() => map.updateSize(), 80);
     }
 
