@@ -100,7 +100,7 @@
         }
         .map-switch label { cursor: pointer; font-weight: 600; color: var(--slate-700); display: flex; align-items: center; gap: 4px; }
 
-        /* 5. NÚT KÍCH HOẠT NỔI (MẶC ĐỊNH HIỆN GỌN, BẤM MỚI MỞ) */
+        /* 5. NÚT KÍCH HOẠT NỔI */
         .floating-triggers {
             position: fixed; top: 60px; left: 14px; z-index: 25;
             display: flex; flex-direction: column; gap: 8px; transition: opacity 0.2s;
@@ -115,7 +115,7 @@
         .trigger-btn:hover { border-color: var(--primary); color: var(--primary); transform: translateY(-1px); }
         .trigger-pill-count { background: var(--primary); color: #fff; padding: 1px 7px; border-radius: 999px; font-size: 11px; }
 
-        /* 6. NGĂN KÉO TRÁI: FORM HỒ SƠ (ẨN MẶC ĐỊNH, BẤM MỚI TRƯỢT RA) */
+        /* 6. NGĂN KÉO TRÁI: FORM HỒ SƠ */
         .left-drawer {
             position: fixed; top: 60px; left: 14px; bottom: 14px; width: 390px; max-width: calc(100vw - 28px);
             background: var(--glass); backdrop-filter: blur(12px);
@@ -133,7 +133,6 @@
 
         .drawer-scroll { flex: 1; overflow-y: auto; padding: 12px 14px; }
 
-        /* KHỐI ẨN/HIỆN TỪNG MỤC TRONG FORM */
         .info-section { border: 1px solid var(--slate-200); border-radius: 8px; background: #fff; margin-bottom: 9px; overflow: hidden; }
         .section-toggle {
             width: 100%; padding: 8px 11px; background: var(--slate-50); border: none;
@@ -157,6 +156,15 @@
         .upload-box { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; gap: 6px; }
         .btn-upload { background: #10b981; color: #fff; padding: 4px 8px; border-radius: 5px; font-size: 11px; cursor: pointer; border: none; font-weight: 700; }
 
+        .pdf-list-box { margin-top: 6px; display: flex; flex-direction: column; gap: 4px; }
+        .pdf-chip {
+            display: flex; align-items: center; justify-content: space-between; gap: 6px;
+            background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 6px; padding: 4px 8px; font-size: 11px;
+        }
+        .pdf-chip a { color: #047857; font-weight: 600; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .pdf-chip a:hover { text-decoration: underline; }
+        .pdf-remove-btn { border: none; background: none; color: #dc2626; font-weight: 700; cursor: pointer; font-size: 13px; padding: 0 3px; }
+
         .drawer-footer { padding: 10px 14px 12px; border-top: 1px solid var(--slate-200); background: var(--slate-50); border-radius: 0 0 12px 12px; }
         .btn-submit { width: 100%; background: var(--primary); color: #fff; border: none; padding: 8px; border-radius: 7px; font-weight: 700; cursor: pointer; font-size: 12.5px; }
         .btn-submit:hover { background: var(--primary-hover); }
@@ -167,7 +175,7 @@
         .stat-item { flex: 1; background: #eff6ff; padding: 5px 8px; border-radius: 6px; text-align: center; color: var(--slate-600); }
         .stat-item span { font-weight: 700; color: var(--primary); display: block; font-size: 13px; }
 
-        /* 7. NGĂN KÉO DƯỚI: DANH SÁCH HỒ SƠ (ẨN MẶC ĐỊNH, BẤM MỚI TRƯỢT LÊN) */
+        /* 7. NGĂN KÉO DƯỚI: DANH SÁCH HỒ SƠ */
         .table-container {
             position: fixed; left: 14px; right: 14px; bottom: 14px; height: 350px; max-height: calc(100vh - 125px);
             background: var(--glass); backdrop-filter: blur(12px);
@@ -217,6 +225,13 @@
         .badge-st-3 { background: #7c3aed; color: #fff; padding: 2px 7px; border-radius: 4px; font-size: 10.5px; font-weight: 600; white-space: nowrap; }
         .badge-st-4 { background: #10b981; color: #fff; padding: 2px 7px; border-radius: 4px; font-size: 10.5px; font-weight: 600; white-space: nowrap; }
 
+        .pdf-link-badge {
+            display: inline-block; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;
+            padding: 1px 6px; border-radius: 4px; font-size: 10.5px; font-weight: 600;
+            text-decoration: none; margin: 1px 2px 1px 0; white-space: nowrap;
+        }
+        .pdf-link-badge:hover { background: #d1fae5; }
+
         .btn-act { padding: 3px 7px; border: none; border-radius: 4px; font-size: 10.5px; cursor: pointer; color: #fff; margin-right: 2px; font-weight: 600; }
         .btn-print-main { background: #2563eb; }
         .btn-change { background: #06b6d4; color: #000; }
@@ -263,7 +278,7 @@
     </div>
 
     <div class="top-search-wrap">
-        <input type="text" id="searchInput" onkeyup="timKiemHoSo()" placeholder="🔍 Tìm mã hồ sơ, chủ đất, tờ/thửa, người thực hiện, lịch đo...">
+        <input type="text" id="searchInput" onkeyup="timKiemHoSo()" placeholder="🔍 Tìm mã HS, số trích đo, chủ đất, tờ/thửa, người thực hiện...">
     </div>
 
     <div class="header-actions">
@@ -290,7 +305,7 @@
     <label><input type="radio" name="layer" value="sat" checked onchange="switchLayer(this.value)"> Vệ tinh</label>
 </div>
 
-<!-- NÚT KÍCH HOẠT NỔI (MẶC ĐỊNH ẨN HẾT BẢNG, BẤM MỚI HIỆN) -->
+<!-- NÚT KÍCH HOẠT NỔI -->
 <div class="floating-triggers" id="floatingTriggers">
     <button type="button" class="trigger-btn" onclick="openLeftDrawer()">
         <span>📝 Nhập / Sửa Hồ sơ</span>
@@ -301,7 +316,7 @@
     </button>
 </div>
 
-<!-- NGĂN KÉO TRÁI: FORM HỒ SƠ (ẨN MẶC ĐỊNH) -->
+<!-- NGĂN KÉO TRÁI: FORM HỒ SƠ -->
 <aside class="left-drawer" id="leftDrawer">
     <div class="drawer-top">
         <h3>Thông tin Hồ sơ Địa chính</h3>
@@ -309,7 +324,7 @@
     </div>
 
     <div class="drawer-scroll" id="formContent">
-        <!-- MỤC 1: MÃ HỒ SƠ & TRẠNG THÁI (MỞ SẴN) -->
+        <!-- MỤC 1: MÃ HỒ SƠ & TRẠNG THÁI -->
         <div class="info-section expanded">
             <button type="button" class="section-toggle" onclick="toggleSection(this)">
                 <span>1. Mã hồ sơ & Trạng thái</span>
@@ -317,12 +332,12 @@
             </button>
             <div class="section-body">
                 <div class="form-group">
-                    <label style="color: #dc3545;">📍 Trạng thái khởi tạo hồ sơ</label>
+                    <label style="color: #dc3545;">📍 Trạng thái hồ sơ</label>
                     <select id="trangThaiHoSo" style="border-color: #0d6efd; font-weight: 700;" onchange="xuLyThayDoiTrangThai(this.value)">
                         <option value="1">1. Nhập hồ sơ mới</option>
                         <option value="2">2. Đang đo vẽ</option>
                         <option value="3">3. Xin số ký</option>
-                        <option value="4">4. Đã có bản vẽ</option>
+                        <option value="4">4. Đã có bản vẽ (Hoàn thành)</option>
                     </select>
                 </div>
 
@@ -348,7 +363,7 @@
             </div>
         </div>
 
-        <!-- MỤC 2: CHỦ SỬ DỤNG ĐẤT & ĐỊA CHỈ (BẤM MỚI HIỆN) -->
+        <!-- MỤC 2: CHỦ SỬ DỤNG ĐẤT & ĐỊA CHỈ -->
         <div class="info-section">
             <button type="button" class="section-toggle" onclick="toggleSection(this)">
                 <span>2. Chủ sử dụng đất & Địa chỉ</span>
@@ -384,7 +399,7 @@
             </div>
         </div>
 
-        <!-- MỤC 3: LỊCH ĐO ĐẠC & NGƯỜI THỰC HIỆN (BẤM MỚI HIỆN) -->
+        <!-- MỤC 3: LỊCH ĐO ĐẠC & NGƯỜI THỰC HIỆN -->
         <div class="info-section">
             <button type="button" class="section-toggle" onclick="toggleSection(this)">
                 <span>3. Lịch đo đạc & Phân công</span>
@@ -405,7 +420,7 @@
             </div>
         </div>
 
-        <!-- MỤC 4: ĐO VẼ & TỌA ĐỘ VN-2000 (BẤM MỚI HIỆN) -->
+        <!-- MỤC 4: ĐO VẼ & TỌA ĐỘ VN-2000 -->
         <div class="info-section" id="sec-do-ve" style="display: none;">
             <button type="button" class="section-toggle" onclick="toggleSection(this)">
                 <span>4. Đo vẽ, Mục đích & Tọa độ VN-2000</span>
@@ -510,6 +525,29 @@
                 </div>
             </div>
         </div>
+
+        <!-- MỤC 5: HỒ SƠ HOÀN THÀNH (SỐ TRÍCH ĐO & ĐÍNH KÈM FILE PDF) -->
+        <div class="info-section expanded" id="sec-hoan-thanh" style="display: none;">
+            <button type="button" class="section-toggle" onclick="toggleSection(this)">
+                <span>5. Hồ sơ hoàn thành (Số trích đo & PDF)</span>
+                <span>▾</span>
+            </button>
+            <div class="section-body">
+                <div class="form-group">
+                    <label>📌 Số trích đo</label>
+                    <input type="text" id="soTrichDo" placeholder="Ví dụ: 125/TĐ-2026...">
+                </div>
+                <div class="form-group">
+                    <div class="upload-box">
+                        <label>📎 Đính kèm file PDF (nhiều file)</label>
+                        <button type="button" class="btn-upload" onclick="document.getElementById('filePdfInput').click()">+ Chọn PDF</button>
+                        <input type="file" id="filePdfInput" accept="application/pdf,.pdf" multiple style="display: none;" onchange="xuLyChonFilePdf(event)">
+                    </div>
+                    <div id="pendingPdfPreview" style="font-size: 11px; color: #0f62fe; font-weight: 600;"></div>
+                    <div id="existingPdfList" class="pdf-list-box"></div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <div class="drawer-footer">
@@ -522,7 +560,7 @@
     </div>
 </aside>
 
-<!-- NGĂN KÉO DƯỚI: DANH SÁCH HỒ SƠ (ẨN MẶC ĐỊNH) -->
+<!-- NGĂN KÉO DƯỚI: DANH SÁCH HỒ SƠ -->
 <section class="table-container" id="bottomDrawer">
     <div class="table-topbar">
         <span class="table-topbar-title">📋 Danh sách Hồ sơ & Thư mục Xã</span>
@@ -556,6 +594,7 @@
             <thead>
                 <tr>
                     <th>Mã HS</th>
+                    <th>Số trích đo</th>
                     <th>Xã</th>
                     <th>Tờ/Thửa</th>
                     <th>Chủ đất</th>
@@ -565,6 +604,7 @@
                     <th>Ngày tháng</th>
                     <th>Mục đích</th>
                     <th>Diện tích</th>
+                    <th>File PDF</th>
                     <th style="min-width: 180px;">Thao tác</th>
                 </tr>
             </thead>
@@ -664,7 +704,7 @@
                 <input type="file" id="newTemplateFile" accept=".docx" style="font-size: 11px; flex: 1;">
                 <button type="button" class="btn-upload" onclick="themMauInMoi()">Tải lên mẫu</button>
             </div>
-            <small style="color: #64748b; font-size: 11px; display: block; margin-top: 4px;">Hỗ trợ thẻ: <code>{chuDat}</code>, <code>{soTo}</code>, <code>{soThua}</code>, <code>{dienTich}</code>, <code>{diaChi}</code>, <code>{lichDoDac}</code>, <code>{nguoiThucHien}</code>, <code>{ngayThang}</code>...</small>
+            <small style="color: #64748b; font-size: 11px; display: block; margin-top: 4px;">Hỗ trợ thẻ: <code>{chuDat}</code>, <code>{soTrichDo}</code>, <code>{soTo}</code>, <code>{soThua}</code>, <code>{dienTich}</code>, <code>{diaChi}</code>, <code>{lichDoDac}</code>, <code>{nguoiThucHien}</code>, <code>{ngayThang}</code>...</small>
         </div>
 
         <div class="template-list" id="templateContainer"></div>
@@ -680,7 +720,80 @@
 <script src="supabase-client.js"></script>
 
 <script>
-    // ẨN / HIỆN NGĂN KÉO & TỪNG MỤC ACCORDION (TỰ ĐỘNG NÉ NHAU KHI CÙNG MỞ)
+    const PDF_BUCKET = 'ho-so-pdf';
+    let currentExistingPdfs = [];
+    let pendingPdfFiles = [];
+
+    function xuLyChonFilePdf(e) {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        const onlyPdf = files.filter(f => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'));
+        if (onlyPdf.length !== files.length) {
+            alert('Chỉ hỗ trợ đính kèm file định dạng PDF (.pdf).');
+        }
+        pendingPdfFiles = pendingPdfFiles.concat(onlyPdf);
+        renderFormPdfLists();
+        e.target.value = '';
+    }
+
+    function xoaFilePdfChoTai(index) {
+        pendingPdfFiles.splice(index, 1);
+        renderFormPdfLists();
+    }
+
+    function xoaFilePdfDaLuu(index) {
+        currentExistingPdfs.splice(index, 1);
+        renderFormPdfLists();
+    }
+
+    function renderFormPdfLists() {
+        const pendingEl = document.getElementById('pendingPdfPreview');
+        const existingEl = document.getElementById('existingPdfList');
+
+        if (pendingEl) {
+            pendingEl.textContent = pendingPdfFiles.length > 0
+                ? `Sẽ tải lên ${pendingPdfFiles.length} file PDF khi lưu: ${pendingPdfFiles.map(f => f.name).join(', ')}`
+                : '';
+        }
+
+        if (!existingEl) return;
+        existingEl.innerHTML = '';
+        (currentExistingPdfs || []).forEach((pdf, idx) => {
+            const div = document.createElement('div');
+            div.className = 'pdf-chip';
+            div.innerHTML = `
+                <a href="${pdf.url}" target="_blank" rel="noopener noreferrer" title="${pdf.name}">📄 ${pdf.name || 'File PDF'}</a>
+                <button type="button" class="pdf-remove-btn" title="Gỡ file khỏi hồ sơ" onclick="xoaFilePdfDaLuu(${idx})">&times;</button>
+            `;
+            existingEl.appendChild(div);
+        });
+    }
+
+    async function taiCacFilePdfLenSupabase(hoSoId, files) {
+        if (!files || !files.length) return [];
+        const uploaded = [];
+        for (const file of files) {
+            const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+            const filePath = `${hoSoId}/${Date.now()}_${safeName}`;
+            const { error: upErr } = await sbClient.storage
+                .from(PDF_BUCKET)
+                .upload(filePath, file, { contentType: 'application/pdf', upsert: false });
+
+            if (upErr) {
+                throw new Error(`Lỗi tải file "${file.name}": ${upErr.message}`);
+            }
+
+            const { data: pubData } = sbClient.storage.from(PDF_BUCKET).getPublicUrl(filePath);
+            uploaded.push({
+                name: file.name,
+                path: filePath,
+                url: pubData?.publicUrl || ''
+            });
+        }
+        return uploaded;
+    }
+
+    // ẨN / HIỆN NGĂN KÉO & TỪNG MỤC ACCORDION
     function openLeftDrawer() {
         document.getElementById('leftDrawer').classList.add('open');
         document.getElementById('bottomDrawer').classList.add('form-open');
@@ -885,7 +998,6 @@
     let currentSelectedHoSoId = null;
     let customTemplates = [];
 
-    // ĐỒNG BỘ PHÂN QUYỀN GIAO DIỆN & REALTIME
     function apDungPhanQuyenGiaoDien() {
         const profile = window.currentUserProfile || {};
         const role = profile.role || 'tiep_nhan';
@@ -924,7 +1036,6 @@
             .subscribe();
     }
 
-    // QUẢN LÝ TÀI KHOẢN & PHÂN QUYỀN NHÂN VIÊN
     function openUserAdminModal() {
         if (window.currentUserProfile?.role !== 'admin') {
             alert('Chỉ tài khoản ADMIN mới có quyền quản lý tài khoản & phân quyền!');
@@ -1058,6 +1169,12 @@
         const maXa = row.ma_xa || 'VH';
         const xaThuMuc = xacDinhThuMucXa(row.xa_phuong, diaChi, maXa);
         const rawNgay = row.updated_at || row.created_at || new Date().toISOString();
+        let parsedPdfs = [];
+        if (Array.isArray(row.files_pdf)) {
+            parsedPdfs = row.files_pdf;
+        } else if (typeof row.files_pdf === 'string' && row.files_pdf.trim()) {
+            try { parsedPdfs = JSON.parse(row.files_pdf); } catch (_) { parsedPdfs = []; }
+        }
         return {
             id: row.id,
             maXa: maXa,
@@ -1077,6 +1194,8 @@
             muiChieu: row.mui_chieu || '3',
             toaDo: row.toa_do || '',
             trangThai: row.trang_thai || '1',
+            soTrichDo: row.so_trich_do || '',
+            filesPdf: parsedPdfs,
             updatedAt: rawNgay,
             ngayThang: dinhDangNgayVN(rawNgay)
         };
@@ -1103,6 +1222,8 @@
             mui_chieu: hs.muiChieu,
             toa_do: hs.toaDo,
             trang_thai: hs.trangThai,
+            so_trich_do: hs.trangThai === '4' ? (hs.soTrichDo || '') : '',
+            files_pdf: hs.trangThai === '4' ? (hs.filesPdf || []) : [],
             nguoi_tao: window.currentUserProfile?.id || null,
             updated_at: new Date().toISOString()
         };
@@ -1191,16 +1312,24 @@
         const stNum = parseInt(st) || 1;
         const secDoVe = document.getElementById('sec-do-ve');
         const secToThua = document.getElementById('sec-to-thua');
+        const secHoanThanh = document.getElementById('sec-hoan-thanh');
 
         if (stNum === 1) {
             secDoVe.style.display = 'none';
             secToThua.style.display = 'none';
+            if (secHoanThanh) secHoanThanh.style.display = 'none';
         } else if (stNum === 2) {
             secDoVe.style.display = 'block';
             secToThua.style.display = 'none';
-        } else if (stNum >= 3) {
+            if (secHoanThanh) secHoanThanh.style.display = 'none';
+        } else if (stNum === 3) {
             secDoVe.style.display = 'block';
             secToThua.style.display = 'block';
+            if (secHoanThanh) secHoanThanh.style.display = 'none';
+        } else {
+            secDoVe.style.display = 'block';
+            secToThua.style.display = 'block';
+            if (secHoanThanh) secHoanThanh.style.display = 'block';
         }
     }
 
@@ -1265,7 +1394,6 @@
     const vectorSource = new ol.source.Vector();
     const vectorLayer = new ol.layer.Vector({ source: vectorSource, style: defaultStyle });
 
-    // Lớp vẽ tạm riêng để không lẫn với thửa đất hồ sơ đã lưu
     const measureSource = new ol.source.Vector();
     const measureLayer = new ol.layer.Vector({ source: measureSource, style: measureStyle });
 
@@ -1285,7 +1413,6 @@
 
     function switchLayer(val) { streetLayer.setVisible(val === 'street'); satLayer.setVisible(val === 'sat'); }
 
-    // TÍNH DIỆN TÍCH CHUẨN VN-2000 (SHOELACE FORMULA)
     function tinhDienTichTuToaDoVN2000(strToaDo) {
         if (!strToaDo) return 0;
         const pts = [];
@@ -1387,6 +1514,24 @@
             return;
         }
 
+        const trangThaiVal = document.getElementById('trangThaiHoSo').value;
+        const btnSave = document.getElementById('btn-luu-ho-so');
+        btnSave.disabled = true;
+        btnSave.textContent = '⏳ Đang lưu lên Supabase...';
+
+        let finalPdfList = [...currentExistingPdfs];
+        if (trangThaiVal === '4' && pendingPdfFiles.length > 0) {
+            try {
+                const newlyUploaded = await taiCacFilePdfLenSupabase(id, pendingPdfFiles);
+                finalPdfList = finalPdfList.concat(newlyUploaded);
+            } catch (uploadErr) {
+                btnSave.disabled = false;
+                btnSave.textContent = '💾 Lưu hồ sơ địa chính';
+                alert(uploadErr.message);
+                return;
+            }
+        }
+
         const xaChon = document.getElementById('chonXa').value;
         const diaChiDayDu = document.getElementById('diaChi').value;
         const maXaVal = (document.getElementById('maXa').value || 'VH').trim().toUpperCase();
@@ -1410,12 +1555,10 @@
             kinhTuyen: document.getElementById('kinhTuyen').value,
             muiChieu: document.getElementById('muiChieu').value,
             toaDo: document.getElementById('toaDo').value,
-            trangThai: document.getElementById('trangThaiHoSo').value
+            trangThai: trangThaiVal,
+            soTrichDo: document.getElementById('soTrichDo').value.trim(),
+            filesPdf: finalPdfList
         };
-
-        const btnSave = document.getElementById('btn-luu-ho-so');
-        btnSave.disabled = true;
-        btnSave.textContent = '⏳ Đang lưu lên Supabase...';
 
         const { error } = await sbClient
             .from('ho_so_dia_chinh')
@@ -1450,6 +1593,10 @@
         document.getElementById('nguoiThucHien').value = '';
         document.getElementById('dienTich').value = '0';
         document.getElementById('toaDo').value = '';
+        document.getElementById('soTrichDo').value = '';
+        currentExistingPdfs = [];
+        pendingPdfFiles = [];
+        renderFormPdfLists();
         document.getElementById('chonTinh').value = TINH_MAC_DINH;
         capNhatDanhSachXa(XA_MAC_DINH);
         document.getElementById('maXa').value = MA_XA_THEO_TEN[xacDinhThuMucXa(XA_MAC_DINH)] || 'VH';
@@ -1483,6 +1630,10 @@
         document.getElementById('kinhTuyen').value = hs.kinhTuyen || '104.5';
         document.getElementById('muiChieu').value = hs.muiChieu || '3';
         document.getElementById('toaDo').value = hs.toaDo || '';
+        document.getElementById('soTrichDo').value = hs.soTrichDo || '';
+        currentExistingPdfs = Array.isArray(hs.filesPdf) ? [...hs.filesPdf] : [];
+        pendingPdfFiles = [];
+        renderFormPdfLists();
 
         const st = hs.trangThai || '1';
         document.getElementById('trangThaiHoSo').value = st;
@@ -1581,12 +1732,15 @@
 
         const dataFiltered = baseByXa.filter(hs => {
             const lichDoVN = hs.lichDoDac ? dinhDangNgayVN(hs.lichDoDac) : '';
+            const pdfNames = (hs.filesPdf || []).map(f => f.name || '').join(' ').toLowerCase();
             const matchSearch = hs.id.toLowerCase().includes(searchVal) ||
+                                (hs.soTrichDo || '').toLowerCase().includes(searchVal) ||
                                 `${hs.soTo}/${hs.soThua}`.includes(searchVal) ||
                                 hs.chuDat.toLowerCase().includes(searchVal) ||
                                 (hs.nguoiThucHien || '').toLowerCase().includes(searchVal) ||
                                 (hs.lichDoDac || '').toLowerCase().includes(searchVal) ||
                                 lichDoVN.includes(searchVal) ||
+                                pdfNames.includes(searchVal) ||
                                 (hs.xaThuMuc || '').toLowerCase().includes(searchVal) ||
                                 (hs.ngayThang || '').includes(searchVal);
             const matchStatus = currentFilterStatus === 'all' || hs.trangThai === currentFilterStatus;
@@ -1596,7 +1750,7 @@
         dataFiltered.forEach((hs) => {
             const tr = document.createElement('tr');
             tr.setAttribute('id', `row-${hs.id}`);
-            tr.onclick = (e) => { if (!e.target.classList.contains('btn-act')) chonHoSo(hs.id, true); };
+            tr.onclick = (e) => { if (!e.target.classList.contains('btn-act') && !e.target.closest('a')) chonHoSo(hs.id, true); };
 
             let stHtml = '';
             if (hs.trangThai === '2') stHtml = '<span class="badge-st-2">2. Đang đo vẽ</span>';
@@ -1608,9 +1762,16 @@
             const canDelete = role === 'admin';
             const lichDoText = hs.lichDoDac ? dinhDangNgayVN(hs.lichDoDac) : '-';
             const nguoiThucHienText = hs.nguoiThucHien || '-';
+            const soTrichDoText = hs.trangThai === '4' && hs.soTrichDo ? hs.soTrichDo : '-';
+
+            const pdfs = hs.trangThai === '4' && Array.isArray(hs.filesPdf) ? hs.filesPdf : [];
+            const pdfHtml = pdfs.length > 0
+                ? pdfs.map((f, i) => `<a class="pdf-link-badge" href="${f.url}" target="_blank" rel="noopener noreferrer" title="${f.name}">📎 PDF ${i + 1}</a>`).join('')
+                : '-';
 
             tr.innerHTML = `
                 <td><b>${hs.id}</b></td>
+                <td style="white-space: nowrap; font-weight: 700; color: #0f62fe;">${soTrichDoText}</td>
                 <td>${hs.xaThuMuc || '-'}</td>
                 <td>${hs.soTo && hs.soThua ? hs.soTo + '/' + hs.soThua : '-'}</td>
                 <td>${hs.chuDat || '-'}</td>
@@ -1620,6 +1781,7 @@
                 <td style="white-space: nowrap; font-weight: 600; color: #1d4ed8;">${hs.ngayThang || '-'}</td>
                 <td>${hs.mucDich}</td>
                 <td>${hs.dienTich} m²</td>
+                <td>${pdfHtml}</td>
                 <td style="white-space: nowrap;">
                     <button type="button" class="btn-act btn-print-main" onclick="moModalInHoSo('${hs.id}'); event.stopPropagation();">🖨 In</button>
                     <button type="button" class="btn-act btn-change" onclick="chuyenTrangThaiTiepTheo('${hs.id}', event)">➔ Chuyển</button>
@@ -1747,7 +1909,7 @@
                 </head>
                 <body>
                     <h2>PHIẾU TRÍCH ĐO HỒ SƠ ĐỊA CHÍNH</h2>
-                    <p><b>Mã Hồ Sơ:</b> ${hs.id} — <b>Ngày:</b> ${hs.ngayThang}</p>
+                    <p><b>Mã Hồ Sơ:</b> ${hs.id} — <b>Số trích đo:</b> ${hs.soTrichDo || '-'} — <b>Ngày:</b> ${hs.ngayThang}</p>
                     <p><b>Tên chủ sử dụng:</b> ${hs.chuDat}</p>
                     <p><b>Xã:</b> ${hs.xaThuMuc} — <b>Địa chỉ:</b> ${hs.diaChi}</p>
                     <p><b>Lịch đo đạc:</b> ${lichDoVN || '-'} — <b>Người thực hiện:</b> ${hs.nguoiThucHien || '-'}</p>
