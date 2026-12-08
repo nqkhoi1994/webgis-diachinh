@@ -1376,66 +1376,28 @@
         hoSoIdEl.value = taoMaHoSoTuDong();
     }
 
-    // OPENLAYERS MAP SETUP - CHỐNG LỖI MẠNG CHO CẢ THƯỜNG & VỆ TINH
-    const STREET_MIRRORS = [
-        'https://maps.wikimedia.org/osm-intl/{z}/{x}/{y}.png',
-        'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
-    ];
+// --- NỀN BẢN ĐỒ THƯỜNG & VỆ TINH KHÔNG LỖI CORS / WIKIMEDIA ---
+const streetSource = new ol.source.XYZ({
+    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+    maxZoom: 19
+});
 
-    const SAT_MIRRORS = [
-        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-        'https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
-    ];
+const satSource = new ol.source.XYZ({
+    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    maxZoom: 19
+});
 
-    function taoTileSourceChongLoiMang(urls, maxZoom = 19) {
-        let activeUrl = urls[0];
-        let failStreak = 0;
+const streetLayer = new ol.layer.Tile({
+    source: streetSource,
+    visible: false,
+    zIndex: 0
+});
 
-        const source = new ol.source.XYZ({
-            url: activeUrl,
-            maxZoom: maxZoom,
-            crossOrigin: 'anonymous',
-            tileLoadFunction: function (tile, src) {
-                const img = tile.getImage();
-                let fallbackUsed = false;
-
-                img.onload = null;
-                img.onerror = function () {
-                    failStreak++;
-                    const altUrl = urls.find(u => u !== activeUrl);
-                    if (!fallbackUsed && altUrl) {
-                        fallbackUsed = true;
-                        const z = tile.getTileCoord()[0];
-                        const x = tile.getTileCoord()[1];
-                        const y = tile.getTileCoord()[2];
-                        img.src = altUrl
-                            .replace('{z}', z)
-                            .replace('{x}', x)
-                            .replace('{y}', y);
-                        if (failStreak >= 5) {
-                            activeUrl = altUrl;
-                            failStreak = 0;
-                            source.setUrl(activeUrl);
-                        }
-                    }
-                };
-
-                img.src = src;
-            }
-        });
-
-        source.on('tileloadend', function () {
-            failStreak = Math.max(0, failStreak - 1);
-        });
-
-        return source;
-    }
-
-    const streetSource = taoTileSourceChongLoiMang(STREET_MIRRORS, 19);
-    const satSource = taoTileSourceChongLoiMang(SAT_MIRRORS, 19);
-
-    const streetLayer = new ol.layer.Tile({ source: streetSource, visible: false, zIndex: 0 });
-    const satLayer = new ol.layer.Tile({ source: satSource, visible: true, zIndex: 0 });
+const satLayer = new ol.layer.Tile({
+    source: satSource,
+    visible: true,
+    zIndex: 0
+});
 
     const defaultStyle = new ol.style.Style({
         stroke: new ol.style.Stroke({ color: '#ff0000', width: 2.5 }),
