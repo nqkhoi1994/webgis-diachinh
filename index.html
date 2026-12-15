@@ -234,6 +234,8 @@
 
         .btn-act { padding: 3px 7px; border: none; border-radius: 4px; font-size: 10.5px; cursor: pointer; color: #fff; margin-right: 2px; font-weight: 600; }
         .btn-print-main { background: #2563eb; }
+        .btn-fee { background: #16a34a; }
+        .btn-fee:hover { background: #15803d; }
         .btn-change { background: #06b6d4; color: #000; }
         .btn-edit { background: #f59e0b; color: #000; }
         .btn-del { background: #ef4444; }
@@ -605,7 +607,7 @@
                     <th>Mục đích</th>
                     <th>Diện tích</th>
                     <th>File PDF</th>
-                    <th style="min-width: 180px;">Thao tác</th>
+                    <th style="min-width: 230px;">Thao tác</th>
                 </tr>
             </thead>
             <tbody id="danhSachHoSo"></tbody>
@@ -1727,6 +1729,137 @@ const satLayer = new ol.layer.Tile({
         }
     }
 
+    // --- TÍNH TIỀN BẢN VẼ MỘT THỬA THEO DIỆN TÍCH (MỤC 2.1) ---
+    function tinhTienBanVe(dienTichM2) {
+        const dt = parseFloat(String(dienTichM2 || '0').replace(/,/g, '.')) || 0;
+        if (dt <= 0) {
+            return { muc: 'Chưa nhập diện tích', gia: 0 };
+        }
+        if (dt < 100) {
+            return { muc: '< 100 m²', gia: 915408 };
+        } else if (dt <= 300) {
+            return { muc: '100 m² – 300 m²', gia: 1086696 };
+        } else if (dt <= 500) {
+            return { muc: '300 m² – 500 m²', gia: 1155492 };
+        } else if (dt <= 1000) {
+            return { muc: '500 m² – 1.000 m²', gia: 1406808 };
+        } else if (dt <= 3000) {
+            return { muc: '1.000 m² – 3.000 m²', gia: 1926288 };
+        } else if (dt <= 10000) {
+            return { muc: '3.000 m² – 10.000 m² (1 ha)', gia: 2970864 };
+        } else if (dt <= 100000) { // <= 10 ha
+            return { muc: '1 ha – 10 ha', gia: 3563352 };
+        } else if (dt <= 500000) { // <= 50 ha
+            return { muc: '10 ha – 50 ha', gia: 3861000 };
+        } else {
+            return { muc: '> 50 ha (Báo giá riêng)', gia: 3861000 };
+        }
+    }
+
+    function moPopupTinhTienTheoId(id, event) {
+        if (event) event.stopPropagation();
+        const hs = danhSachHoSoData.find(item => item.id === id);
+        if (!hs) {
+            alert('Không tìm thấy thông tin hồ sơ!');
+            return;
+        }
+
+        const kq = tinhTienBanVe(hs.dienTich);
+        const dtNum = parseFloat(String(hs.dienTich || '0').replace(/,/g, '.')) || 0;
+        const giaFormatted = kq.gia.toLocaleString('vi-VN') + ' VNĐ';
+        const dtFormatted = dtNum.toLocaleString('vi-VN') + ' m²';
+        const toThuaText = (hs.soTo && hs.soThua) ? `Tờ ${hs.soTo}, Thửa ${hs.soThua}` : 'Chưa cập nhật';
+
+        const oldModal = document.getElementById('modal-tinh-tien');
+        if (oldModal) oldModal.remove();
+
+        const noiDungZalo =
+            `CÔNG TY TNHH TƯ VẤN - ĐO ĐẠC ĐIỀN THỊNH (CN U MINH THƯỢNG)\n` +
+            `BÁO GIÁ ĐO ĐẠC BẢN VẼ MỘT THỬA\n` +
+            `- Mã hồ sơ: ${hs.id}\n` +
+            `- Chủ sử dụng đất: ${hs.chuDat || '---'}\n` +
+            `- Vị trí thửa đất: ${toThuaText} - Xã ${hs.xaThuMuc || '---'}\n` +
+            `- Mục đích sử dụng: ${hs.mucDich || '---'}\n` +
+            `- Diện tích đo đạc: ${dtFormatted} (Định mức: ${kq.muc})\n` +
+            `- Thành tiền: ${giaFormatted}`;
+
+        const modalHTML = `
+        <div id="modal-tinh-tien" style="position:fixed;inset:0;background:rgba(15,23,42,0.58);z-index:3000;display:flex;align-items:center;justify-content:center;padding:14px;">
+            <div style="background:#fff;border-radius:10px;width:440px;max-width:96%;padding:18px;box-shadow:0 12px 30px rgba(15,23,42,0.28);">
+                <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:10px;margin-bottom:12px;">
+                    <h3 style="margin:0;font-size:15px;color:#0f172a;">💰 TÍNH TIỀN BẢN VẼ — ${hs.id}</h3>
+                    <button type="button" onclick="document.getElementById('modal-tinh-tien').remove()" style="border:none;background:none;font-size:20px;cursor:pointer;color:#64748b;font-weight:700;">&times;</button>
+                </div>
+                <div style="font-size:13px;line-height:1.75;color:#334155;">
+                    <div><b>Chủ sử dụng đất:</b> ${hs.chuDat || 'Chưa cập nhật'}</div>
+                    <div><b>Xã:</b> ${hs.xaThuMuc || '-'} &nbsp;|&nbsp; <b>Tờ/Thửa:</b> ${toThuaText}</div>
+                    <div><b>Mục đích SD:</b> ${hs.mucDich || '-'} &nbsp;|&nbsp; <b>Diện tích:</b> <span style="color:#0f62fe;font-weight:700;">${dtFormatted}</span></div>
+                    <div><b>Định mức áp dụng (2.1):</b> <span style="font-weight:600;color:#0f172a;">${kq.muc}</span></div>
+                    <div style="margin-top:12px;padding:12px;background:#f0fdf4;border:1px solid #86efac;border-radius:8px;text-align:center;">
+                        <div style="font-size:11px;font-weight:700;color:#166534;letter-spacing:0.4px;">THÀNH TIỀN BẢN VẼ MỘT THỬA</div>
+                        <div style="font-size:22px;font-weight:800;color:#15803d;margin-top:3px;">${giaFormatted}</div>
+                    </div>
+                </div>
+                <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap;">
+                    <button type="button" id="btn-in-baogia" style="background:#2563eb;color:#fff;border:none;padding:7px 12px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:700;">
+                        🖨 In phiếu báo giá
+                    </button>
+                    <button type="button" id="btn-copy-baogia" style="background:#16a34a;color:#fff;border:none;padding:7px 12px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:700;">
+                        📋 Copy gửi Zalo
+                    </button>
+                    <button type="button" onclick="document.getElementById('modal-tinh-tien').remove()" style="background:#e2e8f0;color:#334155;border:none;padding:7px 12px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:600;">
+                        Đóng
+                    </button>
+                </div>
+            </div>
+        </div>`;
+
+        document.body.insertAdjacentHTML('beforeend', modalHTML);
+
+        document.getElementById('btn-copy-baogia').onclick = function() {
+            navigator.clipboard.writeText(noiDungZalo).then(() => {
+                this.textContent = '✅ Đã copy nội dung!';
+                setTimeout(() => {
+                    this.textContent = '📋 Copy gửi Zalo';
+                }, 2000);
+            });
+        };
+
+        document.getElementById('btn-in-baogia').onclick = function() {
+            const win = window.open('', '_blank');
+            win.document.write(`
+                <html>
+                <head>
+                    <title>Phiếu Báo Giá Đo Đạc - ${hs.id}</title>
+                    <style>
+                        body { font-family: "Times New Roman", serif; padding: 28px; line-height: 1.6; font-size: 14pt; }
+                        h2 { text-align: center; margin-bottom: 4px; }
+                        .sub { text-align: center; font-style: italic; margin-bottom: 18px; font-size: 12pt; }
+                        table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+                        th, td { border: 1px solid #333; padding: 8px 10px; text-align: left; }
+                        .total { font-weight: bold; font-size: 15pt; color: #000; }
+                    </style>
+                </head>
+                <body>
+                    <div><b>CÔNG TY TNHH TƯ VẤN - ĐO ĐẠC ĐIỀN THỊNH</b><br>Chi nhánh U Minh Thượng</div>
+                    <h2>PHIẾU TÍNH TIỀN BẢN VẼ ĐỊA CHÍNH</h2>
+                    <div class="sub">Áp dụng đơn giá mục 2.1 - Bản vẽ một thửa</div>
+                    <p><b>Mã hồ sơ:</b> ${hs.id} &nbsp;&nbsp;&nbsp; <b>Ngày lập:</b> ${dinhDangNgayVN()}</p>
+                    <p><b>Chủ sử dụng đất:</b> ${hs.chuDat || '........................................'} &nbsp;&nbsp; <b>SĐT:</b> ${hs.sdt || '........................'}</p>
+                    <p><b>Địa chỉ thửa đất:</b> ${hs.diaChi || ('Xã ' + (hs.xaThuMuc || ''))}</p>
+                    <table>
+                        <tr><th>Tờ / Thửa</th><td>${toThuaText}</td><th>Mục đích SD</th><td>${hs.mucDich || '-'}</td></tr>
+                        <tr><th>Diện tích đo đạc</th><td><b>${dtFormatted}</b></td><th>Định mức (2.1)</th><td>${kq.muc}</td></tr>
+                        <tr><th colspan="2">THÀNH TIỀN BẢN VẼ</th><td colspan="2" class="total">${giaFormatted}</td></tr>
+                    </table>
+                    <script>window.print();<\/script>
+                </body>
+                </html>
+            `);
+            win.document.close();
+        };
+    }
+
     function locTheoXa(xa, btn) {
         currentFilterXa = xa;
         document.querySelectorAll('.xa-folder-btn').forEach(b => b.classList.remove('active'));
@@ -1815,6 +1948,7 @@ const satLayer = new ol.layer.Tile({
                 <td>${hs.dienTich} m²</td>
                 <td>${pdfHtml}</td>
                 <td style="white-space: nowrap;">
+                    <button type="button" class="btn-act btn-fee" title="Tính tiền bản vẽ theo diện tích" onclick="moPopupTinhTienTheoId('${hs.id}', event)">💰 Tiền</button>
                     <button type="button" class="btn-act btn-print-main" onclick="moModalInHoSo('${hs.id}'); event.stopPropagation();">🖨 In</button>
                     <button type="button" class="btn-act btn-change" onclick="chuyenTrangThaiTiepTheo('${hs.id}', event)">➔ Chuyển</button>
                     ${canEdit ? `<button type="button" class="btn-act btn-edit" onclick="chonHoSo('${hs.id}', true); event.stopPropagation();">Sửa</button>` : ''}
