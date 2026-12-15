@@ -586,8 +586,8 @@
     <div class="table-topbar">
         <span class="table-topbar-title">📋 Danh sách Hồ sơ & Thư mục Xã</span>
         <div style="display:flex; gap:6px; align-items:center;">
-            <button type="button" class="btn-export" data-allow="admin,ky_thuat" onclick="exportToCSV()">📊 Xuất CSV</button>
-            <button type="button" class="btn-export" data-allow="admin,ky_thuat" style="background:#06b6d4; color:#000;" onclick="exportToGeoJSON()">🌍 GeoJSON</button>
+            <button type="button" class="btn-export" data-allow="admin,ky_thuat,tiep_nhan" style="background:#2563eb;" onclick="moBaoCaoTienDoThang()">📈 BC Tiến độ tháng</button>
+            <button type="button" class="btn-export" data-allow="admin,ky_thuat,tiep_nhan" style="background:#16a34a;" onclick="moBaoCaoThuChiThang()">💰 BC Thu chi tháng</button>
             <button type="button" class="btn-close-drawer" onclick="closeBottomDrawer()" title="Ẩn danh sách">&times;</button>
         </div>
     </div>
@@ -1974,8 +1974,10 @@
             });
         };
 
-        // In phiếu báo giá
+        // In phiếu báo giá (Kèm khung ký Người nộp tiền & Người thu tiền)
         document.getElementById('btn-in-baogia').onclick = function() {
+            const tenNguoiThu = window.currentUserProfile?.full_name || hsChinh.nguoiThucHien || '';
+            const tenNguoiNop = hsChinh.chuDat || '';
             const printRows = chiTietThua.map(t => `
                 <tr>
                     <td style="text-align:center;">${t.stt}</td>
@@ -2001,6 +2003,12 @@
                         th, td { border: 1px solid #333; padding: 7px 8px; text-align: left; }
                         th { background: #f3f4f6; text-align: center; }
                         .total-row td { font-weight: bold; font-size: 13.5pt; background: #f9fafb; }
+                        .sign-row { display: flex; justify-content: space-between; margin-top: 32px; padding: 0 30px; text-align: center; }
+                        .sign-box { width: 45%; }
+                        .sign-title { font-weight: bold; margin-bottom: 3px; text-transform: uppercase; }
+                        .sign-note { font-style: italic; font-size: 11.5pt; margin-top: 0; }
+                        .sign-space { height: 75px; }
+                        .sign-name { font-weight: bold; }
                     </style>
                 </head>
                 <body>
@@ -2032,6 +2040,22 @@
                             </tr>
                         </tbody>
                     </table>
+
+                    <div class="sign-row">
+                        <div class="sign-box">
+                            <div class="sign-title">Người nộp tiền</div>
+                            <div class="sign-note">(Ký và ghi rõ họ tên)</div>
+                            <div class="sign-space"></div>
+                            <div class="sign-name">${tenNguoiNop}</div>
+                        </div>
+                        <div class="sign-box">
+                            <div class="sign-title">Người thu tiền</div>
+                            <div class="sign-note">(Ký và ghi rõ họ tên)</div>
+                            <div class="sign-space"></div>
+                            <div class="sign-name">${tenNguoiThu}</div>
+                        </div>
+                    </div>
+
                     <script>window.print();<\/script>
                 </body>
                 </html>
@@ -2375,8 +2399,468 @@
         reader.readAsText(file);
     }
 
-    function exportToCSV() { alert("Đã xuất danh sách ra file CSV!"); }
-    function exportToGeoJSON() { alert("Đã xuất lớp không gian ra GeoJSON!"); }
+    // =========================================================================
+    // BÁO CÁO TIẾN ĐỘ HỒ SƠ HÀNG THÁNG & BÁO CÁO THU CHI HÀNG THÁNG
+    // =========================================================================
+    function layThangNamHienTaiYYYYMM() {
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function locHoSoTheoThang(yyyyMm) {
+        if (!yyyyMm) return danhSachHoSoData;
+        const [namStr, thangStr] = yyyyMm.split('-');
+        const nam = parseInt(namStr, 10);
+        const thang = parseInt(thangStr, 10);
+
+        return danhSachHoSoData.filter(hs => {
+            if (hs.updatedAt) {
+                const d = new Date(hs.updatedAt);
+                if (!isNaN(d.getTime())) {
+                    return d.getFullYear() === nam && (d.getMonth() + 1) === thang;
+                }
+            }
+            if (hs.ngayThang && hs.ngayThang.includes('/')) {
+                const parts = hs.ngayThang.split('/');
+                if (parts.length === 3) {
+                    return parseInt(parts[1], 10) === thang && parseInt(parts[2], 10) === nam;
+                }
+            }
+            return false;
+        });
+    }
+
+    // 1. BÁO CÁO TIẾN ĐỘ HỒ SƠ HÀNG THÁNG
+    function moBaoCaoTienDoThang(selectedMonth = null) {
+        const thangChon = selectedMonth || layThangNamHienTaiYYYYMM();
+        const [nam, thang] = thangChon.split('-');
+        const dsThang = locHoSoTheoThang(thangChon);
+
+        const tongHS = dsThang.length;
+        const st1 = dsThang.filter(h => (h.trangThai || '1') === '1').length;
+        const st2 = dsThang.filter(h => h.trangThai === '2').length;
+        const st3 = dsThang.filter(h => h.trangThai === '3').length;
+        const st4 = dsThang.filter(h => h.trangThai === '4').length;
+        const tyLeHoanThanh = tongHS > 0 ? ((st4 / tongHS) * 100).toFixed(1) : '0.0';
+        const tongDienTich = dsThang.reduce((sum, h) => sum + (parseFloat(String(h.dienTich || '0').replace(/,/g, '.')) || 0), 0);
+
+        const dsXaList = ['U Minh Thượng', 'Vĩnh Bình', 'Vĩnh Hoà', 'Vĩnh Thuận', 'Vĩnh Phong', 'Khác'];
+        const rowsXa = dsXaList.map(tenXa => {
+            const list = dsThang.filter(h => (h.xaThuMuc || 'Khác') === tenXa);
+            if (tenXa === 'Khác' && list.length === 0) return '';
+            const c1 = list.filter(h => (h.trangThai || '1') === '1').length;
+            const c2 = list.filter(h => h.trangThai === '2').length;
+            const c3 = list.filter(h => h.trangThai === '3').length;
+            const c4 = list.filter(h => h.trangThai === '4').length;
+            return `
+                <tr>
+                    <td style="padding:6px;border-bottom:1px solid #e2e8f0;font-weight:600;">${tenXa}</td>
+                    <td style="padding:6px;border-bottom:1px solid #e2e8f0;text-align:center;"><b>${list.length}</b></td>
+                    <td style="padding:6px;border-bottom:1px solid #e2e8f0;text-align:center;color:#2563eb;">${c1}</td>
+                    <td style="padding:6px;border-bottom:1px solid #e2e8f0;text-align:center;color:#d97706;">${c2}</td>
+                    <td style="padding:6px;border-bottom:1px solid #e2e8f0;text-align:center;color:#7c3aed;">${c3}</td>
+                    <td style="padding:6px;border-bottom:1px solid #e2e8f0;text-align:center;color:#16a34a;font-weight:700;">${c4}</td>
+                </tr>
+            `;
+        }).join('');
+
+        const mapNhanVien = {};
+        dsThang.forEach(h => {
+            const nv = (h.nguoiThucHien && h.nguoiThucHien.trim()) ? h.nguoiThucHien.trim() : 'Chưa phân công';
+            if (!mapNhanVien[nv]) mapNhanVien[nv] = { tong: 0, hoanThanh: 0, dangXuLy: 0 };
+            mapNhanVien[nv].tong++;
+            if (h.trangThai === '4') mapNhanVien[nv].hoanThanh++;
+            else mapNhanVien[nv].dangXuLy++;
+        });
+
+        const rowsNV = Object.keys(mapNhanVien).length > 0
+            ? Object.entries(mapNhanVien).map(([nv, stat]) => `
+                <tr>
+                    <td style="padding:6px;border-bottom:1px solid #e2e8f0;font-weight:600;">${nv}</td>
+                    <td style="padding:6px;border-bottom:1px solid #e2e8f0;text-align:center;"><b>${stat.tong}</b></td>
+                    <td style="padding:6px;border-bottom:1px solid #e2e8f0;text-align:center;color:#d97706;">${stat.dangXuLy}</td>
+                    <td style="padding:6px;border-bottom:1px solid #e2e8f0;text-align:center;color:#16a34a;font-weight:700;">${stat.hoanThanh}</td>
+                </tr>
+            `).join('')
+            : `<tr><td colspan="4" style="padding:10px;text-align:center;color:#64748b;">Không có hồ sơ nào trong tháng ${thang}/${nam}</td></tr>`;
+
+        const oldModal = document.getElementById('modal-bc-tiendo');
+        if (oldModal) oldModal.remove();
+
+        const modalHTML = `
+        <div id="modal-bc-tiendo" style="position:fixed;inset:0;background:rgba(15,23,42,0.6);z-index:3000;display:flex;align-items:center;justify-content:center;padding:14px;">
+            <div style="background:#fff;border-radius:10px;width:720px;max-width:96%;padding:18px;box-shadow:0 12px 30px rgba(15,23,42,0.28);max-height:92vh;overflow-y:auto;">
+                <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:10px;margin-bottom:12px;">
+                    <h3 style="margin:0;font-size:15px;color:#0f172a;">📈 BÁO CÁO TIẾN ĐỘ HỒ SƠ THÁNG ${thang}/${nam}</h3>
+                    <button type="button" onclick="document.getElementById('modal-bc-tiendo').remove()" style="border:none;background:none;font-size:20px;cursor:pointer;color:#64748b;font-weight:700;">&times;</button>
+                </div>
+
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;background:#f8fafc;padding:8px 12px;border-radius:8px;border:1px solid #e2e8f0;">
+                    <label style="font-size:12.5px;font-weight:700;">📅 Chọn tháng báo cáo:</label>
+                    <input type="month" value="${thangChon}" onchange="moBaoCaoTienDoThang(this.value)" style="padding:5px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:12.5px;font-weight:600;">
+                    <span style="margin-left:auto;font-size:12px;color:#475569;">Tổng diện tích đo: <b>${tongDienTich.toLocaleString('vi-VN')} m²</b></span>
+                </div>
+
+                <div style="display:grid;grid-template-columns:repeat(5, 1fr);gap:8px;margin-bottom:14px;">
+                    <div style="background:#f1f5f9;padding:8px;border-radius:8px;text-align:center;">
+                        <div style="font-size:11px;color:#475569;font-weight:600;">Tổng hồ sơ</div>
+                        <div style="font-size:18px;font-weight:800;color:#0f172a;">${tongHS}</div>
+                    </div>
+                    <div style="background:#eff6ff;padding:8px;border-radius:8px;text-align:center;">
+                        <div style="font-size:11px;color:#1d4ed8;font-weight:600;">1. Nhập mới</div>
+                        <div style="font-size:18px;font-weight:800;color:#2563eb;">${st1}</div>
+                    </div>
+                    <div style="background:#fffbeb;padding:8px;border-radius:8px;text-align:center;">
+                        <div style="font-size:11px;color:#b45309;font-weight:600;">2. Đang đo vẽ</div>
+                        <div style="font-size:18px;font-weight:800;color:#d97706;">${st2}</div>
+                    </div>
+                    <div style="background:#f5f3ff;padding:8px;border-radius:8px;text-align:center;">
+                        <div style="font-size:11px;color:#6d28d9;font-weight:600;">3. Xin số ký</div>
+                        <div style="font-size:18px;font-weight:800;color:#7c3aed;">${st3}</div>
+                    </div>
+                    <div style="background:#f0fdf4;padding:8px;border-radius:8px;text-align:center;border:1px solid #86efac;">
+                        <div style="font-size:11px;color:#15803d;font-weight:600;">4. Hoàn thành (${tyLeHoanThanh}%)</div>
+                        <div style="font-size:18px;font-weight:800;color:#16a34a;">${st4}</div>
+                    </div>
+                </div>
+
+                <div style="font-size:12px;font-weight:700;color:#0f172a;margin-bottom:6px;">1. Tiến độ theo địa bàn Xã:</div>
+                <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:14px;border:1px solid #e2e8f0;">
+                    <thead>
+                        <tr style="background:#0f172a;color:#fff;">
+                            <th style="padding:6px;text-align:left;">Địa bàn Xã</th>
+                            <th style="padding:6px;text-align:center;">Tổng HS</th>
+                            <th style="padding:6px;text-align:center;">Nhập mới</th>
+                            <th style="padding:6px;text-align:center;">Đang đo vẽ</th>
+                            <th style="padding:6px;text-align:center;">Xin số ký</th>
+                            <th style="padding:6px;text-align:center;">Đã có bản vẽ</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rowsXa}</tbody>
+                </table>
+
+                <div style="font-size:12px;font-weight:700;color:#0f172a;margin-bottom:6px;">2. Tiến độ theo Nhân viên thực hiện:</div>
+                <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:14px;border:1px solid #e2e8f0;">
+                    <thead>
+                        <tr style="background:#334155;color:#fff;">
+                            <th style="padding:6px;text-align:left;">Nhân viên thực hiện</th>
+                            <th style="padding:6px;text-align:center;">Tổng nhận</th>
+                            <th style="padding:6px;text-align:center;">Đang xử lý (Bước 1-3)</th>
+                            <th style="padding:6px;text-align:center;">Đã hoàn thành (Bước 4)</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rowsNV}</tbody>
+                </table>
+
+                <div style="display:flex;justify-content:flex-end;gap:8px;">
+                    <button type="button" onclick="inBaoCaoTienDo('${thangChon}')" style="background:#2563eb;color:#fff;border:none;padding:7px 14px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;">🖨 In báo cáo tiến độ</button>
+                    <button type="button" onclick="document.getElementById('modal-bc-tiendo').remove()" style="background:#e2e8f0;color:#334155;border:none;padding:7px 14px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;">Đóng</button>
+                </div>
+            </div>
+        </div>`;
+
+        document.body.insertAdjacentHTML('beforeend', modalHTML);
+    }
+
+    function inBaoCaoTienDo(thangChon) {
+        const [nam, thang] = thangChon.split('-');
+        const dsThang = locHoSoTheoThang(thangChon);
+        const st4 = dsThang.filter(h => h.trangThai === '4').length;
+
+        const rows = dsThang.map((h, i) => {
+            const tenTT = h.trangThai === '4' ? 'Đã có bản vẽ' : h.trangThai === '3' ? 'Xin số ký' : h.trangThai === '2' ? 'Đang đo vẽ' : 'Nhập mới';
+            return `
+                <tr>
+                    <td style="text-align:center;">${i + 1}</td>
+                    <td>${h.id}</td>
+                    <td>${h.soTrichDo || '-'}</td>
+                    <td>${h.chuDat || '-'}</td>
+                    <td>${h.xaThuMuc || '-'}</td>
+                    <td>${h.nguoiThucHien || '-'}</td>
+                    <td style="text-align:right;">${h.dienTich || 0} m²</td>
+                    <td>${tenTT}</td>
+                </tr>
+            `;
+        }).join('');
+
+        const win = window.open('', '_blank');
+        win.document.write(`
+            <html>
+            <head>
+                <title>Báo cáo tiến độ tháng ${thang}/${nam}</title>
+                <style>
+                    body { font-family: "Times New Roman", serif; padding: 24px; font-size: 13pt; }
+                    h2 { text-align: center; margin-bottom: 4px; }
+                    .sub { text-align: center; font-style: italic; margin-bottom: 14px; }
+                    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 11.5pt; }
+                    th, td { border: 1px solid #333; padding: 6px; text-align: left; }
+                    th { background: #f3f4f6; text-align: center; }
+                </style>
+            </head>
+            <body>
+                <div><b>CÔNG TY TNHH TƯ VẤN - ĐO ĐẠC ĐIỀN THỊNH</b><br>Chi nhánh U Minh Thượng</div>
+                <h2>BÁO CÁO TIẾN ĐỘ HỒ SƠ ĐỊA CHÍNH THÁNG ${thang}/${nam}</h2>
+                <div class="sub">Ngày xuất báo cáo: ${dinhDangNgayVN()}</div>
+                <p><b>Tổng số hồ sơ trong tháng:</b> ${dsThang.length} hồ sơ &nbsp;|&nbsp; <b>Đã hoàn thành (có bản vẽ):</b> ${st4} hồ sơ &nbsp;|&nbsp; <b>Đang thực hiện:</b> ${dsThang.length - st4} hồ sơ</p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>STT</th>
+                            <th>Mã HS</th>
+                            <th>Số trích đo</th>
+                            <th>Chủ sử dụng đất</th>
+                            <th>Xã</th>
+                            <th>Người thực hiện</th>
+                            <th>Diện tích</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rows || '<tr><td colspan="8" style="text-align:center;">Không có dữ liệu</td></tr>'}</tbody>
+                </table>
+                <div style="display:flex;justify-content:space-between;margin-top:30px;padding:0 30px;text-align:center;">
+                    <div><b>Người lập biểu</b><br><i>(Ký và ghi rõ họ tên)</i></div>
+                    <div><b>Phụ trách chi nhánh</b><br><i>(Ký và ghi rõ họ tên)</i></div>
+                </div>
+                <script>window.print();<\/script>
+            </body>
+            </html>
+        `);
+        win.document.close();
+    }
+
+    // 2. BÁO CÁO THU CHI HÀNG THÁNG
+    let danhSachKhoanChiTam = [];
+
+    function moBaoCaoThuChiThang(selectedMonth = null, chiTinhHoanThanh = false) {
+        const thangChon = selectedMonth || layThangNamHienTaiYYYYMM();
+        const [nam, thang] = thangChon.split('-');
+        let dsThang = locHoSoTheoThang(thangChon);
+        if (chiTinhHoanThanh) {
+            dsThang = dsThang.filter(h => h.trangThai === '4');
+        }
+
+        const storageKey = `chi_phi_thang_${thangChon}`;
+        try {
+            danhSachKhoanChiTam = JSON.parse(localStorage.getItem(storageKey) || '[]');
+        } catch (_) {
+            danhSachKhoanChiTam = [];
+        }
+
+        let tongThu = 0;
+        const rowsThu = dsThang.map((h, idx) => {
+            const kq = tinhTienBanVe(h.dienTich);
+            tongThu += kq.gia;
+            const ma = (h.soTrichDo && h.soTrichDo.trim()) ? h.soTrichDo.trim() : h.id;
+            return `
+                <tr>
+                    <td style="padding:5px 6px;border-bottom:1px solid #e2e8f0;text-align:center;">${idx + 1}</td>
+                    <td style="padding:5px 6px;border-bottom:1px solid #e2e8f0;font-weight:700;color:#0f62fe;">${ma}</td>
+                    <td style="padding:5px 6px;border-bottom:1px solid #e2e8f0;">${h.chuDat || '-'}</td>
+                    <td style="padding:5px 6px;border-bottom:1px solid #e2e8f0;text-align:right;">${h.dienTich || 0} m²</td>
+                    <td style="padding:5px 6px;border-bottom:1px solid #e2e8f0;text-align:right;font-weight:700;color:#15803d;">${kq.gia.toLocaleString('vi-VN')} đ</td>
+                </tr>
+            `;
+        }).join('');
+
+        const tongChi = danhSachKhoanChiTam.reduce((sum, c) => sum + (Number(c.soTien) || 0), 0);
+        const chenhLech = tongThu - tongChi;
+
+        const rowsChi = danhSachKhoanChiTam.map((c, idx) => `
+            <tr>
+                <td style="padding:5px 6px;border-bottom:1px solid #e2e8f0;">${c.noiDung}</td>
+                <td style="padding:5px 6px;border-bottom:1px solid #e2e8f0;text-align:right;color:#dc2626;font-weight:700;">${Number(c.soTien).toLocaleString('vi-VN')} đ</td>
+                <td style="padding:5px 6px;border-bottom:1px solid #e2e8f0;text-align:center;">
+                    <button type="button" onclick="xoaKhoanChiThang('${thangChon}', ${idx}, ${chiTinhHoanThanh})" style="border:none;background:#fee2e2;color:#dc2626;border-radius:4px;padding:1px 6px;cursor:pointer;font-weight:700;">&times;</button>
+                </td>
+            </tr>
+        `).join('');
+
+        const oldModal = document.getElementById('modal-bc-thuchi');
+        if (oldModal) oldModal.remove();
+
+        const modalHTML = `
+        <div id="modal-bc-thuchi" style="position:fixed;inset:0;background:rgba(15,23,42,0.6);z-index:3000;display:flex;align-items:center;justify-content:center;padding:14px;">
+            <div style="background:#fff;border-radius:10px;width:780px;max-width:96%;padding:18px;box-shadow:0 12px 30px rgba(15,23,42,0.28);max-height:92vh;overflow-y:auto;">
+                <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:10px;margin-bottom:12px;">
+                    <h3 style="margin:0;font-size:15px;color:#0f172a;">💰 BÁO CÁO THU - CHI THÁNG ${thang}/${nam}</h3>
+                    <button type="button" onclick="document.getElementById('modal-bc-thuchi').remove()" style="border:none;background:none;font-size:20px;cursor:pointer;color:#64748b;font-weight:700;">&times;</button>
+                </div>
+
+                <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;background:#f8fafc;padding:8px 12px;border-radius:8px;border:1px solid #e2e8f0;">
+                    <label style="font-size:12.5px;font-weight:700;">📅 Tháng:</label>
+                    <input type="month" id="thuchi-month-picker" value="${thangChon}" onchange="moBaoCaoThuChiThang(this.value, document.getElementById('chk-only-st4').checked)" style="padding:5px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:12.5px;font-weight:600;">
+                    <label style="font-size:12px;font-weight:600;display:flex;align-items:center;gap:5px;cursor:pointer;">
+                        <input type="checkbox" id="chk-only-st4" ${chiTinhHoanThanh ? 'checked' : ''} onchange="moBaoCaoThuChiThang('${thangChon}', this.checked)">
+                        Chỉ tính hồ sơ đã có bản vẽ (Bước 4)
+                    </label>
+                </div>
+
+                <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:10px;margin-bottom:14px;">
+                    <div style="background:#f0fdf4;border:1px solid #86efac;padding:10px;border-radius:8px;">
+                        <div style="font-size:11px;font-weight:700;color:#166534;">TỔNG THU BẢN VẼ (${dsThang.length} HS)</div>
+                        <div style="font-size:18px;font-weight:800;color:#15803d;margin-top:2px;">${tongThu.toLocaleString('vi-VN')} VNĐ</div>
+                    </div>
+                    <div style="background:#fef2f2;border:1px solid #fecaca;padding:10px;border-radius:8px;">
+                        <div style="font-size:11px;font-weight:700;color:#991b1b;">TỔNG CHI TRONG THÁNG</div>
+                        <div style="font-size:18px;font-weight:800;color:#dc2626;margin-top:2px;">${tongChi.toLocaleString('vi-VN')} VNĐ</div>
+                    </div>
+                    <div style="background:#eff6ff;border:1px solid #93c5fd;padding:10px;border-radius:8px;">
+                        <div style="font-size:11px;font-weight:700;color:#1e40af;">CÒN LẠI (THU - CHI)</div>
+                        <div style="font-size:18px;font-weight:800;color:${chenhLech >= 0 ? '#0f62fe' : '#dc2626'};margin-top:2px;">${chenhLech.toLocaleString('vi-VN')} VNĐ</div>
+                    </div>
+                </div>
+
+                <div style="font-size:12px;font-weight:700;color:#15803d;margin-bottom:5px;">1. Chi tiết khoản Thu (Tính theo đơn giá mục 2.1):</div>
+                <div style="max-height:170px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:6px;margin-bottom:12px;">
+                    <table style="width:100%;border-collapse:collapse;font-size:12px;">
+                        <thead>
+                            <tr style="background:#0f172a;color:#fff;">
+                                <th style="padding:6px;width:40px;">STT</th>
+                                <th style="padding:6px;text-align:left;">Số TĐ / Mã HS</th>
+                                <th style="padding:6px;text-align:left;">Chủ sử dụng đất</th>
+                                <th style="padding:6px;text-align:right;">Diện tích</th>
+                                <th style="padding:6px;text-align:right;">Số tiền thu</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rowsThu || '<tr><td colspan="5" style="padding:10px;text-align:center;color:#64748b;">Chưa có hồ sơ phát sinh doanh thu trong tháng này</td></tr>'}</tbody>
+                    </table>
+                </div>
+
+                <div style="font-size:12px;font-weight:700;color:#dc2626;margin-bottom:5px;">2. Chi tiết khoản Chi trong tháng (Xăng xe, VPP, tiếp khách...):</div>
+                <div style="display:flex;gap:6px;margin-bottom:8px;">
+                    <input type="text" id="input-chi-noidung" placeholder="Nội dung chi (VD: Xăng xe đi đo xã Vĩnh Hoà)..." style="flex:1.5;padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;">
+                    <input type="number" id="input-chi-sotien" placeholder="Số tiền (VNĐ)..." style="flex:0.8;padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;">
+                    <button type="button" onclick="themKhoanChiThang('${thangChon}', ${chiTinhHoanThanh})" style="background:#dc2626;color:#fff;border:none;padding:6px 12px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;">+ Thêm chi</button>
+                </div>
+
+                <div style="max-height:130px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:6px;margin-bottom:14px;">
+                    <table style="width:100%;border-collapse:collapse;font-size:12px;">
+                        <thead>
+                            <tr style="background:#7f1d1d;color:#fff;">
+                                <th style="padding:6px;text-align:left;">Nội dung chi</th>
+                                <th style="padding:6px;text-align:right;">Số tiền chi</th>
+                                <th style="padding:6px;width:50px;">Xóa</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rowsChi || '<tr><td colspan="3" style="padding:8px;text-align:center;color:#64748b;">Chưa nhập khoản chi nào trong tháng</td></tr>'}</tbody>
+                    </table>
+                </div>
+
+                <div style="display:flex;justify-content:flex-end;gap:8px;">
+                    <button type="button" onclick="inBaoCaoThuChi('${thangChon}', ${chiTinhHoanThanh})" style="background:#2563eb;color:#fff;border:none;padding:7px 14px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;">🖨 In báo cáo Thu - Chi</button>
+                    <button type="button" onclick="document.getElementById('modal-bc-thuchi').remove()" style="background:#e2e8f0;color:#334155;border:none;padding:7px 14px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;">Đóng</button>
+                </div>
+            </div>
+        </div>`;
+
+        document.body.insertAdjacentHTML('beforeend', modalHTML);
+    }
+
+    function themKhoanChiThang(thangChon, chiTinhHoanThanh) {
+        const ndEl = document.getElementById('input-chi-noidung');
+        const stEl = document.getElementById('input-chi-sotien');
+        const noiDung = ndEl.value.trim();
+        const soTien = parseFloat(stEl.value) || 0;
+        if (!noiDung || soTien <= 0) {
+            alert('Vui lòng nhập nội dung chi và số tiền lớn hơn 0!');
+            return;
+        }
+        const storageKey = `chi_phi_thang_${thangChon}`;
+        danhSachKhoanChiTam.push({ noiDung, soTien });
+        localStorage.setItem(storageKey, JSON.stringify(danhSachKhoanChiTam));
+        moBaoCaoThuChiThang(thangChon, chiTinhHoanThanh);
+    }
+
+    function xoaKhoanChiThang(thangChon, idx, chiTinhHoanThanh) {
+        const storageKey = `chi_phi_thang_${thangChon}`;
+        danhSachKhoanChiTam.splice(idx, 1);
+        localStorage.setItem(storageKey, JSON.stringify(danhSachKhoanChiTam));
+        moBaoCaoThuChiThang(thangChon, chiTinhHoanThanh);
+    }
+
+    function inBaoCaoThuChi(thangChon, chiTinhHoanThanh) {
+        const [nam, thang] = thangChon.split('-');
+        let dsThang = locHoSoTheoThang(thangChon);
+        if (chiTinhHoanThanh) dsThang = dsThang.filter(h => h.trangThai === '4');
+
+        let tongThu = 0;
+        const rowsThu = dsThang.map((h, i) => {
+            const kq = tinhTienBanVe(h.dienTich);
+            tongThu += kq.gia;
+            const ma = (h.soTrichDo && h.soTrichDo.trim()) ? h.soTrichDo.trim() : h.id;
+            return `
+                <tr>
+                    <td style="text-align:center;">${i + 1}</td>
+                    <td>${ma}</td>
+                    <td>${h.chuDat || '-'}</td>
+                    <td style="text-align:right;">${h.dienTich || 0} m²</td>
+                    <td style="text-align:right;">${kq.gia.toLocaleString('vi-VN')} VNĐ</td>
+                </tr>
+            `;
+        }).join('');
+
+        const tongChi = danhSachKhoanChiTam.reduce((s, c) => s + (Number(c.soTien) || 0), 0);
+        const rowsChi = danhSachKhoanChiTam.map((c, i) => `
+            <tr>
+                <td style="text-align:center;">${i + 1}</td>
+                <td>${c.noiDung}</td>
+                <td style="text-align:right;">${Number(c.soTien).toLocaleString('vi-VN')} VNĐ</td>
+            </tr>
+        `).join('');
+
+        const win = window.open('', '_blank');
+        win.document.write(`
+            <html>
+            <head>
+                <title>Báo cáo Thu Chi tháng ${thang}/${nam}</title>
+                <style>
+                    body { font-family: "Times New Roman", serif; padding: 24px; font-size: 13pt; line-height: 1.5; }
+                    h2 { text-align: center; margin-bottom: 4px; }
+                    .sub { text-align: center; font-style: italic; margin-bottom: 14px; }
+                    table { width: 100%; border-collapse: collapse; margin-top: 8px; margin-bottom: 14px; font-size: 12pt; }
+                    th, td { border: 1px solid #333; padding: 6px 8px; text-align: left; }
+                    th { background: #f3f4f6; text-align: center; }
+                </style>
+            </head>
+            <body>
+                <div><b>CÔNG TY TNHH TƯ VẤN - ĐO ĐẠC ĐIỀN THỊNH</b><br>Chi nhánh U Minh Thượng</div>
+                <h2>BÁO CÁO TỔNG HỢP THU - CHI THÁNG ${thang}/${nam}</h2>
+                <div class="sub">Ngày lập báo cáo: ${dinhDangNgayVN()}</div>
+
+                <p><b>I. PHẦN THU DỊCH VỤ ĐO ĐẠC BẢN VẼ</b></p>
+                <table>
+                    <thead>
+                        <tr><th style="width:40px;">STT</th><th>Số trích đo / Mã HS</th><th>Chủ sử dụng đất</th><th>Diện tích</th><th>Thành tiền</th></tr>
+                    </thead>
+                    <tbody>
+                        ${rowsThu || '<tr><td colspan="5" style="text-align:center;">Không có khoản thu</td></tr>'}
+                        <tr><td colspan="4" style="text-align:right;"><b>TỔNG THU (I)</b></td><td style="text-align:right;"><b>${tongThu.toLocaleString('vi-VN')} VNĐ</b></td></tr>
+                    </tbody>
+                </table>
+
+                <p><b>II. PHẦN CHI HOẠT ĐỘNG TRONG THÁNG</b></p>
+                <table>
+                    <thead>
+                        <tr><th style="width:40px;">STT</th><th>Nội dung khoản chi</th><th style="width:180px;">Số tiền</th></tr>
+                    </thead>
+                    <tbody>
+                        ${rowsChi || '<tr><td colspan="3" style="text-align:center;">Không có khoản chi</td></tr>'}
+                        <tr><td colspan="2" style="text-align:right;"><b>TỔNG CHI (II)</b></td><td style="text-align:right;"><b>${tongChi.toLocaleString('vi-VN')} VNĐ</b></td></tr>
+                    </tbody>
+                </table>
+
+                <p style="font-size:14pt;"><b>III. CHÊNH LỆCH THU - CHI (I - II): ${(tongThu - tongChi).toLocaleString('vi-VN')} VNĐ</b></p>
+
+                <div style="display:flex;justify-content:space-between;margin-top:32px;padding:0 35px;text-align:center;">
+                    <div><b>Người lập / Người thu tiền</b><br><i>(Ký và ghi rõ họ tên)</i></div>
+                    <div><b>Phụ trách chi nhánh</b><br><i>(Ký và ghi rõ họ tên)</i></div>
+                </div>
+                <script>window.print();<\/script>
+            </body>
+            </html>
+        `);
+        win.document.close();
+    }
 
     window.addEventListener('DOMContentLoaded', async () => {
         document.getElementById('chonTinh').value = TINH_MAC_DINH;
