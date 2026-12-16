@@ -10,7 +10,7 @@
     <script src="https://cdn.jsdelivr.net/npm/ol@v8.2.0/dist/ol.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.9.0/proj4.js"></script>
 
-    <!-- Thư viện Xuất file Word (.docx) -->
+    <!-- Thư viện Xuất file Word (.docx), FileSaver & ExcelJS -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pizzip/3.1.4/pizzip.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/docxtemplater/3.37.11/docxtemplater.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
@@ -461,8 +461,8 @@
                             <option value="LUK">Đất trồng lúa còn lại (LUK)</option>
                             <option value="CLN">Đất trồng cây lâu năm (CLN)</option>
                             <option value="BHK">Đất bằng trồng cây hằng năm khác (BHK)</option>
-                            <option value="NHK">Đất nương nương trồng cây hằng năm khác (NHK)</option>
-                            <option value="NKS">Đất trồng cây hàng năm khác (NKS)</option>
+                            <option value="NHK">Đất nương rẫy trồng cây hằng năm khác (NHK)</option>
+                            <option value="HNK">Đất trồng cây hàng năm khác (HNK)</option>
                             <option value="RSN">Đất rừng sản xuất (RSN)</option>
                             <option value="RVP">Đất rừng phòng hộ (RVP)</option>
                             <option value="RDD">Đất rừng đặc dụng (RDD)</option>
@@ -1767,16 +1767,15 @@
             return { muc: '1.000 m² – 3.000 m²', gia: 1926288 };
         } else if (dt <= 10000) {
             return { muc: '3.000 m² – 10.000 m² (1 ha)', gia: 2970864 };
-        } else if (dt <= 100000) { // <= 10 ha
+        } else if (dt <= 100000) {
             return { muc: '1 ha – 10 ha', gia: 3563352 };
-        } else if (dt <= 500000) { // <= 50 ha
+        } else if (dt <= 500000) {
             return { muc: '10 ha – 50 ha', gia: 3861000 };
         } else {
             return { muc: '> 50 ha (Báo giá riêng)', gia: 3861000 };
         }
     }
 
-    // Lưu danh sách ID các hồ sơ đang được gom chung vào 1 phiếu báo giá
     let selectedFeeIds = [];
 
     function moPopupTinhTienTheoId(id, event) {
@@ -1813,12 +1812,10 @@
         if (!dsChon.length) return;
         const hsChinh = dsChon[0];
 
-        // Ưu tiên lấy Số trích đo thay cho Mã HS
         const dsSoTrichDo = dsChon
             .map(h => (h.soTrichDo && h.soTrichDo.trim()) ? h.soTrichDo.trim() : h.id)
             .join(', ');
 
-        // Tính tiền từng thửa và cộng tổng
         let tongDienTich = 0;
         let tongTien = 0;
         const chiTietThua = dsChon.map((h, idx) => {
@@ -1843,7 +1840,6 @@
             };
         });
 
-        // Gợi ý các hồ sơ khác (ưu tiên cùng tên chủ đất lên đầu)
         const tenChuChinh = (hsChinh.chuDat || '').trim().toLowerCase();
         const dsChuaChon = danhSachHoSoData
             .filter(h => !selectedFeeIds.includes(h.id))
@@ -1893,7 +1889,6 @@
                     <div><b>Chủ sử dụng đất:</b> ${hsChinh.chuDat || 'Chưa cập nhật'} &nbsp;|&nbsp; <b>Địa chỉ:</b> ${hsChinh.diaChi || ('Xã ' + (hsChinh.xaThuMuc || '-'))}</div>
                 </div>
 
-                <!-- Thanh chọn cộng thêm nhiều thửa đất -->
                 <div style="background:#f8fafc;border:1px dashed #93c5fd;border-radius:8px;padding:9px;margin-bottom:12px;">
                     <div style="font-size:11.5px;font-weight:700;color:#1d4ed8;margin-bottom:5px;">➕ Cộng thêm thửa đất khác (1 chủ nhiều thửa):</div>
                     <div style="display:flex;gap:6px;">
@@ -1907,7 +1902,6 @@
                     </div>
                 </div>
 
-                <!-- Bảng chi tiết các thửa đã chọn -->
                 <div style="border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;margin-bottom:12px;">
                     <table style="width:100%;border-collapse:collapse;font-size:12px;">
                         <thead>
@@ -1951,7 +1945,6 @@
 
         document.body.insertAdjacentHTML('beforeend', modalHTML);
 
-        // Nội dung Copy gửi Zalo
         const dongChiTietZalo = chiTietThua.map(t =>
             `  + Số TĐ: ${t.maHienThi} (${t.toThua}, ${t.mucDich}, DT: ${t.dtFormatted}) => ${t.giaFormatted}`
         ).join('\n');
@@ -1975,10 +1968,7 @@
             });
         };
 
-        // In phiếu báo giá (Kèm khung ký Người nộp tiền & Người thu tiền)
         document.getElementById('btn-in-baogia').onclick = function() {
-            const tenNguoiThu = window.currentUserProfile?.full_name || hsChinh.nguoiThucHien || '';
-            const tenNguoiNop = hsChinh.chuDat || '';
             const printRows = chiTietThua.map(t => `
                 <tr>
                     <td style="text-align:center;">${t.stt}</td>
@@ -2553,7 +2543,7 @@
                     <tbody>${rowsNV}</tbody>
                 </table>
 
-                <div style="display:flex;justify-content:flex-end;gap:8px;">
+                <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
                     <button type="button" onclick="xuatBaoCaoExcelTongHop('${thangChon}', false)" style="background:#0f766e;color:#fff;border:none;padding:7px 14px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;">📊 Xuất Excel (4 Sheet)</button>
                     <button type="button" onclick="inBaoCaoTienDo('${thangChon}')" style="background:#2563eb;color:#fff;border:none;padding:7px 14px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;">🖨 In báo cáo tiến độ</button>
                     <button type="button" onclick="document.getElementById('modal-bc-tiendo').remove()" style="background:#e2e8f0;color:#334155;border:none;padding:7px 14px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;">Đóng</button>
@@ -2748,7 +2738,7 @@
                     </table>
                 </div>
 
-                <div style="display:flex;justify-content:flex-end;gap:8px;">
+                <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
                     <button type="button" onclick="xuatBaoCaoExcelTongHop('${thangChon}', ${chiTinhHoanThanh})" style="background:#0f766e;color:#fff;border:none;padding:7px 14px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;">📊 Xuất Excel (4 Sheet)</button>
                     <button type="button" onclick="inBaoCaoThuChi('${thangChon}', ${chiTinhHoanThanh})" style="background:#2563eb;color:#fff;border:none;padding:7px 14px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;">🖨 In báo cáo Thu - Chi</button>
                     <button type="button" onclick="document.getElementById('modal-bc-thuchi').remove()" style="background:#e2e8f0;color:#334155;border:none;padding:7px 14px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;">Đóng</button>
@@ -2865,7 +2855,6 @@
         win.document.close();
     }
 
-    
     // =========================================================================
     // XUẤT BÁO CÁO EXCEL CHUẨN 4 SHEET + CÔNG THỨC + BIỂU ĐỒ TRỰC QUAN
     // =========================================================================
@@ -2887,7 +2876,7 @@
             ctx.fillStyle = '#ffffff';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // Left chart: Hồ sơ theo 5 xã
+            // Biểu đồ trái: Hồ sơ theo 5 xã
             ctx.strokeStyle = '#cbd5e1';
             ctx.lineWidth = 1;
             ctx.strokeRect(16, 16, 560, 348);
@@ -2907,14 +2896,12 @@
                 const hTong = Math.round((item.tong / maxVal) * maxBarH);
                 const hXong = Math.round((item.hoanThanh / maxVal) * maxBarH);
 
-                // Tổng hồ sơ bar
                 ctx.fillStyle = '#93c5fd';
                 ctx.fillRect(x, barBaseY - hTong, 28, hTong);
                 ctx.fillStyle = '#1e3a8a';
                 ctx.font = 'bold 11px Arial, sans-serif';
                 ctx.fillText(String(item.tong), x + 8, barBaseY - hTong - 5);
 
-                // Hoàn thành bar
                 ctx.fillStyle = '#16a34a';
                 ctx.fillRect(x + 30, barBaseY - hXong, 28, hXong);
                 ctx.fillStyle = '#15803d';
@@ -2926,7 +2913,6 @@
                 ctx.fillText(shortName, x + 6, barBaseY + 18);
             });
 
-            // Legend left
             ctx.fillStyle = '#93c5fd';
             ctx.fillRect(360, 28, 12, 12);
             ctx.fillStyle = '#334155';
@@ -2937,7 +2923,7 @@
             ctx.fillRect(440, 28, 12, 12);
             ctx.fillText('Hoàn thành', 457, 38);
 
-            // Right chart: Phân bổ trạng thái & Thu Chi
+            // Biểu đồ phải: Phân bổ trạng thái & Thu Chi
             ctx.strokeStyle = '#cbd5e1';
             ctx.strokeRect(596, 16, 488, 348);
 
@@ -2968,7 +2954,6 @@
                 ctx.fillText(String(sb.val), 732 + w, y + 14);
             });
 
-            // Thu - Chi summary box inside right panel
             ctx.fillStyle = '#f8fafc';
             ctx.fillRect(614, 225, 450, 115);
             ctx.strokeStyle = '#e2e8f0';
@@ -3328,7 +3313,6 @@
         wsDash.getCell('A1').alignment = { vertical: 'middle', horizontal: 'left' };
         wsDash.getRow(1).height = 28;
 
-        // KPI summary rows
         wsDash.getRow(3).values = ['TỔNG HỒ SƠ', 'ĐÃ HOÀN THÀNH', 'TỶ LỆ HOÀN THÀNH', 'TỔNG DIỆN TÍCH (m²)', 'TỔNG THU (VNĐ)', 'TỔNG CHI (VNĐ)', 'CHÊNH LỆCH (VNĐ)'];
         wsDash.getRow(3).height = 22;
         wsDash.getRow(3).eachCell((cell) => {
@@ -3378,7 +3362,6 @@
             });
         }
 
-        // Set reasonable column widths on all sheets
         [wsDash, wsDetail, wsCommune, wsFinance].forEach((ws) => {
             ws.columns.forEach((col) => {
                 col.width = Math.max(col.width || 15, 16);
