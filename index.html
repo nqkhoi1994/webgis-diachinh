@@ -3558,6 +3558,16 @@
         const suffix = chiTinhHoanThanh ? '_Buoc4' : '';
         saveAs(blob, `Bao_Cao_Dia_Chinh_${thang}_${nam}${suffix}_UMT.xlsx`);
     }
+const isLoggedIn = await initAuthAndPermissions();
+    if (isLoggedIn) {
+        apDungPhanQuyenGiaoDien();
+        dangKyDongBoQuyenRealtime();
+        await taiDanhSachGoiYNguoiThucHien();
+        await taiHoSoTuSupabase();
+        setTimeout(() => { fitAllFeatures(); }, 300);
+    }
+});
+
 function toggleXemMatKhau() {
     const input = document.getElementById('login-password');
     const btn = document.getElementById('btn-toggle-password');
@@ -3566,24 +3576,8 @@ function toggleXemMatKhau() {
     const dangAn = input.type === 'password';
     input.type = dangAn ? 'text' : 'password';
     btn.textContent = dangAn ? '🙈' : '👁';
-    const isLoggedIn = await initAuthAndPermissions();
-    if (isLoggedIn) {
-        apDungPhanQuyenGiaoDien();
-        dangKyDongBoQuyenRealtime();
-        await taiDanhSachGoiYNguoiThucHien();
-        await taiHoSoTuSupabase();
-        setTimeout(() => { fitAllFeatures(); }, 300);
-    }
-
-        const isLoggedIn = await initAuthAndPermissions();
-        if (isLoggedIn) {
-            apDungPhanQuyenGiaoDien();
-            dangKyDongBoQuyenRealtime();
-            await taiDanhSachGoiYNguoiThucHien();
-            await taiHoSoTuSupabase();
-            setTimeout(() => { fitAllFeatures(); }, 300);
-        }
-    });
+    btn.title = dangAn ? 'Ẩn mật khẩu' : 'Xem mật khẩu';
+}
 </script>
 </body>
 </html>
