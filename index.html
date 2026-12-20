@@ -406,6 +406,37 @@
 #login-modal .login-btn:hover {
     background: linear-gradient(135deg, #1d4ed8, #1e40af);
 }
+
+#login-modal .password-wrap {
+    position: relative;
+    width: 100%;
+    margin-bottom: 14px;
+}
+
+#login-modal .password-wrap input {
+    margin-bottom: 0 !important;
+    padding-right: 42px !important;
+}
+
+#login-modal .toggle-password-btn {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: #475569;
+    font-size: 15px;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 6px;
+    line-height: 1;
+}
+
+#login-modal .toggle-password-btn:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+}
     </style>
 </head>
 <body>
@@ -770,7 +801,10 @@
             <input type="email" id="login-email" name="fake_email" placeholder="Nhập email..." autocomplete="off" readonly onfocus="this.removeAttribute('readonly');">
 
             <label for="login-password">Mật khẩu</label>
-            <input type="password" id="login-password" name="fake_pass" placeholder="Nhập mật khẩu..." autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');">
+            <div class="password-wrap">
+                <input type="password" id="login-password" name="fake_pass" placeholder="Nhập mật khẩu..." autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');">
+                <button type="button" class="toggle-password-btn" id="btn-toggle-password" onclick="toggleXemMatKhau()" title="Xem / ẩn mật khẩu" aria-label="Xem hoặc ẩn mật khẩu">👁</button>
+            </div>
 
             <button type="submit" class="login-btn" id="btn-login-submit">Đăng nhập</button>
         </form>
@@ -3581,6 +3615,28 @@ function toggleXemMatKhau() {
     btn.textContent = dangAn ? '🙈' : '👁';
     btn.title = dangAn ? 'Ẩn mật khẩu' : 'Xem mật khẩu';
 }
+    let daDangXuatKhiThoat = false;
+function dangXuatKhiTatApp() {
+    if (daDangXuatKhiThoat) return;
+    daDangXuatKhiThoat = true;
+
+    try {
+        if (typeof sbClient !== 'undefined' && sbClient?.auth?.signOut) {
+            sbClient.auth.signOut({ scope: 'local' }).catch(() => {});
+        }
+    } catch (_) {}
+
+    try {
+        Object.keys(localStorage).forEach((key) => {
+            if (key.startsWith('sb-') && key.endsWith('-auth-token')) {
+                localStorage.removeItem(key);
+            }
+        });
+    } catch (_) {}
+}
+
+window.addEventListener('pagehide', dangXuatKhiTatApp);
+window.addEventListener('beforeunload', dangXuatKhiTatApp);
 </script>
 </body>
 </html>
