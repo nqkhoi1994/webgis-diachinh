@@ -749,63 +749,6 @@
 
 <!-- MODAL ĐĂNG NHẬP NHÂN VIÊN -->
 <div id="login-modal">
-    <!-- Ảnh nền bản đồ Việt Nam -->
-    <svg class="vn-map-bg" viewBox="0 0 1400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <defs>
-            <pattern id="vnGrid" width="40" height="40" patternUnits="userSpaceOnUse">
-                <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(148, 163, 184, 0.10)" stroke-width="1"/>
-            </pattern>
-            <linearGradient id="vnLandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28"/>
-                <stop offset="100%" stop-color="#2563eb" stop-opacity="0.14"/>
-            </linearGradient>
-        </defs>
-
-        <rect width="1400" height="800" fill="url(#vnGrid)"/>
-
-        <!-- Đường kinh tuyến / vĩ tuyến nhẹ -->
-        <line x1="0" y1="220" x2="1400" y2="220" stroke="rgba(125, 211, 252, 0.12)" stroke-dasharray="6 6"/>
-        <line x1="0" y1="520" x2="1400" y2="520" stroke="rgba(125, 211, 252, 0.12)" stroke-dasharray="6 6"/>
-        <line x1="780" y1="0" x2="780" y2="800" stroke="rgba(125, 211, 252, 0.12)" stroke-dasharray="6 6"/>
-
-        <!-- Hình dáng bản đồ Việt Nam (đất liền + Hoàng Sa / Trường Sa) -->
-        <g transform="translate(460, 45) scale(0.92)">
-            <!-- Phần đất liền Việt Nam -->
-            <path d="M235,35 L268,48 L286,74 L305,98 L314,128 L294,155 L288,185 L312,212 L348,224 L368,244 L344,274 L322,305 L335,342 L365,378 L395,418 L428,455 L446,492 L434,530 L405,562 L374,588 L352,618 L345,655 L322,686 L285,705 L242,718 L205,712 L182,692 L194,665 L224,650 L248,625 L262,590 L278,552 L296,512 L318,475 L335,438 L322,402 L292,374 L264,346 L235,322 L202,302 L168,284 L132,265 L102,238 L85,204 L96,170 L124,148 L155,134 L178,105 L196,72 L215,45 Z"
-                  fill="url(#vnLandGrad)"
-                  stroke="#38bdf8"
-                  stroke-opacity="0.55"
-                  stroke-width="2.5"/>
-
-            <!-- Quần đảo Hoàng Sa -->
-            <g fill="#7dd3fc" fill-opacity="0.75">
-                <circle cx="525" cy="315" r="3.5"/>
-                <circle cx="536" cy="321" r="3"/>
-                <circle cx="546" cy="328" r="3.5"/>
-                <circle cx="532" cy="333" r="2.8"/>
-            </g>
-
-            <!-- Quần đảo Trường Sa -->
-            <g fill="#7dd3fc" fill-opacity="0.75">
-                <circle cx="545" cy="545" r="3.2"/>
-                <circle cx="565" cy="562" r="3.5"/>
-                <circle cx="588" cy="578" r="3"/>
-                <circle cx="555" cy="585" r="3.2"/>
-                <circle cx="578" cy="602" r="3.5"/>
-                <circle cx="605" cy="618" r="3"/>
-            </g>
-
-            <!-- Điểm đánh dấu khu vực ĐBSCL / An Giang -->
-            <circle cx="242" cy="672" r="6" fill="#38bdf8" fill-opacity="0.9"/>
-            <circle cx="242" cy="672" r="14" fill="none" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="2"/>
-        </g>
-
-        <!-- Nhãn mờ góc bản đồ -->
-        <text x="48" y="748" fill="rgba(186, 230, 253, 0.35)" font-size="15" font-weight="700" letter-spacing="2">
-            BẢN ĐỒ VIỆT NAM • WEBGIS ĐỊA CHÍNH VN-2000
-        </text>
-    </svg>
-
     <div class="login-card">
         <div class="login-logo-wrap">
             <img src="./logo.jpg" alt="Logo Công ty TNHH Tư vấn - Đo đạc Điền Thịnh" class="login-logo-img">
