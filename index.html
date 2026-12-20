@@ -3558,7 +3558,8 @@
         const suffix = chiTinhHoanThanh ? '_Buoc4' : '';
         saveAs(blob, `Bao_Cao_Dia_Chinh_${thang}_${nam}${suffix}_UMT.xlsx`);
     }
-const isLoggedIn = await initAuthAndPermissions();
+window.addEventListener('DOMContentLoaded', async () => {
+    const isLoggedIn = await initAuthAndPermissions();
     if (isLoggedIn) {
         apDungPhanQuyenGiaoDien();
         dangKyDongBoQuyenRealtime();
