@@ -3536,14 +3536,14 @@ function toggleXemMatKhau() {
     const dangAn = input.type === 'password';
     input.type = dangAn ? 'text' : 'password';
     btn.textContent = dangAn ? '🙈' : '👁';
-    btn.title = dangAn ? 'Ẩn mật khẩu' : 'Xem mật khẩu';
-}
-    window.addEventListener('DOMContentLoaded', async () => {
-        document.getElementById('chonTinh').value = TINH_MAC_DINH;
-        capNhatDanhSachXa(XA_MAC_DINH);
-        document.getElementById('maXa').value = MA_XA_THEO_TEN[xacDinhThuMucXa(XA_MAC_DINH)] || 'VH';
-        capNhatHienThiForm('1');
-        capNhatMaHoSoInput();
+    const isLoggedIn = await initAuthAndPermissions();
+    if (isLoggedIn) {
+        apDungPhanQuyenGiaoDien();
+        dangKyDongBoQuyenRealtime();
+        await taiDanhSachGoiYNguoiThucHien();
+        await taiHoSoTuSupabase();
+        setTimeout(() => { fitAllFeatures(); }, 300);
+    }
 
         const isLoggedIn = await initAuthAndPermissions();
         if (isLoggedIn) {
