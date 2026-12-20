@@ -285,14 +285,17 @@
     align-items: center;
     justify-content: center;
     padding: 20px;
-    background-color: #061325;
-    background-image:
-        linear-gradient(rgba(4, 15, 30, 0.25), rgba(4, 15, 30, 0.35)),
-        url('./login-bg.png');
-    background-position: center;
-    background-repeat: no-repeat;
-    background-size: cover;
+    background: radial-gradient(circle at 65% 45%, #162a45 0%, #09111e 75%);
     overflow: hidden;
+}
+
+.vn-map-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
 }
 
 .login-card {
@@ -300,12 +303,12 @@
     z-index: 2;
     width: 100%;
     max-width: 390px;
-    background: rgba(255, 255, 255, 0.94);
+    background: rgba(255, 255, 255, 0.96);
     backdrop-filter: blur(8px);
     padding: 26px 24px 22px;
     border-radius: 16px;
-    border: 1px solid rgba(255, 255, 255, 0.45);
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
     box-sizing: border-box;
 }
 
@@ -570,7 +573,7 @@
                             <option value="LUK">Đất trồng lúa còn lại (LUK)</option>
                             <option value="CLN">Đất trồng cây lâu năm (CLN)</option>
                             <option value="BHK">Đất bằng trồng cây hằng năm khác (BHK)</option>
-                            <option value="NHK">Đất nương rẫy trồng cây hằng năm khác (NHK)</option>
+                            <option value="NHK">Đất nương nương trồng cây hằng năm khác (NHK)</option>
                             <option value="HNK">Đất trồng cây hàng năm khác (HNK)</option>
                             <option value="RSN">Đất rừng sản xuất (RSN)</option>
                             <option value="RVP">Đất rừng phòng hộ (RVP)</option>
@@ -746,6 +749,63 @@
 
 <!-- MODAL ĐĂNG NHẬP NHÂN VIÊN -->
 <div id="login-modal">
+    <!-- Ảnh nền bản đồ Việt Nam -->
+    <svg class="vn-map-bg" viewBox="0 0 1400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+            <pattern id="vnGrid" width="40" height="40" patternUnits="userSpaceOnUse">
+                <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(148, 163, 184, 0.10)" stroke-width="1"/>
+            </pattern>
+            <linearGradient id="vnLandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28"/>
+                <stop offset="100%" stop-color="#2563eb" stop-opacity="0.14"/>
+            </linearGradient>
+        </defs>
+
+        <rect width="1400" height="800" fill="url(#vnGrid)"/>
+
+        <!-- Đường kinh tuyến / vĩ tuyến nhẹ -->
+        <line x1="0" y1="220" x2="1400" y2="220" stroke="rgba(125, 211, 252, 0.12)" stroke-dasharray="6 6"/>
+        <line x1="0" y1="520" x2="1400" y2="520" stroke="rgba(125, 211, 252, 0.12)" stroke-dasharray="6 6"/>
+        <line x1="780" y1="0" x2="780" y2="800" stroke="rgba(125, 211, 252, 0.12)" stroke-dasharray="6 6"/>
+
+        <!-- Hình dáng bản đồ Việt Nam (đất liền + Hoàng Sa / Trường Sa) -->
+        <g transform="translate(460, 45) scale(0.92)">
+            <!-- Phần đất liền Việt Nam -->
+            <path d="M235,35 L268,48 L286,74 L305,98 L314,128 L294,155 L288,185 L312,212 L348,224 L368,244 L344,274 L322,305 L335,342 L365,378 L395,418 L428,455 L446,492 L434,530 L405,562 L374,588 L352,618 L345,655 L322,686 L285,705 L242,718 L205,712 L182,692 L194,665 L224,650 L248,625 L262,590 L278,552 L296,512 L318,475 L335,438 L322,402 L292,374 L264,346 L235,322 L202,302 L168,284 L132,265 L102,238 L85,204 L96,170 L124,148 L155,134 L178,105 L196,72 L215,45 Z"
+                  fill="url(#vnLandGrad)"
+                  stroke="#38bdf8"
+                  stroke-opacity="0.55"
+                  stroke-width="2.5"/>
+
+            <!-- Quần đảo Hoàng Sa -->
+            <g fill="#7dd3fc" fill-opacity="0.75">
+                <circle cx="525" cy="315" r="3.5"/>
+                <circle cx="536" cy="321" r="3"/>
+                <circle cx="546" cy="328" r="3.5"/>
+                <circle cx="532" cy="333" r="2.8"/>
+            </g>
+
+            <!-- Quần đảo Trường Sa -->
+            <g fill="#7dd3fc" fill-opacity="0.75">
+                <circle cx="545" cy="545" r="3.2"/>
+                <circle cx="565" cy="562" r="3.5"/>
+                <circle cx="588" cy="578" r="3"/>
+                <circle cx="555" cy="585" r="3.2"/>
+                <circle cx="578" cy="602" r="3.5"/>
+                <circle cx="605" cy="618" r="3"/>
+            </g>
+
+            <!-- Điểm đánh dấu khu vực ĐBSCL / An Giang -->
+            <circle cx="242" cy="672" r="6" fill="#38bdf8" fill-opacity="0.9"/>
+            <circle cx="242" cy="672" r="14" fill="none" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="2"/>
+        </g>
+
+        <!-- Nhãn mờ góc bản đồ -->
+        <text x="48" y="748" fill="rgba(186, 230, 253, 0.35)" font-size="15" font-weight="700" letter-spacing="2">
+            BẢN ĐỒ VIỆT NAM • WEBGIS ĐỊA CHÍNH VN-2000
+        </text>
+    </svg>
+
     <div class="login-card">
         <div class="login-logo-wrap">
             <img src="./logo.jpg" alt="Logo Công ty TNHH Tư vấn - Đo đạc Điền Thịnh" class="login-logo-img">
@@ -760,3 +820,2774 @@
         <div id="login-error"></div>
     </div>
 </div>
+
+<!-- MODAL TẠO TÀI KHOẢN & ĐỒNG BỘ PHÂN QUYỀN NHÂN VIÊN -->
+<div id="userAdminModal" class="modal">
+    <div class="modal-content" style="width: 660px;">
+        <div class="modal-header">
+            <h3>👥 Tạo Tài Khoản & Đồng Bộ Phân Quyền Nhân Viên</h3>
+            <button type="button" class="close-btn" onclick="closeUserAdminModal()">&times;</button>
+        </div>
+
+        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; margin-bottom: 14px;">
+            <div style="font-size: 12px; font-weight: 700; color: var(--primary); margin-bottom: 8px;">➕ Tạo tài khoản nhân viên mới</div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Họ tên nhân viên</label>
+                    <input type="text" id="newEmpName" placeholder="Ví dụ: Nguyễn Văn A">
+                </div>
+                <div class="form-group">
+                    <label>Vai trò (Role)</label>
+                    <select id="newEmpRole">
+                        <option value="tiep_nhan">Tiếp nhận (tiep_nhan)</option>
+                        <option value="ky_thuat">Kỹ thuật đo vẽ (ky_thuat)</option>
+                        <option value="admin">Quản trị (admin)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Email đăng nhập</label>
+                    <input type="email" id="newEmpEmail" placeholder="nhanvien@domain.com">
+                </div>
+                <div class="form-group">
+                    <label>Mật khẩu khởi tạo</label>
+                    <input type="password" id="newEmpPassword" placeholder="Tối thiểu 6 ký tự">
+                </div>
+            </div>
+            <button type="button" class="btn-upload" id="btnTaoTaiKhoanEmp" onclick="taoTaiKhoanNhanVien()">✨ Tạo tài khoản & Đồng bộ</button>
+            <div id="empAdminMsg" style="font-size: 12px; margin-top: 6px; font-weight: 600;"></div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <b style="font-size: 12px;">Danh sách nhân viên & phân quyền (đồng bộ trực tiếp)</b>
+            <button type="button" class="tool-btn" style="border:1px solid #cbd5e1;" onclick="taiDanhSachNhanVien()">🔄 Tải lại quyền</button>
+        </div>
+        <div style="max-height: 240px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 8px;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Họ tên / Email</th>
+                        <th>Vai trò</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody id="danhSachNhanVienBody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL IN HỒ SƠ -->
+<div id="printModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>🖨 Chọn Mẫu In Hồ Sơ</h3>
+            <button type="button" class="close-btn" onclick="closePrintModal()">&times;</button>
+        </div>
+
+        <button type="button" class="btn-add-toggle" data-allow="admin" onclick="toggleAddBox()">
+            ➕ Thêm mẫu Word mới (.docx)
+        </button>
+
+        <div id="addTemplateBox" class="add-template-box" data-allow="admin">
+            <label style="font-weight: 700; font-size: 12px; color: var(--primary); display: block; margin-bottom: 5px;">Thêm Mẫu Word Mới:</label>
+            <input type="text" id="newTemplateName" placeholder="Tên mẫu (VD: Mẫu Tờ Trình, Mẫu Xác Nhận...)" style="width: 100%; padding: 6px; font-size: 12px; border: 1px solid #cbd5e1; border-radius: 5px; margin-bottom: 6px;">
+            <div style="display: flex; gap: 6px;">
+                <input type="file" id="newTemplateFile" accept=".docx" style="font-size: 11px; flex: 1;">
+                <button type="button" class="btn-upload" onclick="themMauInMoi()">Tải lên mẫu</button>
+            </div>
+            <small style="color: #64748b; font-size: 11px; display: block; margin-top: 4px;">Hỗ trợ thẻ: <code>{chuDat}</code>, <code>{soTrichDo}</code>, <code>{soTo}</code>, <code>{soThua}</code>, <code>{dienTich}</code>, <code>{diaChi}</code>, <code>{lichDoDac}</code>, <code>{nguoiThucHien}</code>, <code>{ngayThang}</code>...</small>
+        </div>
+
+        <div class="template-list" id="templateContainer"></div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 8px;">
+            <button type="button" style="padding: 7px 14px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer;" onclick="closePrintModal()">Hủy</button>
+            <button type="button" style="padding: 7px 14px; border-radius: 6px; border: none; background: var(--primary); color: #fff; font-weight: 700; cursor: pointer;" onclick="thucHienInHoSo()">Xác nhận In</button>
+        </div>
+    </div>
+</div>
+
+<!-- Client Supabase -->
+<script src="supabase-client.js"></script>
+
+<script>
+    const PDF_BUCKET = 'ho-so-pdf';
+    let currentExistingPdfs = [];
+    let pendingPdfFiles = [];
+
+    function xuLyChonFilePdf(e) {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        const onlyPdf = files.filter(f => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'));
+        if (onlyPdf.length !== files.length) {
+            alert('Chỉ hỗ trợ đính kèm file định dạng PDF (.pdf).');
+        }
+        pendingPdfFiles = pendingPdfFiles.concat(onlyPdf);
+        renderFormPdfLists();
+        e.target.value = '';
+    }
+
+    function xoaFilePdfChoTai(index) {
+        pendingPdfFiles.splice(index, 1);
+        renderFormPdfLists();
+    }
+
+    function xoaFilePdfDaLuu(index) {
+        currentExistingPdfs.splice(index, 1);
+        renderFormPdfLists();
+    }
+
+    function renderFormPdfLists() {
+        const pendingEl = document.getElementById('pendingPdfPreview');
+        const existingEl = document.getElementById('existingPdfList');
+
+        if (pendingEl) {
+            pendingEl.textContent = pendingPdfFiles.length > 0
+                ? `Sẽ tải lên ${pendingPdfFiles.length} file PDF khi lưu: ${pendingPdfFiles.map(f => f.name).join(', ')}`
+                : '';
+        }
+
+        if (!existingEl) return;
+        existingEl.innerHTML = '';
+        (currentExistingPdfs || []).forEach((pdf, idx) => {
+            const div = document.createElement('div');
+            div.className = 'pdf-chip';
+            div.innerHTML = `
+                <a href="${pdf.url}" target="_blank" rel="noopener noreferrer" title="${pdf.name}">📄 ${pdf.name || 'File PDF'}</a>
+                <button type="button" class="pdf-remove-btn" title="Gỡ file khỏi hồ sơ" onclick="xoaFilePdfDaLuu(${idx})">&times;</button>
+            `;
+            existingEl.appendChild(div);
+        });
+    }
+
+    async function taiCacFilePdfLenSupabase(hoSoId, files) {
+        if (!files || !files.length) return [];
+        const uploaded = [];
+        for (const file of files) {
+            const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+            const filePath = `${hoSoId}/${Date.now()}_${safeName}`;
+            const { error: upErr } = await sbClient.storage
+                .from(PDF_BUCKET)
+                .upload(filePath, file, { contentType: 'application/pdf', upsert: false });
+
+            if (upErr) {
+                throw new Error(`Lỗi tải file "${file.name}": ${upErr.message}`);
+            }
+
+            const { data: pubData } = sbClient.storage.from(PDF_BUCKET).getPublicUrl(filePath);
+            uploaded.push({
+                name: file.name,
+                path: filePath,
+                url: pubData?.publicUrl || ''
+            });
+        }
+        return uploaded;
+    }
+
+    // ẨN / HIỆN NGĂN KÉO & TỪNG MỤC ACCORDION
+    function openLeftDrawer() {
+        document.getElementById('leftDrawer').classList.add('open');
+        document.getElementById('bottomDrawer').classList.add('form-open');
+        document.getElementById('floatingTriggers').style.opacity = '0';
+        document.getElementById('floatingTriggers').style.pointerEvents = 'none';
+        setTimeout(() => map.updateSize(), 260);
+    }
+    function closeLeftDrawer() {
+        document.getElementById('leftDrawer').classList.remove('open');
+        document.getElementById('bottomDrawer').classList.remove('form-open');
+        document.getElementById('floatingTriggers').style.opacity = '1';
+        document.getElementById('floatingTriggers').style.pointerEvents = 'auto';
+        setTimeout(() => map.updateSize(), 260);
+    }
+    function openBottomDrawer() {
+        const bottomEl = document.getElementById('bottomDrawer');
+        bottomEl.classList.add('open');
+        if (document.getElementById('leftDrawer').classList.contains('open')) {
+            bottomEl.classList.add('form-open');
+        }
+        setTimeout(() => map.updateSize(), 260);
+    }
+    function closeBottomDrawer() {
+        document.getElementById('bottomDrawer').classList.remove('open');
+        setTimeout(() => map.updateSize(), 260);
+    }
+    function toggleSection(btn) {
+        const sec = btn.parentElement;
+        sec.classList.toggle('expanded');
+        const arrow = btn.lastElementChild;
+        if (arrow) arrow.textContent = sec.classList.contains('expanded') ? '▾' : '▸';
+    }
+
+    // 5 THƯ MỤC XÃ CHUẨN & TỰ ĐỘNG GHÉP ĐỊA CHỈ TỈNH AN GIANG
+    const TINH_MAC_DINH = 'Tỉnh An Giang';
+    const XA_MAC_DINH = 'Xã Vĩnh Hoà';
+
+    const NAM_THU_MUC_XA = [
+        'U Minh Thượng',
+        'Vĩnh Bình',
+        'Vĩnh Hoà',
+        'Vĩnh Thuận',
+        'Vĩnh Phong'
+    ];
+
+    const MA_XA_THEO_TEN = {
+        'U Minh Thượng': 'UMT',
+        'Vĩnh Bình': 'VB',
+        'Vĩnh Hoà': 'VH',
+        'Vĩnh Thuận': 'VT',
+        'Vĩnh Phong': 'VP'
+    };
+
+    const DANH_SACH_XA_AN_GIANG = NAM_THU_MUC_XA.map(ten => `Xã ${ten}`);
+
+    const DU_LIEU_HANH_CHINH = {
+        'Tỉnh An Giang': DANH_SACH_XA_AN_GIANG
+    };
+
+    function dinhDangNgayVN(isoStr) {
+        if (!isoStr) {
+            const now = new Date();
+            return `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
+        }
+        const d = new Date(isoStr);
+        if (isNaN(d.getTime())) return String(isoStr);
+        return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+    }
+
+    function chuanHoaTenHanhChinh(ten) {
+        return (ten || '')
+            .normalize('NFC')
+            .replace(/hòa/gi, 'hoà')
+            .replace(/^(Tỉnh|TP\.?|Thành phố|Xã|Phường|Thị trấn|Đặc khu)\s+/i, '')
+            .trim()
+            .toLowerCase();
+    }
+
+    function xacDinhThuMucXa(rawXa, rawDiaChi = '', maXa = '') {
+        const gop = `${rawXa || ''} ${rawDiaChi || ''}`
+            .normalize('NFC')
+            .replace(/hòa/gi, 'hoà')
+            .toLowerCase();
+
+        if (gop.includes('u minh thượng')) return 'U Minh Thượng';
+        if (gop.includes('vĩnh bình')) return 'Vĩnh Bình';
+        if (gop.includes('vĩnh hoà')) return 'Vĩnh Hoà';
+        if (gop.includes('vĩnh thuận')) return 'Vĩnh Thuận';
+        if (gop.includes('vĩnh phong')) return 'Vĩnh Phong';
+
+        const prefix = (maXa || '').trim().toUpperCase();
+        if (prefix === 'UMT') return 'U Minh Thượng';
+        if (prefix === 'VB') return 'Vĩnh Bình';
+        if (prefix === 'VH') return 'Vĩnh Hoà';
+        if (prefix === 'VT') return 'Vĩnh Thuận';
+        if (prefix === 'VP') return 'Vĩnh Phong';
+
+        return 'Khác';
+    }
+
+    function onDoiXaForm() {
+        ghepDiaChiTuDong();
+        const xaChon = document.getElementById('chonXa').value;
+        const tenThuMuc = xacDinhThuMucXa(xaChon);
+        if (MA_XA_THEO_TEN[tenThuMuc]) {
+            document.getElementById('maXa').value = MA_XA_THEO_TEN[tenThuMuc];
+            capNhatMaHoSoInput();
+        }
+    }
+
+    function capNhatDanhSachXa(xaMacDinh = '') {
+        const tinhEl = document.getElementById('chonTinh');
+        const xaEl = document.getElementById('chonXa');
+        if (!tinhEl || !xaEl) return;
+
+        if (!tinhEl.value) {
+            tinhEl.value = TINH_MAC_DINH;
+        }
+
+        const dsXa = DU_LIEU_HANH_CHINH[tinhEl.value] || [];
+        xaEl.innerHTML = '<option value="">-- Chọn Xã/Phường --</option>';
+
+        dsXa.forEach(tenXa => {
+            const opt = document.createElement('option');
+            opt.value = tenXa;
+            opt.textContent = tenXa;
+            xaEl.appendChild(opt);
+        });
+
+        if (xaMacDinh) {
+            const matched = Array.from(xaEl.options).find(
+                o => o.value && (o.value === xaMacDinh || chuanHoaTenHanhChinh(o.value) === chuanHoaTenHanhChinh(xaMacDinh))
+            );
+            xaEl.value = matched ? matched.value : '';
+        } else if (tinhEl.value === TINH_MAC_DINH) {
+            xaEl.value = XA_MAC_DINH;
+        }
+
+        ghepDiaChiTuDong();
+    }
+
+    function ghepDiaChiTuDong() {
+        const apEl = document.getElementById('nhapAp');
+        const xaEl = document.getElementById('chonXa');
+        const tinhEl = document.getElementById('chonTinh');
+        const diaChiEl = document.getElementById('diaChi');
+        const previewEl = document.getElementById('previewDiaChi');
+        if (!tinhEl || !xaEl || !diaChiEl) return;
+
+        const ap = apEl ? apEl.value.trim() : '';
+        const xa = xaEl.value || '';
+        const tinh = tinhEl.value || TINH_MAC_DINH;
+
+        const diaChiDayDu = [ap, xa, tinh].filter(Boolean).join(', ');
+        diaChiEl.value = diaChiDayDu;
+        if (previewEl) {
+            previewEl.textContent = diaChiDayDu ? `📍 Địa chỉ lưu hồ sơ: ${diaChiDayDu}` : '';
+        }
+    }
+
+    function ganDiaChiLenForm(diaChiFull) {
+        const str = diaChiFull || '';
+        document.getElementById('diaChi').value = str;
+        const previewEl = document.getElementById('previewDiaChi');
+        if (previewEl) {
+            previewEl.textContent = str ? `📍 Địa chỉ lưu hồ sơ: ${str}` : '';
+        }
+
+        const parts = str.split(',').map(p => p.trim()).filter(Boolean);
+        const tinhEl = document.getElementById('chonTinh');
+        const xaPart = parts.find(p => /^(Xã|Phường|Thị trấn|Đặc khu)\s+/i.test(p)) || '';
+        const tinhPart = parts.find(p => /^(Tỉnh|TP\.?|Thành phố)\s+/i.test(p)) || '';
+
+        if (tinhEl) {
+            tinhEl.value = TINH_MAC_DINH;
+        }
+
+        capNhatDanhSachXa(xaPart);
+        const apParts = parts.filter(p => p !== xaPart && p !== tinhPart);
+        const apEl = document.getElementById('nhapAp');
+        if (apEl) apEl.value = apParts.join(', ');
+    }
+
+    async function taiDanhSachGoiYNguoiThucHien() {
+        const dl = document.getElementById('dsNguoiThucHien');
+        if (!dl || typeof sbClient === 'undefined') return;
+        const { data, error } = await sbClient
+            .from('employees')
+            .select('full_name, email, is_active')
+            .neq('is_active', false);
+
+        if (error || !data) return;
+        dl.innerHTML = '';
+        data.forEach(emp => {
+            const ten = (emp.full_name || '').trim();
+            if (!ten) return;
+            const opt = document.createElement('option');
+            opt.value = ten;
+            dl.appendChild(opt);
+        });
+    }
+
+    let currentFilterXa = 'all';
+    let currentFilterStatus = 'all';
+    let danhSachHoSoData = [];
+    let currentSelectedHoSoId = null;
+    let customTemplates = [];
+
+    function apDungPhanQuyenGiaoDien() {
+        const profile = window.currentUserProfile || {};
+        const role = profile.role || 'tiep_nhan';
+        const badge = document.getElementById('user-info-badge');
+        if (badge) {
+            badge.textContent = `${profile.full_name || profile.email || 'Nhân viên'} (${role.toUpperCase()})`;
+        }
+
+        const btnUsers = document.getElementById('btn-open-users');
+        if (btnUsers) {
+            btnUsers.style.display = role === 'admin' ? 'inline-block' : 'none';
+        }
+
+        document.querySelectorAll('[data-allow]').forEach(el => {
+            const allowedRoles = el.getAttribute('data-allow').split(',').map(s => s.trim());
+            el.style.display = allowedRoles.includes(role) ? '' : 'none';
+        });
+    }
+
+    let permissionChannel = null;
+    function dangKyDongBoQuyenRealtime() {
+        if (typeof sbClient === 'undefined' || !sbClient.channel) return;
+        if (permissionChannel) {
+            sbClient.removeChannel(permissionChannel);
+        }
+        permissionChannel = sbClient
+            .channel('sync-employee-permissions')
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'employees' }, async () => {
+                if (typeof initAuthAndPermissions === 'function') {
+                    await initAuthAndPermissions();
+                    apDungPhanQuyenGiaoDien();
+                    await taiDanhSachGoiYNguoiThucHien();
+                    hienThiDanhSachHoSo();
+                }
+            })
+            .subscribe();
+    }
+
+    function openUserAdminModal() {
+        if (window.currentUserProfile?.role !== 'admin') {
+            alert('Chỉ tài khoản ADMIN mới có quyền quản lý tài khoản & phân quyền!');
+            return;
+        }
+        document.getElementById('empAdminMsg').textContent = '';
+        document.getElementById('userAdminModal').style.display = 'flex';
+        taiDanhSachNhanVien();
+    }
+
+    function closeUserAdminModal() {
+        document.getElementById('userAdminModal').style.display = 'none';
+    }
+
+    async function taiDanhSachNhanVien() {
+        const tbody = document.getElementById('danhSachNhanVienBody');
+        tbody.innerHTML = '<tr><td colspan="4">Đang tải danh sách nhân viên...</td></tr>';
+
+        const { data, error } = await sbClient
+            .from('employees')
+            .select('id, email, full_name, role, is_active')
+            .order('email', { ascending: true });
+
+        if (error) {
+            tbody.innerHTML = `<tr><td colspan="4" style="color:#dc3545;">Lỗi tải bảng employees: ${error.message}</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = '';
+        (data || []).forEach(emp => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><b>${emp.full_name || '-'}</b><br><small style="color:#6c757d;">${emp.email}</small></td>
+                <td>
+                    <select onchange="capNhatQuyenNhanVien('${emp.id}', this.value, ${emp.is_active !== false})">
+                        <option value="tiep_nhan" ${emp.role === 'tiep_nhan' ? 'selected' : ''}>tiep_nhan</option>
+                        <option value="ky_thuat" ${emp.role === 'ky_thuat' ? 'selected' : ''}>ky_thuat</option>
+                        <option value="admin" ${emp.role === 'admin' ? 'selected' : ''}>admin</option>
+                    </select>
+                </td>
+                <td>
+                    <button type="button" class="btn-act ${emp.is_active !== false ? 'btn-print-main' : 'btn-del'}" onclick="capNhatQuyenNhanVien('${emp.id}', '${emp.role}', ${emp.is_active === false})">
+                        ${emp.is_active !== false ? 'Đang hoạt động' : 'Đã khóa'}
+                    </button>
+                </td>
+                <td><small style="color:#198754; font-weight:600;">Đã đồng bộ</small></td>
+            `;
+            tbody.appendChild(tr);
+        });
+        await taiDanhSachGoiYNguoiThucHien();
+    }
+
+    async function capNhatQuyenNhanVien(empId, newRole, nextActive) {
+        const { error } = await sbClient
+            .from('employees')
+            .update({ role: newRole, is_active: nextActive, updated_at: new Date().toISOString() })
+            .eq('id', empId);
+
+        const msgEl = document.getElementById('empAdminMsg');
+        if (error) {
+            msgEl.style.color = '#dc3545';
+            msgEl.textContent = 'Lỗi đồng bộ phân quyền: ' + error.message;
+            return;
+        }
+        msgEl.style.color = '#198754';
+        msgEl.textContent = 'Đã cập nhật và đồng bộ phân quyền nhân viên!';
+        await taiDanhSachNhanVien();
+    }
+
+    async function taoTaiKhoanNhanVien() {
+        const fullName = document.getElementById('newEmpName').value.trim();
+        const role = document.getElementById('newEmpRole').value;
+        const email = document.getElementById('newEmpEmail').value.trim();
+        const password = document.getElementById('newEmpPassword').value;
+        const msgEl = document.getElementById('empAdminMsg');
+        const btn = document.getElementById('btnTaoTaiKhoanEmp');
+
+        if (!email || !password || password.length < 6) {
+            msgEl.style.color = '#dc3545';
+            msgEl.textContent = 'Vui lòng nhập email hợp lệ và mật khẩu tối thiểu 6 ký tự.';
+            return;
+        }
+
+        btn.disabled = true;
+        msgEl.style.color = '#0d6efd';
+        msgEl.textContent = 'Đang tạo tài khoản và đồng bộ hồ sơ...';
+
+        let createdViaAuth = false;
+        if (typeof sbClient.functions?.invoke === 'function') {
+            const { data: fnData, error: fnErr } = await sbClient.functions.invoke('create-employee', {
+                body: { email, password, full_name: fullName || email.split('@')[0], role }
+            });
+            if (!fnErr && !fnData?.error) {
+                createdViaAuth = true;
+            }
+        }
+
+        if (!createdViaAuth) {
+            const { error: upsertErr } = await sbClient
+                .from('employees')
+                .upsert({
+                    email,
+                    full_name: fullName || email.split('@')[0],
+                    role,
+                    is_active: true,
+                    updated_at: new Date().toISOString()
+                }, { onConflict: 'email' });
+
+            if (upsertErr) {
+                btn.disabled = false;
+                msgEl.style.color = '#dc3545';
+                msgEl.textContent = 'Lỗi lưu phân quyền: ' + upsertErr.message;
+                return;
+            }
+        }
+
+        btn.disabled = false;
+        document.getElementById('newEmpName').value = '';
+        document.getElementById('newEmpEmail').value = '';
+        document.getElementById('newEmpPassword').value = '';
+        msgEl.style.color = '#198754';
+        msgEl.textContent = createdViaAuth
+            ? `Đã tạo tài khoản đăng nhập & đồng bộ phân quyền cho ${email}!`
+            : `Đã lưu phân quyền cho ${email} trên bảng employees (hãy tạo user cùng email trong Supabase Auth nếu chưa có).`;
+
+        await taiDanhSachNhanVien();
+    }
+
+    function mapRowFromDb(row) {
+        const diaChi = row.dia_chi || '';
+        const maXa = row.ma_xa || 'VH';
+        const xaThuMuc = xacDinhThuMucXa(row.xa_phuong, diaChi, maXa);
+        const rawNgay = row.updated_at || row.created_at || new Date().toISOString();
+        let parsedPdfs = [];
+        if (Array.isArray(row.files_pdf)) {
+            parsedPdfs = row.files_pdf;
+        } else if (typeof row.files_pdf === 'string' && row.files_pdf.trim()) {
+            try { parsedPdfs = JSON.parse(row.files_pdf); } catch (_) { parsedPdfs = []; }
+        }
+        return {
+            id: row.id,
+            maXa: maXa,
+            xaThuMuc: xaThuMuc,
+            soTo: row.so_to || '',
+            soThua: row.so_thua || '',
+            chuDat: row.chu_dat || '',
+            cccd: row.cccd || '',
+            sdt: row.sdt || '',
+            diaChi: diaChi,
+            lichDoDac: row.lich_do_dac || '',
+            nguoiThucHien: row.nguoi_thuc_hien || '',
+            mucDich: row.muc_dich || 'ONT',
+            mucDichChinhLy: row.muc_dich_chinh_ly || 'Chuyển nhượng',
+            dienTich: row.dien_tich || '0',
+            kinhTuyen: row.kinh_tuyen || '104.5',
+            muiChieu: row.mui_chieu || '3',
+            toaDo: row.toa_do || '',
+            trangThai: row.trang_thai || '1',
+            soTrichDo: row.so_trich_do || '',
+            filesPdf: parsedPdfs,
+            updatedAt: rawNgay,
+            ngayThang: dinhDangNgayVN(rawNgay)
+        };
+    }
+
+    function mapRowToDb(hs) {
+        const xaThuMuc = xacDinhThuMucXa(hs.xaThuMuc, hs.diaChi, hs.maXa);
+        return {
+            id: hs.id,
+            ma_xa: hs.maXa,
+            xa_phuong: xaThuMuc,
+            so_to: hs.soTo,
+            so_thua: hs.soThua,
+            chu_dat: hs.chuDat,
+            cccd: hs.cccd,
+            sdt: hs.sdt,
+            dia_chi: hs.diaChi,
+            lich_do_dac: hs.lichDoDac || null,
+            nguoi_thuc_hien: hs.nguoiThucHien || '',
+            muc_dich: hs.mucDich,
+            muc_dich_chinh_ly: hs.mucDichChinhLy,
+            dien_tich: hs.dienTich,
+            kinh_tuyen: hs.kinhTuyen,
+            mui_chieu: hs.muiChieu,
+            toa_do: hs.toaDo,
+            trang_thai: hs.trangThai,
+            so_trich_do: hs.trangThai === '4' ? (hs.soTrichDo || '') : '',
+            files_pdf: hs.trangThai === '4' ? (hs.filesPdf || []) : [],
+            nguoi_tao: window.currentUserProfile?.id || null,
+            updated_at: new Date().toISOString()
+        };
+    }
+
+    async function taiHoSoTuSupabase() {
+        const { data, error } = await sbClient
+            .from('ho_so_dia_chinh')
+            .select('*')
+            .order('updated_at', { ascending: false });
+
+        if (error) {
+            alert('Lỗi đồng bộ dữ liệu từ Supabase: ' + error.message);
+            return;
+        }
+
+        danhSachHoSoData = (data || []).map(mapRowFromDb);
+        document.getElementById('triggerTotalCount').innerText = danhSachHoSoData.length;
+        capNhatMaHoSoInput();
+        veTatCaThuaDat();
+        hienThiDanhSachHoSo();
+    }
+
+    async function xuLyDangNhap() {
+        const email = document.getElementById('login-email').value.trim();
+        const password = document.getElementById('login-password').value;
+        const errEl = document.getElementById('login-error');
+        const btn = document.getElementById('btn-login-submit');
+
+        errEl.textContent = '';
+        if (!email || !password) {
+            errEl.textContent = 'Vui lòng nhập đầy đủ email và mật khẩu.';
+            return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = 'Đang đăng nhập...';
+
+        const { error } = await sbClient.auth.signInWithPassword({ email, password });
+
+        btn.disabled = false;
+        btn.textContent = 'Đăng nhập';
+
+        if (error) {
+            errEl.textContent = 'Sai email hoặc mật khẩu, hoặc tài khoản chưa kích hoạt.';
+            return;
+        }
+
+        const ok = await initAuthAndPermissions();
+        if (ok) {
+            apDungPhanQuyenGiaoDien();
+            dangKyDongBoQuyenRealtime();
+            await taiDanhSachGoiYNguoiThucHien();
+            await taiHoSoTuSupabase();
+            setTimeout(() => { fitAllFeatures(); }, 300);
+        }
+    }
+
+    async function xuLyDangXuat() {
+        await sbClient.auth.signOut();
+        location.reload();
+    }
+
+    let db;
+    const request = indexedDB.open("GeoTemplateDB", 1);
+    request.onupgradeneeded = function(e) {
+        db = e.target.result;
+        if (!db.objectStoreNames.contains("templates")) {
+            db.createObjectStore("templates", { keyPath: "id", autoIncrement: true });
+        }
+    };
+    request.onsuccess = function(e) {
+        db = e.target.result;
+        taiDanhSachMauWord();
+    };
+
+    function xuLyThayDoiTrangThai(st) {
+        capNhatHienThiForm(st);
+        const filterBtn = document.getElementById(`btn-filter-${st}`);
+        if (filterBtn) {
+            locTheoTrangThai(st, filterBtn);
+        }
+    }
+
+    function capNhatHienThiForm(st) {
+        const stNum = parseInt(st) || 1;
+        const secDoVe = document.getElementById('sec-do-ve');
+        const secToThua = document.getElementById('sec-to-thua');
+        const secHoanThanh = document.getElementById('sec-hoan-thanh');
+
+        if (stNum === 1) {
+            secDoVe.style.display = 'none';
+            secToThua.style.display = 'none';
+            if (secHoanThanh) secHoanThanh.style.display = 'none';
+        } else if (stNum === 2) {
+            secDoVe.style.display = 'block';
+            secToThua.style.display = 'none';
+            if (secHoanThanh) secHoanThanh.style.display = 'none';
+        } else if (stNum === 3) {
+            secDoVe.style.display = 'block';
+            secToThua.style.display = 'block';
+            if (secHoanThanh) secHoanThanh.style.display = 'none';
+        } else {
+            secDoVe.style.display = 'block';
+            secToThua.style.display = 'block';
+            if (secHoanThanh) secHoanThanh.style.display = 'block';
+        }
+    }
+
+    function toggleAddBox() {
+        const box = document.getElementById('addTemplateBox');
+        box.style.display = (box.style.display === 'none' || box.style.display === '') ? 'block' : 'none';
+    }
+
+    function taoMaHoSoTuDong() {
+        const maXa = (document.getElementById('maXa').value || 'VH').trim().toUpperCase();
+        const prefix = `${maXa}-`;
+        let maxNum = 0;
+
+        danhSachHoSoData.forEach(hs => {
+            if (!hs.id || !hs.id.toUpperCase().startsWith(prefix)) return;
+            const suffix = hs.id.slice(prefix.length);
+            const parts = suffix.split('-');
+            const lastNum = parseInt(parts[parts.length - 1], 10);
+            if (!isNaN(lastNum) && lastNum > maxNum) {
+                maxNum = lastNum;
+            }
+        });
+
+        let nextNum = maxNum + 1;
+        let candidate = `${prefix}${String(nextNum).padStart(2, '0')}`;
+        while (danhSachHoSoData.some(hs => hs.id === candidate)) {
+            nextNum++;
+            candidate = `${prefix}${String(nextNum).padStart(2, '0')}`;
+        }
+        return candidate;
+    }
+
+    function capNhatMaHoSoInput() {
+        const hoSoIdEl = document.getElementById('hoSoId');
+        const maXa = (document.getElementById('maXa').value || 'VH').trim().toUpperCase();
+        const isEdit = hoSoIdEl.getAttribute('data-edit-mode') === 'true';
+        if (isEdit && hoSoIdEl.value.toUpperCase().startsWith(`${maXa}-`)) {
+            return;
+        }
+        hoSoIdEl.value = taoMaHoSoTuDong();
+    }
+
+    // --- NỀN BẢN ĐỒ THƯỜNG & VỆ TINH ---
+    const streetSource = new ol.source.XYZ({
+        url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+        maxZoom: 19
+    });
+
+    const satSource = new ol.source.XYZ({
+        url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        maxZoom: 19
+    });
+
+    const streetLayer = new ol.layer.Tile({
+        source: streetSource,
+        visible: false,
+        zIndex: 0
+    });
+
+    const satLayer = new ol.layer.Tile({
+        source: satSource,
+        visible: true,
+        zIndex: 0
+    });
+
+    const defaultStyle = new ol.style.Style({
+        stroke: new ol.style.Stroke({ color: '#ff0000', width: 2.5 }),
+        fill: new ol.style.Fill({ color: 'rgba(255, 0, 0, 0.25)' })
+    });
+    const selectStyle = new ol.style.Style({
+        stroke: new ol.style.Stroke({ color: '#00ff00', width: 3.5 }),
+        fill: new ol.style.Fill({ color: 'rgba(255, 230, 0, 0.65)' })
+    });
+    const measureStyle = new ol.style.Style({
+        stroke: new ol.style.Stroke({ color: '#38bdf8', width: 2.5, lineDash: [6, 4] }),
+        fill: new ol.style.Fill({ color: 'rgba(56, 189, 248, 0.22)' })
+    });
+
+    const vectorSource = new ol.source.Vector();
+    const vectorLayer = new ol.layer.Vector({ source: vectorSource, style: defaultStyle, zIndex: 1 });
+
+    const measureSource = new ol.source.Vector();
+    const measureLayer = new ol.layer.Vector({ source: measureSource, style: measureStyle, zIndex: 2 });
+
+    const map = new ol.Map({
+        target: 'map',
+        layers: [streetLayer, satLayer, vectorLayer, measureLayer],
+        view: new ol.View({ center: ol.proj.fromLonLat([105.15, 10.82]), zoom: 15 })
+    });
+
+    const selectInteraction = new ol.interaction.Select({ layers: [vectorLayer], style: selectStyle, hitTolerance: 5 });
+    map.addInteraction(selectInteraction);
+    selectInteraction.on('select', function(e) {
+        if (e.selected.length > 0) {
+            chonHoSo(e.selected[0].getId(), false);
+        }
+    });
+
+    function switchLayer(val) {
+        const isStreet = val === 'street';
+        streetLayer.setVisible(isStreet);
+        satLayer.setVisible(!isStreet);
+        if (isStreet) {
+            streetSource.refresh();
+        } else {
+            satSource.refresh();
+        }
+        map.renderSync();
+        setTimeout(() => map.updateSize(), 80);
+    }
+
+    function tinhDienTichTuToaDoVN2000(strToaDo) {
+        if (!strToaDo) return 0;
+        const pts = [];
+        strToaDo.trim().split('\n').forEach(line => {
+            const parts = line.split(/[, \t;]+/).map(n => parseFloat(n.trim())).filter(n => !isNaN(n));
+            if (parts.length >= 2) {
+                let x = parts[0], y = parts[1];
+                if (x < y) { const tmp = x; x = y; y = tmp; }
+                pts.push({ e: x, n: y });
+            }
+        });
+
+        if (pts.length < 3) return 0;
+
+        let area2 = 0;
+        for (let i = 0; i < pts.length; i++) {
+            const p1 = pts[i];
+            const p2 = pts[(i + 1) % pts.length];
+            area2 += (p1.e * p2.n) - (p2.e * p1.n);
+        }
+        return Math.abs(area2) / 2;
+    }
+
+    function capNhatDienTichTuTextToaDo() {
+        const strToaDo = document.getElementById('toaDo').value;
+        const area = tinhDienTichTuToaDoVN2000(strToaDo);
+        if (area > 0) {
+            document.getElementById('dienTich').value = area.toFixed(1);
+        }
+    }
+
+    document.getElementById('toaDo').addEventListener('input', capNhatDienTichTuTextToaDo);
+
+    function taoFeatureTuToaDo(strToaDo, ktt, muiChieu, idHoSo) {
+        if (!strToaDo) return null;
+        const scaleFactor = (muiChieu === '6' || muiChieu === 6) ? '0.9996' : '0.9999';
+        const vn2000Def = `+proj=tmerc +lat_0=0 +lon_0=${ktt} +k=${scaleFactor} +x_0=500000 +y_0=0 +ellps=WGS84 +towgs84=-191.9041,-39.3032,-111.4503,-0.0092883,0.0097545,-0.0116906,0.0000000 +units=m +no_defs`;
+        proj4.defs("VN2000_CUSTOM", vn2000Def);
+
+        const lines = strToaDo.trim().split('\n');
+        const listWGS84 = [];
+        lines.forEach(line => {
+            const parts = line.split(/[, \t]+/).map(n => parseFloat(n.trim())).filter(n => !isNaN(n));
+            if (parts.length >= 2) {
+                let x = parts[0], y = parts[1];
+                if (x < y) { const temp = x; x = y; y = temp; }
+                const wgs84 = proj4("VN2000_CUSTOM", "EPSG:4326", [y, x]);
+                listWGS84.push(ol.proj.fromLonLat([wgs84[0], wgs84[1]]));
+            }
+        });
+
+        if (listWGS84.length >= 3) {
+            if (listWGS84[0][0] !== listWGS84[listWGS84.length - 1][0] || listWGS84[0][1] !== listWGS84[listWGS84.length - 1][1]) listWGS84.push(listWGS84[0]);
+            const polygon = new ol.geom.Polygon([listWGS84]);
+            const feature = new ol.Feature(polygon);
+            feature.setId(idHoSo);
+            return feature;
+        }
+        return null;
+    }
+
+    function veTatCaThuaDat() {
+        vectorSource.clear();
+        danhSachHoSoData.forEach(hs => {
+            const feature = taoFeatureTuToaDo(hs.toaDo, hs.kinhTuyen, hs.muiChieu, hs.id);
+            if (feature) vectorSource.addFeature(feature);
+        });
+    }
+
+    function fitAllFeatures() {
+        if (vectorSource.getFeatures().length > 0) {
+            map.getView().fit(vectorSource.getExtent(), { padding: [60, 60, 60, 60], duration: 800 });
+        }
+    }
+
+    function dinhViGpsHienTai() {
+        if (!navigator.geolocation) { alert('Trình duyệt không hỗ trợ vị trí GPS!'); return; }
+        navigator.geolocation.getCurrentPosition(
+            pos => {
+                const lonLat = [pos.coords.longitude, pos.coords.latitude];
+                const olCoords = ol.proj.fromLonLat(lonLat);
+                map.getView().animate({ center: olCoords, zoom: 18, duration: 800 });
+            },
+            err => { alert('Không lấy được vị trí GPS hiện tại! Lỗi: ' + err.message); },
+            { enableHighAccuracy: true }
+        );
+    }
+
+    async function luuHoSo() {
+        ghepDiaChiTuDong();
+        const role = window.currentUserProfile?.role;
+        const hoSoIdEl = document.getElementById('hoSoId');
+        const id = hoSoIdEl.value;
+        const oldId = hoSoIdEl.getAttribute('data-old-id');
+        const isEdit = hoSoIdEl.getAttribute('data-edit-mode') === 'true';
+
+        if (isEdit && !['admin', 'ky_thuat'].includes(role)) {
+            alert('Bạn không có quyền sửa hồ sơ đã lưu!');
+            return;
+        }
+
+        const trangThaiVal = document.getElementById('trangThaiHoSo').value;
+        const btnSave = document.getElementById('btn-luu-ho-so');
+        btnSave.disabled = true;
+        btnSave.textContent = '⏳ Đang lưu lên Supabase...';
+
+        let finalPdfList = [...currentExistingPdfs];
+        if (trangThaiVal === '4' && pendingPdfFiles.length > 0) {
+            try {
+                const newlyUploaded = await taiCacFilePdfLenSupabase(id, pendingPdfFiles);
+                finalPdfList = finalPdfList.concat(newlyUploaded);
+            } catch (uploadErr) {
+                btnSave.disabled = false;
+                btnSave.textContent = '💾 Lưu hồ sơ địa chính';
+                alert(uploadErr.message);
+                return;
+            }
+        }
+
+        const xaChon = document.getElementById('chonXa').value;
+        const diaChiDayDu = document.getElementById('diaChi').value;
+        const maXaVal = (document.getElementById('maXa').value || 'VH').trim().toUpperCase();
+        const xaThuMuc = xacDinhThuMucXa(xaChon, diaChiDayDu, maXaVal);
+
+        const hsData = {
+            id: id,
+            maXa: maXaVal,
+            xaThuMuc: xaThuMuc,
+            soTo: document.getElementById('soTo').value,
+            soThua: document.getElementById('soThua').value,
+            chuDat: document.getElementById('chuDat').value,
+            cccd: document.getElementById('cccd').value,
+            sdt: document.getElementById('sdt').value,
+            diaChi: diaChiDayDu,
+            lichDoDac: document.getElementById('lichDoDac').value,
+            nguoiThucHien: document.getElementById('nguoiThucHien').value.trim(),
+            mucDich: document.getElementById('mucDich').value,
+            mucDichChinhLy: document.getElementById('mucDichChinhLy').value,
+            dienTich: document.getElementById('dienTich').value,
+            kinhTuyen: document.getElementById('kinhTuyen').value,
+            muiChieu: document.getElementById('muiChieu').value,
+            toaDo: document.getElementById('toaDo').value,
+            trangThai: trangThaiVal,
+            soTrichDo: document.getElementById('soTrichDo').value.trim(),
+            filesPdf: finalPdfList
+        };
+
+        const { error } = await sbClient
+            .from('ho_so_dia_chinh')
+            .upsert(mapRowToDb(hsData), { onConflict: 'id' });
+
+        if (!error && oldId && oldId !== id) {
+            await sbClient.from('ho_so_dia_chinh').delete().eq('id', oldId);
+        }
+
+        btnSave.disabled = false;
+        btnSave.textContent = '💾 Lưu hồ sơ địa chính';
+
+        if (error) {
+            alert('Lỗi lưu hồ sơ lên Supabase: ' + error.message);
+            return;
+        }
+
+        await taiHoSoTuSupabase();
+        xoaForm();
+    }
+
+    function xoaForm() {
+        const hoSoIdEl = document.getElementById('hoSoId');
+        hoSoIdEl.removeAttribute('data-edit-mode');
+        hoSoIdEl.removeAttribute('data-old-id');
+        document.getElementById('soTo').value = '';
+        document.getElementById('soThua').value = '';
+        document.getElementById('chuDat').value = '';
+        document.getElementById('cccd').value = '';
+        document.getElementById('sdt').value = '';
+        document.getElementById('lichDoDac').value = '';
+        document.getElementById('nguoiThucHien').value = '';
+        document.getElementById('dienTich').value = '0';
+        document.getElementById('toaDo').value = '';
+        document.getElementById('soTrichDo').value = '';
+        currentExistingPdfs = [];
+        pendingPdfFiles = [];
+        renderFormPdfLists();
+        document.getElementById('chonTinh').value = TINH_MAC_DINH;
+        capNhatDanhSachXa(XA_MAC_DINH);
+        document.getElementById('maXa').value = MA_XA_THEO_TEN[xacDinhThuMucXa(XA_MAC_DINH)] || 'VH';
+        document.getElementById('trangThaiHoSo').value = '1';
+        capNhatHienThiForm('1');
+        capNhatMaHoSoInput();
+    }
+
+    function chonHoSo(id, triggerMap = true) {
+        const hs = danhSachHoSoData.find(item => item.id === id);
+        if (!hs) return;
+
+        openLeftDrawer();
+
+        const hoSoIdEl = document.getElementById('hoSoId');
+        hoSoIdEl.value = hs.id;
+        hoSoIdEl.setAttribute('data-edit-mode', 'true');
+        hoSoIdEl.setAttribute('data-old-id', hs.id);
+        document.getElementById('maXa').value = hs.maXa || 'VH';
+        document.getElementById('soTo').value = hs.soTo || '';
+        document.getElementById('soThua').value = hs.soThua || '';
+        document.getElementById('chuDat').value = hs.chuDat || '';
+        document.getElementById('cccd').value = hs.cccd || '';
+        document.getElementById('sdt').value = hs.sdt || '';
+        ganDiaChiLenForm(hs.diaChi || '');
+        document.getElementById('lichDoDac').value = hs.lichDoDac || '';
+        document.getElementById('nguoiThucHien').value = hs.nguoiThucHien || '';
+        document.getElementById('mucDich').value = hs.mucDich || 'ONT';
+        document.getElementById('mucDichChinhLy').value = hs.mucDichChinhLy || 'Chuyển nhượng';
+        document.getElementById('dienTich').value = hs.dienTich || '0';
+        document.getElementById('kinhTuyen').value = hs.kinhTuyen || '104.5';
+        document.getElementById('muiChieu').value = hs.muiChieu || '3';
+        document.getElementById('toaDo').value = hs.toaDo || '';
+        document.getElementById('soTrichDo').value = hs.soTrichDo || '';
+        currentExistingPdfs = Array.isArray(hs.filesPdf) ? [...hs.filesPdf] : [];
+        pendingPdfFiles = [];
+        renderFormPdfLists();
+
+        const st = hs.trangThai || '1';
+        document.getElementById('trangThaiHoSo').value = st;
+        capNhatHienThiForm(st);
+
+        document.querySelectorAll('#danhSachHoSo tr').forEach(r => r.classList.remove('active-row'));
+        const row = document.getElementById(`row-${id}`);
+        if (row) row.classList.add('active-row');
+
+        if (triggerMap) {
+            const feat = vectorSource.getFeatureById(id);
+            if (feat) {
+                selectInteraction.getFeatures().clear();
+                selectInteraction.getFeatures().push(feat);
+                map.getView().fit(feat.getGeometry().getExtent(), { padding: [80, 80, 80, 80], duration: 600 });
+            }
+        }
+    }
+
+    async function chuyenTrangThaiTiepTheo(id, event) {
+        event.stopPropagation();
+        const hs = danhSachHoSoData.find(item => item.id === id);
+        if (!hs) return;
+
+        let next = parseInt(hs.trangThai || '1') + 1;
+        if (next > 4) next = 1;
+
+        const ngayMoiIso = new Date().toISOString();
+
+        const { error } = await sbClient
+            .from('ho_so_dia_chinh')
+            .update({ trang_thai: next.toString(), updated_at: ngayMoiIso })
+            .eq('id', id);
+
+        if (error) {
+            alert('Lỗi cập nhật trạng thái: ' + error.message);
+            return;
+        }
+        await taiHoSoTuSupabase();
+    }
+
+    async function xoaHoSo(id, event) {
+        event.stopPropagation();
+        if (window.currentUserProfile?.role !== 'admin') {
+            alert('Chỉ tài khoản Quản trị (ADMIN) mới có quyền xóa hồ sơ!');
+            return;
+        }
+        if (confirm(`Bạn có chắc muốn xóa hồ sơ ${id}?`)) {
+            const { error } = await sbClient
+                .from('ho_so_dia_chinh')
+                .delete()
+                .eq('id', id);
+
+            if (error) {
+                alert('Lỗi xóa hồ sơ trên Supabase: ' + error.message);
+                return;
+            }
+            await taiHoSoTuSupabase();
+        }
+    }
+
+    // --- TÍNH TIỀN BẢN VẼ MỘT THỬA THEO DIỆN TÍCH (MỤC 2.1) ---
+    function tinhTienBanVe(dienTichM2) {
+        const dt = parseFloat(String(dienTichM2 || '0').replace(/,/g, '.')) || 0;
+        if (dt <= 0) {
+            return { muc: 'Chưa nhập diện tích', gia: 0 };
+        }
+        if (dt < 100) {
+            return { muc: '< 100 m²', gia: 915408 };
+        } else if (dt <= 300) {
+            return { muc: '100 m² – 300 m²', gia: 1086696 };
+        } else if (dt <= 500) {
+            return { muc: '300 m² – 500 m²', gia: 1155492 };
+        } else if (dt <= 1000) {
+            return { muc: '500 m² – 1.000 m²', gia: 1406808 };
+        } else if (dt <= 3000) {
+            return { muc: '1.000 m² – 3.000 m²', gia: 1926288 };
+        } else if (dt <= 10000) {
+            return { muc: '3.000 m² – 10.000 m² (1 ha)', gia: 2970864 };
+        } else if (dt <= 100000) { // <= 10 ha
+            return { muc: '1 ha – 10 ha', gia: 3563352 };
+        } else if (dt <= 500000) { // <= 50 ha
+            return { muc: '10 ha – 50 ha', gia: 3861000 };
+        } else {
+            return { muc: '> 50 ha (Báo giá riêng)', gia: 3861000 };
+        }
+    }
+
+    // Lưu danh sách ID các hồ sơ đang được gom chung vào 1 phiếu báo giá
+    let selectedFeeIds = [];
+
+    function moPopupTinhTienTheoId(id, event) {
+        if (event) event.stopPropagation();
+        const hs = danhSachHoSoData.find(item => item.id === id);
+        if (!hs) {
+            alert('Không tìm thấy thông tin hồ sơ!');
+            return;
+        }
+        selectedFeeIds = [id];
+        renderPopupTinhTien();
+    }
+
+    function themThuaVaoBaoGia() {
+        const sel = document.getElementById('select-them-thua-baogia');
+        if (!sel || !sel.value) return;
+        if (!selectedFeeIds.includes(sel.value)) {
+            selectedFeeIds.push(sel.value);
+            renderPopupTinhTien();
+        }
+    }
+
+    function xoaThuaKhoiBaoGia(id) {
+        if (selectedFeeIds.length <= 1) return;
+        selectedFeeIds = selectedFeeIds.filter(item => item !== id);
+        renderPopupTinhTien();
+    }
+
+    function renderPopupTinhTien() {
+        const dsChon = selectedFeeIds
+            .map(id => danhSachHoSoData.find(item => item.id === id))
+            .filter(Boolean);
+
+        if (!dsChon.length) return;
+        const hsChinh = dsChon[0];
+
+        // Ưu tiên lấy Số trích đo thay cho Mã HS
+        const dsSoTrichDo = dsChon
+            .map(h => (h.soTrichDo && h.soTrichDo.trim()) ? h.soTrichDo.trim() : h.id)
+            .join(', ');
+
+        // Tính tiền từng thửa và cộng tổng
+        let tongDienTich = 0;
+        let tongTien = 0;
+        const chiTietThua = dsChon.map((h, idx) => {
+            const dt = parseFloat(String(h.dienTich || '0').replace(/,/g, '.')) || 0;
+            const kq = tinhTienBanVe(dt);
+            tongDienTich += dt;
+            tongTien += kq.gia;
+            const maHienThi = (h.soTrichDo && h.soTrichDo.trim()) ? h.soTrichDo.trim() : `${h.id} (chưa có số TĐ)`;
+            const toThua = (h.soTo && h.soThua) ? `Tờ ${h.soTo}, Thửa ${h.soThua}` : '-';
+            return {
+                stt: idx + 1,
+                id: h.id,
+                maHienThi,
+                toThua,
+                xa: h.xaThuMuc || '-',
+                mucDich: h.mucDich || '-',
+                dt,
+                dtFormatted: dt.toLocaleString('vi-VN') + ' m²',
+                muc: kq.muc,
+                gia: kq.gia,
+                giaFormatted: kq.gia.toLocaleString('vi-VN') + ' VNĐ'
+            };
+        });
+
+        // Gợi ý các hồ sơ khác (ưu tiên cùng tên chủ đất lên đầu)
+        const tenChuChinh = (hsChinh.chuDat || '').trim().toLowerCase();
+        const dsChuaChon = danhSachHoSoData
+            .filter(h => !selectedFeeIds.includes(h.id))
+            .sort((a, b) => {
+                const aMatch = tenChuChinh && (a.chuDat || '').trim().toLowerCase() === tenChuChinh ? 1 : 0;
+                const bMatch = tenChuChinh && (b.chuDat || '').trim().toLowerCase() === tenChuChinh ? 1 : 0;
+                return bMatch - aMatch;
+            });
+
+        const optionsHtml = dsChuaChon.map(h => {
+            const ma = (h.soTrichDo && h.soTrichDo.trim()) ? h.soTrichDo.trim() : h.id;
+            const sameOwnerTag = (tenChuChinh && (h.chuDat || '').trim().toLowerCase() === tenChuChinh) ? '⭐ [Cùng chủ] ' : '';
+            return `<option value="${h.id}">${sameOwnerTag}${ma} - ${h.chuDat || 'Chưa tên'} (Tờ ${h.soTo || '?'}/Thửa ${h.soThua || '?'} - ${h.dienTich} m²)</option>`;
+        }).join('');
+
+        const tongTienFormatted = tongTien.toLocaleString('vi-VN') + ' VNĐ';
+        const tongDtFormatted = tongDienTich.toLocaleString('vi-VN') + ' m²';
+
+        const oldModal = document.getElementById('modal-tinh-tien');
+        if (oldModal) oldModal.remove();
+
+        const rowsHtml = chiTietThua.map(t => `
+            <tr style="border-bottom:1px solid #e2e8f0;">
+                <td style="padding:6px;"><b>${t.maHienThi}</b></td>
+                <td style="padding:6px;">${t.toThua}</td>
+                <td style="padding:6px;">${t.mucDich}</td>
+                <td style="padding:6px;text-align:right;color:#0f62fe;font-weight:700;">${t.dtFormatted}</td>
+                <td style="padding:6px;text-align:right;font-weight:700;color:#15803d;">${t.giaFormatted}</td>
+                <td style="padding:6px;text-align:center;">
+                    ${chiTietThua.length > 1
+                        ? `<button type="button" onclick="xoaThuaKhoiBaoGia('${t.id}')" title="Bỏ thửa này" style="border:none;background:#fee2e2;color:#dc2626;border-radius:4px;padding:2px 6px;cursor:pointer;font-weight:700;">&times;</button>`
+                        : '-'}
+                </td>
+            </tr>
+        `).join('');
+
+        const modalHTML = `
+        <div id="modal-tinh-tien" style="position:fixed;inset:0;background:rgba(15,23,42,0.58);z-index:3000;display:flex;align-items:center;justify-content:center;padding:14px;">
+            <div style="background:#fff;border-radius:10px;width:640px;max-width:96%;padding:18px;box-shadow:0 12px 30px rgba(15,23,42,0.28);max-height:92vh;overflow-y:auto;">
+                <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:10px;margin-bottom:12px;">
+                    <h3 style="margin:0;font-size:15px;color:#0f172a;">💰 TÍNH TIỀN BẢN VẼ (${chiTietThua.length} thửa đất)</h3>
+                    <button type="button" onclick="document.getElementById('modal-tinh-tien').remove()" style="border:none;background:none;font-size:20px;cursor:pointer;color:#64748b;font-weight:700;">&times;</button>
+                </div>
+
+                <div style="font-size:13px;line-height:1.7;color:#334155;margin-bottom:10px;">
+                    <div><b>Số trích đo:</b> <span style="color:#0f62fe;font-weight:700;">${dsSoTrichDo}</span></div>
+                    <div><b>Chủ sử dụng đất:</b> ${hsChinh.chuDat || 'Chưa cập nhật'} &nbsp;|&nbsp; <b>Địa chỉ:</b> ${hsChinh.diaChi || ('Xã ' + (hsChinh.xaThuMuc || '-'))}</div>
+                </div>
+
+                <!-- Thanh chọn cộng thêm nhiều thửa đất -->
+                <div style="background:#f8fafc;border:1px dashed #93c5fd;border-radius:8px;padding:9px;margin-bottom:12px;">
+                    <div style="font-size:11.5px;font-weight:700;color:#1d4ed8;margin-bottom:5px;">➕ Cộng thêm thửa đất khác (1 chủ nhiều thửa):</div>
+                    <div style="display:flex;gap:6px;">
+                        <select id="select-them-thua-baogia" style="flex:1;padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;">
+                            <option value="">-- Chọn thêm hồ sơ / thửa đất để cộng dồn --</option>
+                            ${optionsHtml}
+                        </select>
+                        <button type="button" onclick="themThuaVaoBaoGia()" style="background:#0f62fe;color:#fff;border:none;padding:6px 12px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;">
+                            + Cộng thửa
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Bảng chi tiết các thửa đã chọn -->
+                <div style="border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;margin-bottom:12px;">
+                    <table style="width:100%;border-collapse:collapse;font-size:12px;">
+                        <thead>
+                            <tr style="background:#0f172a;color:#fff;">
+                                <th style="padding:7px 6px;text-align:left;">Số trích đo</th>
+                                <th style="padding:7px 6px;text-align:left;">Tờ / Thửa</th>
+                                <th style="padding:7px 6px;text-align:left;">MĐSD</th>
+                                <th style="padding:7px 6px;text-align:right;">Diện tích</th>
+                                <th style="padding:7px 6px;text-align:right;">Thành tiền</th>
+                                <th style="padding:7px 6px;text-align:center;">Xóa</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rowsHtml}</tbody>
+                    </table>
+                </div>
+
+                <div style="padding:12px;background:#f0fdf4;border:1px solid #86efac;border-radius:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                    <div>
+                        <div style="font-size:11.5px;color:#166534;font-weight:700;">TỔNG DIỆN TÍCH (${chiTietThua.length} THỬA): ${tongDtFormatted}</div>
+                        <div style="font-size:11px;color:#15803d;">Áp dụng đơn giá mục 2.1 - Bản vẽ từng thửa</div>
+                    </div>
+                    <div style="text-align:right;">
+                        <div style="font-size:11px;font-weight:700;color:#166534;">TỔNG THÀNH TIỀN</div>
+                        <div style="font-size:21px;font-weight:800;color:#15803d;">${tongTienFormatted}</div>
+                    </div>
+                </div>
+
+                <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap;">
+                    <button type="button" id="btn-in-baogia" style="background:#2563eb;color:#fff;border:none;padding:7px 12px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:700;">
+                        🖨 In phiếu báo giá
+                    </button>
+                    <button type="button" id="btn-copy-baogia" style="background:#16a34a;color:#fff;border:none;padding:7px 12px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:700;">
+                        📋 Copy gửi Zalo
+                    </button>
+                    <button type="button" onclick="document.getElementById('modal-tinh-tien').remove()" style="background:#e2e8f0;color:#334155;border:none;padding:7px 12px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:600;">
+                        Đóng
+                    </button>
+                </div>
+            </div>
+        </div>`;
+
+        document.body.insertAdjacentHTML('beforeend', modalHTML);
+
+        // Nội dung Copy gửi Zalo
+        const dongChiTietZalo = chiTietThua.map(t =>
+            `  + Số TĐ: ${t.maHienThi} (${t.toThua}, ${t.mucDich}, DT: ${t.dtFormatted}) => ${t.giaFormatted}`
+        ).join('\n');
+
+        const noiDungZalo =
+            `CÔNG TY TNHH TƯ VẤN - ĐO ĐẠC ĐIỀN THỊNH (CN U MINH THƯỢNG)\n` +
+            `BÁO GIÁ ĐO ĐẠC BẢN VẼ ĐỊA CHÍNH (${chiTietThua.length} THỬA)\n` +
+            `- Số trích đo: ${dsSoTrichDo}\n` +
+            `- Chủ sử dụng đất: ${hsChinh.chuDat || '---'}\n` +
+            `- Địa chỉ: ${hsChinh.diaChi || ('Xã ' + (hsChinh.xaThuMuc || '---'))}\n` +
+            `- Chi tiết từng thửa:\n${dongChiTietZalo}\n` +
+            `- Tổng diện tích: ${tongDtFormatted}\n` +
+            `- TỔNG THÀNH TIỀN: ${tongTienFormatted}`;
+
+        document.getElementById('btn-copy-baogia').onclick = function() {
+            navigator.clipboard.writeText(noiDungZalo).then(() => {
+                this.textContent = '✅ Đã copy nội dung!';
+                setTimeout(() => {
+                    this.textContent = '📋 Copy gửi Zalo';
+                }, 2000);
+            });
+        };
+
+        // In phiếu báo giá (Kèm khung ký Người nộp tiền & Người thu tiền)
+        document.getElementById('btn-in-baogia').onclick = function() {
+            const tenNguoiThu = window.currentUserProfile?.full_name || hsChinh.nguoiThucHien || '';
+            const tenNguoiNop = hsChinh.chuDat || '';
+            const printRows = chiTietThua.map(t => `
+                <tr>
+                    <td style="text-align:center;">${t.stt}</td>
+                    <td><b>${t.maHienThi}</b></td>
+                    <td>${t.toThua}</td>
+                    <td style="text-align:center;">${t.mucDich}</td>
+                    <td style="text-align:right;">${t.dtFormatted}</td>
+                    <td>${t.muc}</td>
+                    <td style="text-align:right;"><b>${t.giaFormatted}</b></td>
+                </tr>
+            `).join('');
+
+            const win = window.open('', '_blank');
+            win.document.write(`
+                <html>
+                <head>
+                    <title>Phiếu Báo Giá Đo Đạc - ${dsSoTrichDo}</title>
+                    <style>
+                        body { font-family: "Times New Roman", serif; padding: 28px; line-height: 1.55; font-size: 13.5pt; }
+                        h2 { text-align: center; margin-bottom: 4px; margin-top: 14px; }
+                        .sub { text-align: center; font-style: italic; margin-bottom: 16px; font-size: 12pt; }
+                        table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 12.5pt; }
+                        th, td { border: 1px solid #333; padding: 7px 8px; text-align: left; }
+                        th { background: #f3f4f6; text-align: center; }
+                        .total-row td { font-weight: bold; font-size: 13.5pt; background: #f9fafb; }
+                        .sign-row { display: flex; justify-content: space-between; margin-top: 32px; padding: 0 30px; text-align: center; }
+                        .sign-box { width: 45%; }
+                        .sign-title { font-weight: bold; margin-bottom: 3px; text-transform: uppercase; }
+                        .sign-note { font-style: italic; font-size: 11.5pt; margin-top: 0; }
+                        .sign-space { height: 75px; }
+                        .sign-name { font-weight: bold; }
+                    </style>
+                </head>
+                <body>
+                    <div><b>CÔNG TY TNHH TƯ VẤN - ĐO ĐẠC ĐIỀN THỊNH</b><br>Chi nhánh U Minh Thượng</div>
+                    <h2>PHIẾU TÍNH TIỀN BẢN VẼ ĐỊA CHÍNH</h2>
+                    <div class="sub">Áp dụng đơn giá mục 2.1 - Bản vẽ một thửa</div>
+                    <p><b>Số trích đo:</b> ${dsSoTrichDo} &nbsp;&nbsp;&nbsp; <b>Ngày lập:</b> ${dinhDangNgayVN()}</p>
+                    <p><b>Chủ sử dụng đất:</b> ${hsChinh.chuDat || '........................................'} &nbsp;&nbsp; <b>SĐT:</b> ${hsChinh.sdt || '........................'}</p>
+                    <p><b>Địa chỉ thửa đất:</b> ${hsChinh.diaChi || ('Xã ' + (hsChinh.xaThuMuc || ''))}</p>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width:40px;">STT</th>
+                                <th>Số trích đo</th>
+                                <th>Tờ / Thửa</th>
+                                <th>MĐSD</th>
+                                <th>Diện tích</th>
+                                <th>Định mức (2.1)</th>
+                                <th>Thành tiền</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${printRows}
+                            <tr class="total-row">
+                                <td colspan="4" style="text-align:right;">TỔNG CỘNG (${chiTietThua.length} thửa)</td>
+                                <td style="text-align:right;">${tongDtFormatted}</td>
+                                <td></td>
+                                <td style="text-align:right;">${tongTienFormatted}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="sign-row">
+                        <div class="sign-box">
+                            <div class="sign-title">Người nộp tiền</div>
+                            <div class="sign-note">(Ký và ghi rõ họ tên)</div>
+                            <div class="sign-space"></div>
+                            <div class="sign-name"></div>
+                        </div>
+                        <div class="sign-box">
+                            <div class="sign-title">Người thu tiền</div>
+                            <div class="sign-note">(Ký và ghi rõ họ tên)</div>
+                            <div class="sign-space"></div>
+                            <div style="margin-top:65px;"></div>
+                        </div>
+                    </div>
+
+                    <script>window.print();<\/script>
+                </body>
+                </html>
+            `);
+            win.document.close();
+        };
+    }
+
+    function locTheoXa(xa, btn) {
+        currentFilterXa = xa;
+        document.querySelectorAll('.xa-folder-btn').forEach(b => b.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+        hienThiDanhSachHoSo();
+    }
+
+    function locTheoTrangThai(st, btn) {
+        currentFilterStatus = st;
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+        hienThiDanhSachHoSo();
+    }
+
+    function hienThiDanhSachHoSo() {
+        const tbody = document.getElementById('danhSachHoSo');
+        tbody.innerHTML = '';
+        const searchVal = document.getElementById('searchInput').value.toLowerCase();
+        const role = window.currentUserProfile?.role || 'tiep_nhan';
+
+        document.getElementById('xa-badge-all').innerText = danhSachHoSoData.length;
+        document.getElementById('xa-badge-umt').innerText = danhSachHoSoData.filter(h => h.xaThuMuc === 'U Minh Thượng').length;
+        document.getElementById('xa-badge-vb').innerText = danhSachHoSoData.filter(h => h.xaThuMuc === 'Vĩnh Bình').length;
+        document.getElementById('xa-badge-vh').innerText = danhSachHoSoData.filter(h => h.xaThuMuc === 'Vĩnh Hoà').length;
+        document.getElementById('xa-badge-vt').innerText = danhSachHoSoData.filter(h => h.xaThuMuc === 'Vĩnh Thuận').length;
+        document.getElementById('xa-badge-vp').innerText = danhSachHoSoData.filter(h => h.xaThuMuc === 'Vĩnh Phong').length;
+
+        const baseByXa = danhSachHoSoData.filter(hs => currentFilterXa === 'all' || hs.xaThuMuc === currentFilterXa);
+
+        document.getElementById('badge-all').innerText = baseByXa.length;
+        document.getElementById('badge-1').innerText = baseByXa.filter(h => h.trangThai === '1').length;
+        document.getElementById('badge-2').innerText = baseByXa.filter(h => h.trangThai === '2').length;
+        document.getElementById('badge-3').innerText = baseByXa.filter(h => h.trangThai === '3').length;
+        document.getElementById('badge-4').innerText = baseByXa.filter(h => h.trangThai === '4').length;
+
+        const dataFiltered = baseByXa.filter(hs => {
+            const lichDoVN = hs.lichDoDac ? dinhDangNgayVN(hs.lichDoDac) : '';
+            const pdfNames = (hs.filesPdf || []).map(f => f.name || '').join(' ').toLowerCase();
+            const matchSearch = hs.id.toLowerCase().includes(searchVal) ||
+                                (hs.soTrichDo || '').toLowerCase().includes(searchVal) ||
+                                `${hs.soTo}/${hs.soThua}`.includes(searchVal) ||
+                                hs.chuDat.toLowerCase().includes(searchVal) ||
+                                (hs.nguoiThucHien || '').toLowerCase().includes(searchVal) ||
+                                (hs.lichDoDac || '').toLowerCase().includes(searchVal) ||
+                                lichDoVN.includes(searchVal) ||
+                                pdfNames.includes(searchVal) ||
+                                (hs.xaThuMuc || '').toLowerCase().includes(searchVal) ||
+                                (hs.ngayThang || '').includes(searchVal);
+            const matchStatus = currentFilterStatus === 'all' || hs.trangThai === currentFilterStatus;
+            return matchSearch && matchStatus;
+        });
+
+        dataFiltered.forEach((hs) => {
+            const tr = document.createElement('tr');
+            tr.setAttribute('id', `row-${hs.id}`);
+            tr.onclick = (e) => { if (!e.target.classList.contains('btn-act') && !e.target.closest('a')) chonHoSo(hs.id, true); };
+
+            let stHtml = '';
+            if (hs.trangThai === '2') stHtml = '<span class="badge-st-2">2. Đang đo vẽ</span>';
+            else if (hs.trangThai === '3') stHtml = '<span class="badge-st-3">3. Xin số ký</span>';
+            else if (hs.trangThai === '4') stHtml = '<span class="badge-st-4">4. Đã có bản vẽ</span>';
+            else stHtml = '<span class="badge-st-1">1. Nhập mới</span>';
+
+            const canEdit = ['admin', 'ky_thuat'].includes(role);
+            const canDelete = role === 'admin';
+            const lichDoText = hs.lichDoDac ? dinhDangNgayVN(hs.lichDoDac) : '-';
+            const nguoiThucHienText = hs.nguoiThucHien || '-';
+            const soTrichDoText = hs.trangThai === '4' && hs.soTrichDo ? hs.soTrichDo : '-';
+
+            const pdfs = hs.trangThai === '4' && Array.isArray(hs.filesPdf) ? hs.filesPdf : [];
+            const pdfHtml = pdfs.length > 0
+                ? pdfs.map((f, i) => `<a class="pdf-link-badge" href="${f.url}" target="_blank" rel="noopener noreferrer" title="${f.name}">📎 PDF ${i + 1}</a>`).join('')
+                : '-';
+
+            tr.innerHTML = `
+                <td><b>${hs.id}</b></td>
+                <td style="white-space: nowrap; font-weight: 700; color: #0f62fe;">${soTrichDoText}</td>
+                <td>${hs.xaThuMuc || '-'}</td>
+                <td>${hs.soTo && hs.soThua ? hs.soTo + '/' + hs.soThua : '-'}</td>
+                <td>${hs.chuDat || '-'}</td>
+                <td style="white-space: nowrap; font-weight: 600; color: #059669;">${lichDoText}</td>
+                <td>${nguoiThucHienText}</td>
+                <td>${stHtml}</td>
+                <td style="white-space: nowrap; font-weight: 600; color: #1d4ed8;">${hs.ngayThang || '-'}</td>
+                <td>${hs.mucDich}</td>
+                <td>${hs.dienTich} m²</td>
+                <td>${pdfHtml}</td>
+                <td style="white-space: nowrap;">
+                    <button type="button" class="btn-act btn-fee" title="Tính tiền bản vẽ theo diện tích" onclick="moPopupTinhTienTheoId('${hs.id}', event)">💰 Tiền</button>
+                    <button type="button" class="btn-act btn-print-main" onclick="moModalInHoSo('${hs.id}'); event.stopPropagation();">🖨 In</button>
+                    <button type="button" class="btn-act btn-change" onclick="chuyenTrangThaiTiepTheo('${hs.id}', event)">➔ Chuyển</button>
+                    ${canEdit ? `<button type="button" class="btn-act btn-edit" onclick="chonHoSo('${hs.id}', true); event.stopPropagation();">Sửa</button>` : ''}
+                    ${canDelete ? `<button type="button" class="btn-act btn-del" onclick="xoaHoSo('${hs.id}', event)">Xóa</button>` : ''}
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        document.getElementById('statCount').innerText = dataFiltered.length;
+        const totalArea = dataFiltered.reduce((sum, item) => sum + (parseFloat(item.dienTich) || 0), 0);
+        document.getElementById('statArea').innerText = `${totalArea.toLocaleString()} m²`;
+    }
+
+    function timKiemHoSo() {
+        const q = document.getElementById('searchInput').value.trim();
+        if (q.length > 0) openBottomDrawer();
+        hienThiDanhSachHoSo();
+    }
+
+    function themMauInMoi() {
+        if (window.currentUserProfile?.role !== 'admin') {
+            alert('Chỉ tài khoản Quản trị (ADMIN) mới được thêm mẫu Word!');
+            return;
+        }
+        const nameInput = document.getElementById('newTemplateName');
+        const fileInput = document.getElementById('newTemplateFile');
+        const name = nameInput.value.trim();
+        if (!name || !fileInput.files.length) { alert('Vui lòng nhập tên và chọn file .docx!'); return; }
+
+        const file = fileInput.files[0];
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const tx = db.transaction(["templates"], "readwrite");
+            const store = tx.objectStore("templates");
+            store.add({ name: name, fileName: file.name, data: e.target.result });
+            tx.oncomplete = function() {
+                alert(`Đã thêm mẫu "${name}" thành công!`);
+                nameInput.value = ''; fileInput.value = '';
+                document.getElementById('addTemplateBox').style.display = 'none';
+                taiDanhSachMauWord(true);
+            };
+        };
+        reader.readAsArrayBuffer(file);
+    }
+
+    function xoaMauIn(id, event) {
+        event.stopPropagation();
+        if (window.currentUserProfile?.role !== 'admin') {
+            alert('Chỉ tài khoản Quản trị (ADMIN) mới được xóa mẫu Word!');
+            return;
+        }
+        if (confirm("Bạn có chắc muốn xóa mẫu in này?")) {
+            const tx = db.transaction(["templates"], "readwrite");
+            tx.objectStore("templates").delete(id);
+            tx.oncomplete = function() {
+                taiDanhSachMauWord(true);
+            };
+        }
+    }
+
+    function taiDanhSachMauWord(refreshModal = false) {
+        if (!db) return;
+        const store = db.transaction(["templates"], "readonly").objectStore("templates");
+        store.getAll().onsuccess = function(e) {
+            customTemplates = e.target.result;
+            if (refreshModal) hienThiModalChonMau();
+        };
+    }
+
+    function moModalInHoSo(id) {
+        currentSelectedHoSoId = id;
+        document.getElementById('addTemplateBox').style.display = 'none';
+        hienThiModalChonMau();
+        document.getElementById('printModal').style.display = 'flex';
+    }
+
+    function closePrintModal() { document.getElementById('printModal').style.display = 'none'; }
+
+    function hienThiModalChonMau() {
+        const container = document.getElementById('templateContainer');
+        const isAdmin = window.currentUserProfile?.role === 'admin';
+        container.innerHTML = `<div class="template-item"><label><input type="radio" name="selectedTemplate" value="default" checked> 📄 Mẫu phiếu trích đo mặc định (HTML)</label></div>`;
+        customTemplates.forEach(tpl => {
+            const item = document.createElement('div');
+            item.className = 'template-item';
+            item.innerHTML = `
+                <label>
+                    <input type="radio" name="selectedTemplate" value="${tpl.id}">
+                    📘 <b>${tpl.name}</b> <small style="color:#6c757d;">(${tpl.fileName})</small>
+                </label>
+                ${isAdmin ? `<button type="button" class="btn-del-tpl" title="Xóa mẫu" onclick="xoaMauIn(${tpl.id}, event)">&times;</button>` : ''}
+            `;
+            container.appendChild(item);
+        });
+    }
+
+    function thucHienInHoSo() {
+        const selectedRadio = document.querySelector('input[name="selectedTemplate"]:checked');
+        if (!selectedRadio) { alert('Vui lòng chọn mẫu in!'); return; }
+
+        const hs = danhSachHoSoData.find(item => item.id === currentSelectedHoSoId);
+        if (!hs) { alert('Không tìm thấy thông tin hồ sơ!'); return; }
+
+        const lichDoVN = hs.lichDoDac ? dinhDangNgayVN(hs.lichDoDac) : '';
+        const printPayload = {
+            ...hs,
+            lichDoDacVN: lichDoVN
+        };
+
+        const val = selectedRadio.value;
+        if (val === 'default') {
+            const printWin = window.open('', '_blank');
+            printWin.document.write(`
+                <html>
+                <head>
+                    <title>Trích Đo Địa Chính - ${hs.id}</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; padding: 20px; line-height: 1.6; }
+                        h2 { text-align: center; }
+                        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+                        th, td { border: 1px solid #333; padding: 8px; text-align: left; }
+                    </style>
+                </head>
+                <body>
+                    <h2>PHIẾU TRÍCH ĐO HỒ SƠ ĐỊA CHÍNH</h2>
+                    <p><b>Mã Hồ Sơ:</b> ${hs.id} — <b>Số trích đo:</b> ${hs.soTrichDo || '-'} — <b>Ngày:</b> ${hs.ngayThang}</p>
+                    <p><b>Tên chủ sử dụng:</b> ${hs.chuDat}</p>
+                    <p><b>Xã:</b> ${hs.xaThuMuc} — <b>Địa chỉ:</b> ${hs.diaChi}</p>
+                    <p><b>Lịch đo đạc:</b> ${lichDoVN || '-'} — <b>Người thực hiện:</b> ${hs.nguoiThucHien || '-'}</p>
+                    <table>
+                        <tr><th>Số Tờ</th><td>${hs.soTo}</td><th>Số Thửa</th><td>${hs.soThua}</td></tr>
+                        <tr><th>Diện Tích</th><td>${hs.dienTich} m²</td><th>Mục Đích SD</th><td>${hs.mucDich}</td></tr>
+                    </table>
+                    <script>window.print();<\/script>
+                </body>
+                </html>
+            `);
+            printWin.document.close();
+        } else {
+            const tplId = parseInt(val);
+            const tplObj = customTemplates.find(t => t.id === tplId);
+            if (!tplObj) return;
+
+            try {
+                const zip = new PizZip(tplObj.data);
+                const doc = new window.docxtemplater(zip, { paragraphLoop: true, linebreaks: true });
+                doc.render(printPayload);
+                const out = doc.getZip().generate({ type: "blob", mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+                saveAs(out, `HoSo_${hs.id}_${tplObj.name}.docx`);
+            } catch (err) {
+                alert('Có lỗi khi xuất file Word template. Vui lòng kiểm tra định dạng các thẻ trong file mẫu!');
+                console.error(err);
+            }
+        }
+        closePrintModal();
+    }
+
+    // CÔNG CỤ ĐO TRÊN BẢN ĐỒ & XÓA NÉT ĐO TẠM
+    let measureDraw;
+    let measureOverlays = [];
+
+    function xoaNetDoTam() {
+        measureSource.clear();
+        measureOverlays.forEach(ov => map.removeOverlay(ov));
+        measureOverlays = [];
+    }
+
+    function toggleMeasure(type) {
+        document.getElementById('btn-select').classList.remove('active');
+        document.getElementById('btn-measure-len').classList.remove('active');
+        document.getElementById('btn-measure-area').classList.remove('active');
+        if (measureDraw) map.removeInteraction(measureDraw);
+        selectInteraction.setActive(type === 'none');
+
+        if (type === 'none') {
+            document.getElementById('btn-select').classList.add('active');
+            return;
+        }
+        if (type === 'LineString') document.getElementById('btn-measure-len').classList.add('active');
+        if (type === 'Polygon') document.getElementById('btn-measure-area').classList.add('active');
+
+        const tooltipEl = document.createElement('div');
+        tooltipEl.className = 'measure-tooltip';
+        const overlay = new ol.Overlay({
+            element: tooltipEl,
+            offset: [0, -12],
+            positioning: 'bottom-center'
+        });
+        map.addOverlay(overlay);
+        measureOverlays.push(overlay);
+
+        measureDraw = new ol.interaction.Draw({ source: measureSource, type: type });
+        map.addInteraction(measureDraw);
+
+        measureDraw.on('drawstart', function(evt) {
+            const sketch = evt.feature;
+            sketch.getGeometry().on('change', function(gEvt) {
+                const geom = gEvt.target;
+                const coord = type === 'Polygon'
+                    ? geom.getInteriorPoint().getCoordinates()
+                    : geom.getLastCoordinate();
+
+                if (type === 'LineString') {
+                    const len = ol.sphere.getLength(geom);
+                    tooltipEl.textContent = len > 1000
+                        ? `${(len / 1000).toFixed(3)} km`
+                        : `${len.toFixed(2)} m`;
+                } else if (type === 'Polygon') {
+                    const area = ol.sphere.getArea(geom);
+                    tooltipEl.textContent = `${area.toFixed(1)} m²`;
+                }
+                overlay.setPosition(coord);
+            });
+        });
+
+        measureDraw.on('drawend', function(evt) {
+            const geom = evt.feature.getGeometry();
+            if (type === 'Polygon') {
+                const area = ol.sphere.getArea(geom);
+                document.getElementById('dienTich').value = area.toFixed(1);
+                tooltipEl.textContent = `Diện tích: ${area.toFixed(1)} m² (Đã điền)`;
+            } else if (type === 'LineString') {
+                const len = ol.sphere.getLength(geom);
+                tooltipEl.textContent = `Chiều dài: ${len.toFixed(2)} m`;
+            }
+            toggleMeasure('none');
+        });
+    }
+
+    function docFileToaDo(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+            document.getElementById('toaDo').value = evt.target.result;
+            capNhatDienTichTuTextToaDo();
+            const stEl = document.getElementById('trangThaiHoSo');
+            if (stEl && stEl.value === '1') {
+                stEl.value = '2';
+                xuLyThayDoiTrangThai('2');
+            }
+        };
+        reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // BÁO CÁO TIẾN ĐỘ HỒ SƠ HÀNG THÁNG & BÁO CÁO THU CHI HÀNG THÁNG
+    // =========================================================================
+    function layThangNamHienTaiYYYYMM() {
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function locHoSoTheoThang(yyyyMm) {
+        if (!yyyyMm) return danhSachHoSoData;
+        const [namStr, thangStr] = yyyyMm.split('-');
+        const nam = parseInt(namStr, 10);
+        const thang = parseInt(thangStr, 10);
+
+        return danhSachHoSoData.filter(hs => {
+            if (hs.updatedAt) {
+                const d = new Date(hs.updatedAt);
+                if (!isNaN(d.getTime())) {
+                    return d.getFullYear() === nam && (d.getMonth() + 1) === thang;
+                }
+            }
+            if (hs.ngayThang && hs.ngayThang.includes('/')) {
+                const parts = hs.ngayThang.split('/');
+                if (parts.length === 3) {
+                    return parseInt(parts[1], 10) === thang && parseInt(parts[2], 10) === nam;
+                }
+            }
+            return false;
+        });
+    }
+
+    // 1. BÁO CÁO TIẾN ĐỘ HỒ SƠ HÀNG THÁNG
+    function moBaoCaoTienDoThang(selectedMonth = null) {
+        const thangChon = selectedMonth || layThangNamHienTaiYYYYMM();
+        const [nam, thang] = thangChon.split('-');
+        const dsThang = locHoSoTheoThang(thangChon);
+
+        const tongHS = dsThang.length;
+        const st1 = dsThang.filter(h => (h.trangThai || '1') === '1').length;
+        const st2 = dsThang.filter(h => h.trangThai === '2').length;
+        const st3 = dsThang.filter(h => h.trangThai === '3').length;
+        const st4 = dsThang.filter(h => h.trangThai === '4').length;
+        const tyLeHoanThanh = tongHS > 0 ? ((st4 / tongHS) * 100).toFixed(1) : '0.0';
+        const tongDienTich = dsThang.reduce((sum, h) => sum + (parseFloat(String(h.dienTich || '0').replace(/,/g, '.')) || 0), 0);
+
+        const dsXaList = ['U Minh Thượng', 'Vĩnh Bình', 'Vĩnh Hoà', 'Vĩnh Thuận', 'Vĩnh Phong', 'Khác'];
+        const rowsXa = dsXaList.map(tenXa => {
+            const list = dsThang.filter(h => (h.xaThuMuc || 'Khác') === tenXa);
+            if (tenXa === 'Khác' && list.length === 0) return '';
+            const c1 = list.filter(h => (h.trangThai || '1') === '1').length;
+            const c2 = list.filter(h => h.trangThai === '2').length;
+            const c3 = list.filter(h => h.trangThai === '3').length;
+            const c4 = list.filter(h => h.trangThai === '4').length;
+            return `
+                <tr>
+                    <td style="padding:6px;border-bottom:1px solid #e2e8f0;font-weight:600;">${tenXa}</td>
+                    <td style="padding:6px;border-bottom:1px solid #e2e8f0;text-align:center;"><b>${list.length}</b></td>
+                    <td style="padding:6px;border-bottom:1px solid #e2e8f0;text-align:center;color:#2563eb;">${c1}</td>
+                    <td style="padding:6px;border-bottom:1px solid #e2e8f0;text-align:center;color:#d97706;">${c2}</td>
+                    <td style="padding:6px;border-bottom:1px solid #e2e8f0;text-align:center;color:#7c3aed;">${c3}</td>
+                    <td style="padding:6px;border-bottom:1px solid #e2e8f0;text-align:center;color:#16a34a;font-weight:700;">${c4}</td>
+                </tr>
+            `;
+        }).join('');
+
+        const mapNhanVien = {};
+        dsThang.forEach(h => {
+            const nv = (h.nguoiThucHien && h.nguoiThucHien.trim()) ? h.nguoiThucHien.trim() : 'Chưa phân công';
+            if (!mapNhanVien[nv]) mapNhanVien[nv] = { tong: 0, hoanThanh: 0, dangXuLy: 0 };
+            mapNhanVien[nv].tong++;
+            if (h.trangThai === '4') mapNhanVien[nv].hoanThanh++;
+            else mapNhanVien[nv].dangXuLy++;
+        });
+
+        const rowsNV = Object.keys(mapNhanVien).length > 0
+            ? Object.entries(mapNhanVien).map(([nv, stat]) => `
+                <tr>
+                    <td style="padding:6px;border-bottom:1px solid #e2e8f0;font-weight:600;">${nv}</td>
+                    <td style="padding:6px;border-bottom:1px solid #e2e8f0;text-align:center;"><b>${stat.tong}</b></td>
+                    <td style="padding:6px;border-bottom:1px solid #e2e8f0;text-align:center;color:#d97706;">${stat.dangXuLy}</td>
+                    <td style="padding:6px;border-bottom:1px solid #e2e8f0;text-align:center;color:#16a34a;font-weight:700;">${stat.hoanThanh}</td>
+                </tr>
+            `).join('')
+            : `<tr><td colspan="4" style="padding:10px;text-align:center;color:#64748b;">Không có hồ sơ nào trong tháng ${thang}/${nam}</td></tr>`;
+
+        const oldModal = document.getElementById('modal-bc-tiendo');
+        if (oldModal) oldModal.remove();
+
+        const modalHTML = `
+        <div id="modal-bc-tiendo" style="position:fixed;inset:0;background:rgba(15,23,42,0.6);z-index:3000;display:flex;align-items:center;justify-content:center;padding:14px;">
+            <div style="background:#fff;border-radius:10px;width:720px;max-width:96%;padding:18px;box-shadow:0 12px 30px rgba(15,23,42,0.28);max-height:92vh;overflow-y:auto;">
+                <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:10px;margin-bottom:12px;">
+                    <h3 style="margin:0;font-size:15px;color:#0f172a;">📈 BÁO CÁO TIẾN ĐỘ HỒ SƠ THÁNG ${thang}/${nam}</h3>
+                    <button type="button" onclick="document.getElementById('modal-bc-tiendo').remove()" style="border:none;background:none;font-size:20px;cursor:pointer;color:#64748b;font-weight:700;">&times;</button>
+                </div>
+
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;background:#f8fafc;padding:8px 12px;border-radius:8px;border:1px solid #e2e8f0;">
+                    <label style="font-size:12.5px;font-weight:700;">📅 Chọn tháng báo cáo:</label>
+                    <input type="month" value="${thangChon}" onchange="moBaoCaoTienDoThang(this.value)" style="padding:5px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:12.5px;font-weight:600;">
+                    <span style="margin-left:auto;font-size:12px;color:#475569;">Tổng diện tích đo: <b>${tongDienTich.toLocaleString('vi-VN')} m²</b></span>
+                </div>
+
+                <div style="display:grid;grid-template-columns:repeat(5, 1fr);gap:8px;margin-bottom:14px;">
+                    <div style="background:#f1f5f9;padding:8px;border-radius:8px;text-align:center;">
+                        <div style="font-size:11px;color:#475569;font-weight:600;">Tổng hồ sơ</div>
+                        <div style="font-size:18px;font-weight:800;color:#0f172a;">${tongHS}</div>
+                    </div>
+                    <div style="background:#eff6ff;padding:8px;border-radius:8px;text-align:center;">
+                        <div style="font-size:11px;color:#1d4ed8;font-weight:600;">1. Nhập mới</div>
+                        <div style="font-size:18px;font-weight:800;color:#2563eb;">${st1}</div>
+                    </div>
+                    <div style="background:#fffbeb;padding:8px;border-radius:8px;text-align:center;">
+                        <div style="font-size:11px;color:#b45309;font-weight:600;">2. Đang đo vẽ</div>
+                        <div style="font-size:18px;font-weight:800;color:#d97706;">${st2}</div>
+                    </div>
+                    <div style="background:#f5f3ff;padding:8px;border-radius:8px;text-align:center;">
+                        <div style="font-size:11px;color:#6d28d9;font-weight:600;">3. Xin số ký</div>
+                        <div style="font-size:18px;font-weight:800;color:#7c3aed;">${st3}</div>
+                    </div>
+                    <div style="background:#f0fdf4;padding:8px;border-radius:8px;text-align:center;border:1px solid #86efac;">
+                        <div style="font-size:11px;color:#15803d;font-weight:600;">4. Hoàn thành (${tyLeHoanThanh}%)</div>
+                        <div style="font-size:18px;font-weight:800;color:#16a34a;">${st4}</div>
+                    </div>
+                </div>
+
+                <div style="font-size:12px;font-weight:700;color:#0f172a;margin-bottom:6px;">1. Tiến độ theo địa bàn Xã:</div>
+                <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:14px;border:1px solid #e2e8f0;">
+                    <thead>
+                        <tr style="background:#0f172a;color:#fff;">
+                            <th style="padding:6px;text-align:left;">Địa bàn Xã</th>
+                            <th style="padding:6px;text-align:center;">Tổng HS</th>
+                            <th style="padding:6px;text-align:center;">Nhập mới</th>
+                            <th style="padding:6px;text-align:center;">Đang đo vẽ</th>
+                            <th style="padding:6px;text-align:center;">Xin số ký</th>
+                            <th style="padding:6px;text-align:center;">Đã có bản vẽ</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rowsXa}</tbody>
+                </table>
+
+                <div style="font-size:12px;font-weight:700;color:#0f172a;margin-bottom:6px;">2. Tiến độ theo Nhân viên thực hiện:</div>
+                <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:14px;border:1px solid #e2e8f0;">
+                    <thead>
+                        <tr style="background:#334155;color:#fff;">
+                            <th style="padding:6px;text-align:left;">Nhân viên thực hiện</th>
+                            <th style="padding:6px;text-align:center;">Tổng nhận</th>
+                            <th style="padding:6px;text-align:center;">Đang xử lý (Bước 1-3)</th>
+                            <th style="padding:6px;text-align:center;">Đã hoàn thành (Bước 4)</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rowsNV}</tbody>
+                </table>
+
+                <div style="display:flex;justify-content:flex-end;gap:8px;">
+                    <button type="button" onclick="xuatBaoCaoExcelTongHop('${thangChon}', false)" style="background:#0f766e;color:#fff;border:none;padding:7px 14px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;">📊 Xuất Excel (4 Sheet)</button>
+                    <button type="button" onclick="inBaoCaoTienDo('${thangChon}')" style="background:#2563eb;color:#fff;border:none;padding:7px 14px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;">🖨 In báo cáo tiến độ</button>
+                    <button type="button" onclick="document.getElementById('modal-bc-tiendo').remove()" style="background:#e2e8f0;color:#334155;border:none;padding:7px 14px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;">Đóng</button>
+                </div>
+            </div>
+        </div>`;
+
+        document.body.insertAdjacentHTML('beforeend', modalHTML);
+    }
+
+    function inBaoCaoTienDo(thangChon) {
+        const [nam, thang] = thangChon.split('-');
+        const dsThang = locHoSoTheoThang(thangChon);
+        const st4 = dsThang.filter(h => h.trangThai === '4').length;
+
+        const rows = dsThang.map((h, i) => {
+            const tenTT = h.trangThai === '4' ? 'Đã có bản vẽ' : h.trangThai === '3' ? 'Xin số ký' : h.trangThai === '2' ? 'Đang đo vẽ' : 'Nhập mới';
+            return `
+                <tr>
+                    <td style="text-align:center;">${i + 1}</td>
+                    <td>${h.id}</td>
+                    <td>${h.soTrichDo || '-'}</td>
+                    <td>${h.chuDat || '-'}</td>
+                    <td>${h.xaThuMuc || '-'}</td>
+                    <td>${h.nguoiThucHien || '-'}</td>
+                    <td style="text-align:right;">${h.dienTich || 0} m²</td>
+                    <td>${tenTT}</td>
+                </tr>
+            `;
+        }).join('');
+
+        const win = window.open('', '_blank');
+        win.document.write(`
+            <html>
+            <head>
+                <title>Báo cáo tiến độ tháng ${thang}/${nam}</title>
+                <style>
+                    body { font-family: "Times New Roman", serif; padding: 24px; font-size: 13pt; }
+                    h2 { text-align: center; margin-bottom: 4px; }
+                    .sub { text-align: center; font-style: italic; margin-bottom: 14px; }
+                    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 11.5pt; }
+                    th, td { border: 1px solid #333; padding: 6px; text-align: left; }
+                    th { background: #f3f4f6; text-align: center; }
+                </style>
+            </head>
+            <body>
+                <div><b>CÔNG TY TNHH TƯ VẤN - ĐO ĐẠC ĐIỀN THỊNH</b><br>Chi nhánh U Minh Thượng</div>
+                <h2>BÁO CÁO TIẾN ĐỘ HỒ SƠ ĐỊA CHÍNH THÁNG ${thang}/${nam}</h2>
+                <div class="sub">Ngày xuất báo cáo: ${dinhDangNgayVN()}</div>
+                <p><b>Tổng số hồ sơ trong tháng:</b> ${dsThang.length} hồ sơ &nbsp;|&nbsp; <b>Đã hoàn thành (có bản vẽ):</b> ${st4} hồ sơ &nbsp;|&nbsp; <b>Đang thực hiện:</b> ${dsThang.length - st4} hồ sơ</p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>STT</th>
+                            <th>Mã HS</th>
+                            <th>Số trích đo</th>
+                            <th>Chủ sử dụng đất</th>
+                            <th>Xã</th>
+                            <th>Người thực hiện</th>
+                            <th>Diện tích</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rows || '<tr><td colspan="8" style="text-align:center;">Không có dữ liệu</td></tr>'}</tbody>
+                </table>
+                <div style="display:flex;justify-content:space-between;margin-top:30px;padding:0 30px;text-align:center;">
+                    <div><b>Người lập biểu</b><br><i>(Ký và ghi rõ họ tên)</i></div>
+                    <div><b>Phụ trách chi nhánh</b><br><i>(Ký và ghi rõ họ tên)</i></div>
+                </div>
+                <script>window.print();<\/script>
+            </body>
+            </html>
+        `);
+        win.document.close();
+    }
+
+    // 2. BÁO CÁO THU CHI HÀNG THÁNG
+    let danhSachKhoanChiTam = [];
+
+    function moBaoCaoThuChiThang(selectedMonth = null, chiTinhHoanThanh = false) {
+        const thangChon = selectedMonth || layThangNamHienTaiYYYYMM();
+        const [nam, thang] = thangChon.split('-');
+        let dsThang = locHoSoTheoThang(thangChon);
+        if (chiTinhHoanThanh) {
+            dsThang = dsThang.filter(h => h.trangThai === '4');
+        }
+
+        const storageKey = `chi_phi_thang_${thangChon}`;
+        try {
+            danhSachKhoanChiTam = JSON.parse(localStorage.getItem(storageKey) || '[]');
+        } catch (_) {
+            danhSachKhoanChiTam = [];
+        }
+
+        let tongThu = 0;
+        const rowsThu = dsThang.map((h, idx) => {
+            const kq = tinhTienBanVe(h.dienTich);
+            tongThu += kq.gia;
+            const ma = (h.soTrichDo && h.soTrichDo.trim()) ? h.soTrichDo.trim() : h.id;
+            return `
+                <tr>
+                    <td style="padding:5px 6px;border-bottom:1px solid #e2e8f0;text-align:center;">${idx + 1}</td>
+                    <td style="padding:5px 6px;border-bottom:1px solid #e2e8f0;font-weight:700;color:#0f62fe;">${ma}</td>
+                    <td style="padding:5px 6px;border-bottom:1px solid #e2e8f0;">${h.chuDat || '-'}</td>
+                    <td style="padding:5px 6px;border-bottom:1px solid #e2e8f0;text-align:right;">${h.dienTich || 0} m²</td>
+                    <td style="padding:5px 6px;border-bottom:1px solid #e2e8f0;text-align:right;font-weight:700;color:#15803d;">${kq.gia.toLocaleString('vi-VN')} đ</td>
+                </tr>
+            `;
+        }).join('');
+
+        const tongChi = danhSachKhoanChiTam.reduce((sum, c) => sum + (Number(c.soTien) || 0), 0);
+        const chenhLech = tongThu - tongChi;
+
+        const rowsChi = danhSachKhoanChiTam.map((c, idx) => `
+            <tr>
+                <td style="padding:5px 6px;border-bottom:1px solid #e2e8f0;">${c.noiDung}</td>
+                <td style="padding:5px 6px;border-bottom:1px solid #e2e8f0;text-align:right;color:#dc2626;font-weight:700;">${Number(c.soTien).toLocaleString('vi-VN')} đ</td>
+                <td style="padding:5px 6px;border-bottom:1px solid #e2e8f0;text-align:center;">
+                    <button type="button" onclick="xoaKhoanChiThang('${thangChon}', ${idx}, ${chiTinhHoanThanh})" style="border:none;background:#fee2e2;color:#dc2626;border-radius:4px;padding:1px 6px;cursor:pointer;font-weight:700;">&times;</button>
+                </td>
+            </tr>
+        `).join('');
+
+        const oldModal = document.getElementById('modal-bc-thuchi');
+        if (oldModal) oldModal.remove();
+
+        const modalHTML = `
+        <div id="modal-bc-thuchi" style="position:fixed;inset:0;background:rgba(15,23,42,0.6);z-index:3000;display:flex;align-items:center;justify-content:center;padding:14px;">
+            <div style="background:#fff;border-radius:10px;width:780px;max-width:96%;padding:18px;box-shadow:0 12px 30px rgba(15,23,42,0.28);max-height:92vh;overflow-y:auto;">
+                <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:10px;margin-bottom:12px;">
+                    <h3 style="margin:0;font-size:15px;color:#0f172a;">💰 BÁO CÁO THU - CHI THÁNG ${thang}/${nam}</h3>
+                    <button type="button" onclick="document.getElementById('modal-bc-thuchi').remove()" style="border:none;background:none;font-size:20px;cursor:pointer;color:#64748b;font-weight:700;">&times;</button>
+                </div>
+
+                <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;background:#f8fafc;padding:8px 12px;border-radius:8px;border:1px solid #e2e8f0;">
+                    <label style="font-size:12.5px;font-weight:700;">📅 Tháng:</label>
+                    <input type="month" id="thuchi-month-picker" value="${thangChon}" onchange="moBaoCaoThuChiThang(this.value, document.getElementById('chk-only-st4').checked)" style="padding:5px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:12.5px;font-weight:600;">
+                    <label style="font-size:12px;font-weight:600;display:flex;align-items:center;gap:5px;cursor:pointer;">
+                        <input type="checkbox" id="chk-only-st4" ${chiTinhHoanThanh ? 'checked' : ''} onchange="moBaoCaoThuChiThang('${thangChon}', this.checked)">
+                        Chỉ tính hồ sơ đã có bản vẽ (Bước 4)
+                    </label>
+                </div>
+
+                <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:10px;margin-bottom:14px;">
+                    <div style="background:#f0fdf4;border:1px solid #86efac;padding:10px;border-radius:8px;">
+                        <div style="font-size:11px;font-weight:700;color:#166534;">TỔNG THU BẢN VẼ (${dsThang.length} HS)</div>
+                        <div style="font-size:18px;font-weight:800;color:#15803d;margin-top:2px;">${tongThu.toLocaleString('vi-VN')} VNĐ</div>
+                    </div>
+                    <div style="background:#fef2f2;border:1px solid #fecaca;padding:10px;border-radius:8px;">
+                        <div style="font-size:11px;font-weight:700;color:#991b1b;">TỔNG CHI TRONG THÁNG</div>
+                        <div style="font-size:18px;font-weight:800;color:#dc2626;margin-top:2px;">${tongChi.toLocaleString('vi-VN')} VNĐ</div>
+                    </div>
+                    <div style="background:#eff6ff;border:1px solid #93c5fd;padding:10px;border-radius:8px;">
+                        <div style="font-size:11px;font-weight:700;color:#1e40af;">CÒN LẠI (THU - CHI)</div>
+                        <div style="font-size:18px;font-weight:800;color:${chenhLech >= 0 ? '#0f62fe' : '#dc2626'};margin-top:2px;">${chenhLech.toLocaleString('vi-VN')} VNĐ</div>
+                    </div>
+                </div>
+
+                <div style="font-size:12px;font-weight:700;color:#15803d;margin-bottom:5px;">1. Chi tiết khoản Thu (Tính theo đơn giá mục 2.1):</div>
+                <div style="max-height:170px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:6px;margin-bottom:12px;">
+                    <table style="width:100%;border-collapse:collapse;font-size:12px;">
+                        <thead>
+                            <tr style="background:#0f172a;color:#fff;">
+                                <th style="padding:6px;width:40px;">STT</th>
+                                <th style="padding:6px;text-align:left;">Số TĐ / Mã HS</th>
+                                <th style="padding:6px;text-align:left;">Chủ sử dụng đất</th>
+                                <th style="padding:6px;text-align:right;">Diện tích</th>
+                                <th style="padding:6px;text-align:right;">Số tiền thu</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rowsThu || '<tr><td colspan="5" style="padding:10px;text-align:center;color:#64748b;">Chưa có hồ sơ phát sinh doanh thu trong tháng này</td></tr>'}</tbody>
+                    </table>
+                </div>
+
+                <div style="font-size:12px;font-weight:700;color:#dc2626;margin-bottom:5px;">2. Chi tiết khoản Chi trong tháng (Xăng xe, VPP, tiếp khách...):</div>
+                <div style="display:flex;gap:6px;margin-bottom:8px;">
+                    <input type="text" id="input-chi-noidung" placeholder="Nội dung chi (VD: Xăng xe đi đo xã Vĩnh Hoà)..." style="flex:1.5;padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;">
+                    <input type="number" id="input-chi-sotien" placeholder="Số tiền (VNĐ)..." style="flex:0.8;padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;">
+                    <button type="button" onclick="themKhoanChiThang('${thangChon}', ${chiTinhHoanThanh})" style="background:#dc2626;color:#fff;border:none;padding:6px 12px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;">+ Thêm chi</button>
+                </div>
+
+                <div style="max-height:130px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:6px;margin-bottom:14px;">
+                    <table style="width:100%;border-collapse:collapse;font-size:12px;">
+                        <thead>
+                            <tr style="background:#7f1d1d;color:#fff;">
+                                <th style="padding:6px;text-align:left;">Nội dung chi</th>
+                                <th style="padding:6px;text-align:right;">Số tiền chi</th>
+                                <th style="padding:6px;width:50px;">Xóa</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rowsChi || '<tr><td colspan="3" style="padding:8px;text-align:center;color:#64748b;">Chưa nhập khoản chi nào trong tháng</td></tr>'}</tbody>
+                    </table>
+                </div>
+
+                <div style="display:flex;justify-content:flex-end;gap:8px;">
+                    <button type="button" onclick="xuatBaoCaoExcelTongHop('${thangChon}', ${chiTinhHoanThanh})" style="background:#0f766e;color:#fff;border:none;padding:7px 14px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;">📊 Xuất Excel (4 Sheet)</button>
+                    <button type="button" onclick="inBaoCaoThuChi('${thangChon}', ${chiTinhHoanThanh})" style="background:#2563eb;color:#fff;border:none;padding:7px 14px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;">🖨 In báo cáo Thu - Chi</button>
+                    <button type="button" onclick="document.getElementById('modal-bc-thuchi').remove()" style="background:#e2e8f0;color:#334155;border:none;padding:7px 14px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;">Đóng</button>
+                </div>
+            </div>
+        </div>`;
+
+        document.body.insertAdjacentHTML('beforeend', modalHTML);
+    }
+
+    function themKhoanChiThang(thangChon, chiTinhHoanThanh) {
+        const ndEl = document.getElementById('input-chi-noidung');
+        const stEl = document.getElementById('input-chi-sotien');
+        const noiDung = ndEl.value.trim();
+        const soTien = parseFloat(stEl.value) || 0;
+        if (!noiDung || soTien <= 0) {
+            alert('Vui lòng nhập nội dung chi và số tiền lớn hơn 0!');
+            return;
+        }
+        const storageKey = `chi_phi_thang_${thangChon}`;
+        danhSachKhoanChiTam.push({ noiDung, soTien });
+        localStorage.setItem(storageKey, JSON.stringify(danhSachKhoanChiTam));
+        moBaoCaoThuChiThang(thangChon, chiTinhHoanThanh);
+    }
+
+    function xoaKhoanChiThang(thangChon, idx, chiTinhHoanThanh) {
+        const storageKey = `chi_phi_thang_${thangChon}`;
+        danhSachKhoanChiTam.splice(idx, 1);
+        localStorage.setItem(storageKey, JSON.stringify(danhSachKhoanChiTam));
+        moBaoCaoThuChiThang(thangChon, chiTinhHoanThanh);
+    }
+
+    function inBaoCaoThuChi(thangChon, chiTinhHoanThanh) {
+        const [nam, thang] = thangChon.split('-');
+        let dsThang = locHoSoTheoThang(thangChon);
+        if (chiTinhHoanThanh) dsThang = dsThang.filter(h => h.trangThai === '4');
+
+        let tongThu = 0;
+        const rowsThu = dsThang.map((h, i) => {
+            const kq = tinhTienBanVe(h.dienTich);
+            tongThu += kq.gia;
+            const ma = (h.soTrichDo && h.soTrichDo.trim()) ? h.soTrichDo.trim() : h.id;
+            return `
+                <tr>
+                    <td style="text-align:center;">${i + 1}</td>
+                    <td>${ma}</td>
+                    <td>${h.chuDat || '-'}</td>
+                    <td style="text-align:right;">${h.dienTich || 0} m²</td>
+                    <td style="text-align:right;">${kq.gia.toLocaleString('vi-VN')} VNĐ</td>
+                </tr>
+            `;
+        }).join('');
+
+        const tongChi = danhSachKhoanChiTam.reduce((s, c) => s + (Number(c.soTien) || 0), 0);
+        const rowsChi = danhSachKhoanChiTam.map((c, i) => `
+            <tr>
+                <td style="text-align:center;">${i + 1}</td>
+                <td>${c.noiDung}</td>
+                <td style="text-align:right;">${Number(c.soTien).toLocaleString('vi-VN')} VNĐ</td>
+            </tr>
+        `).join('');
+
+        const win = window.open('', '_blank');
+        win.document.write(`
+            <html>
+            <head>
+                <title>Báo cáo Thu Chi tháng ${thang}/${nam}</title>
+                <style>
+                    body { font-family: "Times New Roman", serif; padding: 24px; font-size: 13pt; line-height: 1.5; }
+                    h2 { text-align: center; margin-bottom: 4px; }
+                    .sub { text-align: center; font-style: italic; margin-bottom: 14px; }
+                    table { width: 100%; border-collapse: collapse; margin-top: 8px; margin-bottom: 14px; font-size: 12pt; }
+                    th, td { border: 1px solid #333; padding: 6px 8px; text-align: left; }
+                    th { background: #f3f4f6; text-align: center; }
+                </style>
+            </head>
+            <body>
+                <div><b>CÔNG TY TNHH TƯ VẤN - ĐO ĐẠC ĐIỀN THỊNH</b><br>Chi nhánh U Minh Thượng</div>
+                <h2>BÁO CÁO TỔNG HỢP THU - CHI THÁNG ${thang}/${nam}</h2>
+                <div class="sub">Ngày lập báo cáo: ${dinhDangNgayVN()}</div>
+
+                <p><b>I. PHẦN THU DỊCH VỤ ĐO ĐẠC BẢN VẼ</b></p>
+                <table>
+                    <thead>
+                        <tr><th style="width:40px;">STT</th><th>Số trích đo / Mã HS</th><th>Chủ sử dụng đất</th><th>Diện tích</th><th>Thành tiền</th></tr>
+                    </thead>
+                    <tbody>
+                        ${rowsThu || '<tr><td colspan="5" style="text-align:center;">Không có khoản thu</td></tr>'}
+                        <tr><td colspan="4" style="text-align:right;"><b>TỔNG THU (I)</b></td><td style="text-align:right;"><b>${tongThu.toLocaleString('vi-VN')} VNĐ</b></td></tr>
+                    </tbody>
+                </table>
+
+                <p><b>II. PHẦN CHI HOẠT ĐỘNG TRONG THÁNG</b></p>
+                <table>
+                    <thead>
+                        <tr><th style="width:40px;">STT</th><th>Nội dung khoản chi</th><th style="width:180px;">Số tiền</th></tr>
+                    </thead>
+                    <tbody>
+                        ${rowsChi || '<tr><td colspan="3" style="text-align:center;">Không có khoản chi</td></tr>'}
+                        <tr><td colspan="2" style="text-align:right;"><b>TỔNG CHI (II)</b></td><td style="text-align:right;"><b>${tongChi.toLocaleString('vi-VN')} VNĐ</b></td></tr>
+                    </tbody>
+                </table>
+
+                <p style="font-size:14pt;"><b>III. CHÊNH LỆCH THU - CHI (I - II): ${(tongThu - tongChi).toLocaleString('vi-VN')} VNĐ</b></p>
+
+                <div style="display:flex;justify-content:space-between;margin-top:32px;padding:0 35px;text-align:center;">
+                    <div><b>Người lập / Người thu tiền</b><br><i>(Ký và ghi rõ họ tên)</i></div>
+                    <div><b>Phụ trách chi nhánh</b><br><i>(Ký và ghi rõ họ tên)</i></div>
+                </div>
+                <script>window.print();<\/script>
+            </body>
+            </html>
+        `);
+        win.document.close();
+    }
+
+    
+    // =========================================================================
+    // XUẤT BÁO CÁO EXCEL CHUẨN 4 SHEET + CÔNG THỨC + BIỂU ĐỒ TRỰC QUAN
+    // =========================================================================
+    function tenTrangThaiChiTiet(st) {
+        if (st === '2') return '2. Đang đo vẽ';
+        if (st === '3') return '3. Xin số ký';
+        if (st === '4') return '4. Đã có bản vẽ';
+        return '1. Nhập mới';
+    }
+
+    function taoAnhBieuDoDashboard(thangChon, dsXaStats, stCounts, tongThu, tongChi) {
+        try {
+            const canvas = document.createElement('canvas');
+            canvas.width = 1100;
+            canvas.height = 380;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return null;
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Left chart: Hồ sơ theo 5 xã
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(16, 16, 560, 348);
+
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 14px Arial, sans-serif';
+            ctx.fillText(`HỒ SƠ THEO ĐỊA BÀN XÃ (THÁNG ${thangChon})`, 32, 42);
+
+            const maxVal = Math.max(1, ...dsXaStats.map(x => x.tong));
+            const barBaseY = 295;
+            const maxBarH = 190;
+            const colGap = 88;
+            const startX = 68;
+
+            dsXaStats.forEach((item, idx) => {
+                const x = startX + idx * colGap;
+                const hTong = Math.round((item.tong / maxVal) * maxBarH);
+                const hXong = Math.round((item.hoanThanh / maxVal) * maxBarH);
+
+                // Tổng hồ sơ bar
+                ctx.fillStyle = '#93c5fd';
+                ctx.fillRect(x, barBaseY - hTong, 28, hTong);
+                ctx.fillStyle = '#1e3a8a';
+                ctx.font = 'bold 11px Arial, sans-serif';
+                ctx.fillText(String(item.tong), x + 8, barBaseY - hTong - 5);
+
+                // Hoàn thành bar
+                ctx.fillStyle = '#16a34a';
+                ctx.fillRect(x + 30, barBaseY - hXong, 28, hXong);
+                ctx.fillStyle = '#15803d';
+                ctx.fillText(String(item.hoanThanh), x + 38, barBaseY - hXong - 5);
+
+                ctx.fillStyle = '#334155';
+                ctx.font = '11px Arial, sans-serif';
+                const shortName = item.xa === 'U Minh Thượng' ? 'UMT' : item.xa.replace('Vĩnh ', 'V.');
+                ctx.fillText(shortName, x + 6, barBaseY + 18);
+            });
+
+            // Legend left
+            ctx.fillStyle = '#93c5fd';
+            ctx.fillRect(360, 28, 12, 12);
+            ctx.fillStyle = '#334155';
+            ctx.font = '11px Arial, sans-serif';
+            ctx.fillText('Tổng HS', 377, 38);
+
+            ctx.fillStyle = '#16a34a';
+            ctx.fillRect(440, 28, 12, 12);
+            ctx.fillText('Hoàn thành', 457, 38);
+
+            // Right chart: Phân bổ trạng thái & Thu Chi
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.strokeRect(596, 16, 488, 348);
+
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 14px Arial, sans-serif';
+            ctx.fillText('TRẠNG THÁI HỒ SƠ & TỔNG QUAN THU - CHI', 612, 42);
+
+            const statusBars = [
+                { label: '1. Nhập mới', val: stCounts.st1, color: '#2563eb' },
+                { label: '2. Đang đo vẽ', val: stCounts.st2, color: '#f59e0b' },
+                { label: '3. Xin số ký', val: stCounts.st3, color: '#7c3aed' },
+                { label: '4. Hoàn thành', val: stCounts.st4, color: '#10b981' }
+            ];
+            const maxSt = Math.max(1, ...statusBars.map(s => s.val));
+
+            statusBars.forEach((sb, i) => {
+                const y = 70 + i * 36;
+                const w = Math.max(6, Math.round((sb.val / maxSt) * 210));
+                ctx.fillStyle = '#334155';
+                ctx.font = '12px Arial, sans-serif';
+                ctx.fillText(sb.label, 614, y + 14);
+
+                ctx.fillStyle = sb.color;
+                ctx.fillRect(725, y, w, 18);
+
+                ctx.fillStyle = '#0f172a';
+                ctx.font = 'bold 12px Arial, sans-serif';
+                ctx.fillText(String(sb.val), 732 + w, y + 14);
+            });
+
+            // Thu - Chi summary box inside right panel
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(614, 225, 450, 115);
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.strokeRect(614, 225, 450, 115);
+
+            ctx.fillStyle = '#15803d';
+            ctx.font = 'bold 12.5px Arial, sans-serif';
+            ctx.fillText(`• Tổng thu dự kiến/phát sinh: ${tongThu.toLocaleString('vi-VN')} VNĐ`, 628, 252);
+
+            ctx.fillStyle = '#dc2626';
+            ctx.fillText(`• Tổng chi trong tháng: ${tongChi.toLocaleString('vi-VN')} VNĐ`, 628, 282);
+
+            const loiNhuan = tongThu - tongChi;
+            ctx.fillStyle = loiNhuan >= 0 ? '#0f62fe' : '#dc2626';
+            ctx.font = 'bold 13.5px Arial, sans-serif';
+            ctx.fillText(`• Chênh lệch (Thu - Chi): ${loiNhuan.toLocaleString('vi-VN')} VNĐ`, 628, 316);
+
+            return canvas.toDataURL('image/png').split(',')[1];
+        } catch (err) {
+            console.warn('Không thể tạo ảnh biểu đồ canvas:', err);
+            return null;
+        }
+    }
+
+    async function xuatBaoCaoExcelTongHop(thangChon = null, chiTinhHoanThanh = false) {
+        if (typeof ExcelJS === 'undefined') {
+            alert('Thư viện ExcelJS chưa tải xong. Vui lòng kiểm tra kết nối mạng và thử lại.');
+            return;
+        }
+
+        const kyBaoCao = thangChon || layThangNamHienTaiYYYYMM();
+        const [nam, thang] = kyBaoCao.split('-');
+        let dsThang = locHoSoTheoThang(kyBaoCao);
+        if (chiTinhHoanThanh) {
+            dsThang = dsThang.filter(h => h.trangThai === '4');
+        }
+
+        let chiPhiList = [];
+        try {
+            chiPhiList = JSON.parse(localStorage.getItem(`chi_phi_thang_${kyBaoCao}`) || '[]');
+        } catch (_) {
+            chiPhiList = [];
+        }
+        const tongChiThang = chiPhiList.reduce((acc, c) => acc + (Number(c.soTien) || 0), 0);
+
+        const wb = new ExcelJS.Workbook();
+        wb.creator = 'Công ty TNHH Tư vấn - Đo đạc Điền Thịnh CN U Minh Thượng';
+        wb.created = new Date();
+
+        const navyFill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E3A5F' } };
+        const subHdrFill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF2C5282' } };
+        const secFill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFEBF8FF' } };
+        const zebraFill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } };
+        const totalFill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
+
+        const thinBorder = {
+            top: { style: 'thin', color: { argb: 'FFCBD5E0' } },
+            left: { style: 'thin', color: { argb: 'FFCBD5E0' } },
+            bottom: { style: 'thin', color: { argb: 'FFCBD5E0' } },
+            right: { style: 'thin', color: { argb: 'FFCBD5E0' } }
+        };
+
+        const wsDash = wb.addWorksheet('Dashboard');
+        const wsDetail = wb.addWorksheet('Chi_Tiet_Ho_So');
+        const wsCommune = wb.addWorksheet('Tong_Hop_Xa');
+        const wsFinance = wb.addWorksheet('Thu_Chi_Thang');
+
+        // --- SHEET 2: Chi_Tiet_Ho_So ---
+        wsDetail.mergeCells('A1:N1');
+        wsDetail.getCell('A1').value = `DANH SÁCH CHI TIẾT HỒ SƠ ĐO ĐẠC ĐỊA CHÍNH — CN U MINH THƯỢNG (THÁNG ${thang}/${nam})`;
+        wsDetail.getCell('A1').font = { bold: true, size: 14, color: { argb: 'FFFFFFFF' } };
+        wsDetail.getCell('A1').fill = navyFill;
+        wsDetail.getCell('A1').alignment = { vertical: 'middle', horizontal: 'left' };
+        wsDetail.getRow(1).height = 28;
+
+        const detailHeaders = [
+            'STT', 'Mã HS', 'Số trích đo', 'Xã / Thị trấn', 'Chủ sử dụng đất',
+            'Số tờ BĐ', 'Số thửa', 'Mục đích SD', 'Diện tích (m²)',
+            'Lịch đo đạc', 'Người thực hiện', 'Trạng thái', 'Ngày cập nhật', 'Phí ước tính (VNĐ)'
+        ];
+        const hdrDetailRow = wsDetail.getRow(3);
+        hdrDetailRow.values = detailHeaders;
+        hdrDetailRow.height = 24;
+        hdrDetailRow.eachCell((cell) => {
+            cell.font = { bold: true, size: 10, color: { argb: 'FFFFFFFF' } };
+            cell.fill = subHdrFill;
+            cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+            cell.border = thinBorder;
+        });
+
+        const dStart = 4;
+        dsThang.forEach((hs, idx) => {
+            const rNum = dStart + idx;
+            const dtVal = parseFloat(String(hs.dienTich || '0').replace(/,/g, '.')) || 0;
+            const phiVal = tinhTienBanVe(dtVal).gia;
+            const lichDoFmt = hs.lichDoDac ? dinhDangNgayVN(hs.lichDoDac) : '-';
+
+            const row = wsDetail.getRow(rNum);
+            row.values = [
+                idx + 1,
+                hs.id || '',
+                hs.soTrichDo || '-',
+                hs.xaThuMuc || 'Khác',
+                hs.chuDat || '',
+                hs.soTo || '',
+                hs.soThua || '',
+                hs.mucDich || '',
+                dtVal,
+                lichDoFmt,
+                hs.nguoiThucHien || '',
+                tenTrangThaiChiTiet(hs.trangThai),
+                hs.ngayThang || '',
+                phiVal
+            ];
+            row.height = 20;
+            row.eachCell((cell, colNumber) => {
+                cell.font = { size: 10, bold: colNumber === 2 };
+                cell.border = thinBorder;
+                if (idx % 2 === 1) cell.fill = zebraFill;
+                if ([1, 2, 3, 6, 7, 10, 12, 13].includes(colNumber)) {
+                    cell.alignment = { vertical: 'middle', horizontal: 'center' };
+                } else if ([9, 14].includes(colNumber)) {
+                    cell.alignment = { vertical: 'middle', horizontal: 'right' };
+                } else {
+                    cell.alignment = { vertical: 'middle', horizontal: 'left' };
+                }
+                if (colNumber === 9) cell.numFmt = '#,##0.0';
+                if (colNumber === 14) cell.numFmt = '#,##0';
+            });
+        });
+
+        const dEnd = Math.max(dStart, dStart + dsThang.length - 1);
+        const dTot = dEnd + 1;
+        const totDetailRow = wsDetail.getRow(dTot);
+        totDetailRow.values = [
+            '', 'TỔNG CỘNG', '', '', '', '', '', '',
+            { formula: `SUM(I${dStart}:I${dEnd})` },
+            '', '', `${dsThang.length} hồ sơ`, '',
+            { formula: `SUM(N${dStart}:N${dEnd})` }
+        ];
+        totDetailRow.height = 23;
+        totDetailRow.eachCell((cell, colNumber) => {
+            cell.font = { bold: true, size: 10, color: { argb: 'FF1E3A5F' } };
+            cell.fill = totalFill;
+            cell.border = thinBorder;
+            if (colNumber === 9) {
+                cell.alignment = { vertical: 'middle', horizontal: 'right' };
+                cell.numFmt = '#,##0.0';
+            } else if (colNumber === 14) {
+                cell.alignment = { vertical: 'middle', horizontal: 'right' };
+                cell.numFmt = '#,##0';
+            } else if (colNumber === 12) {
+                cell.alignment = { vertical: 'middle', horizontal: 'center' };
+            }
+        });
+
+        // --- SHEET 3: Tong_Hop_Xa ---
+        wsCommune.mergeCells('A1:H1');
+        wsCommune.getCell('A1').value = `TỔNG HỢP TIẾN ĐỘ HỒ SƠ VÀ DOANH THU THEO ĐỊA BÀN XÃ (THÁNG ${thang}/${nam})`;
+        wsCommune.getCell('A1').font = { bold: true, size: 14, color: { argb: 'FFFFFFFF' } };
+        wsCommune.getCell('A1').fill = navyFill;
+        wsCommune.getCell('A1').alignment = { vertical: 'middle', horizontal: 'left' };
+        wsCommune.getRow(1).height = 28;
+
+        const communeHeaders = [
+            'STT', 'Xã / Thị trấn', 'Tổng hồ sơ', 'Đã hoàn thành',
+            'Đang triển khai', 'Tỷ lệ hoàn thành', 'Tổng diện tích (m²)', 'Doanh thu phí (VNĐ)'
+        ];
+        const hdrCommuneRow = wsCommune.getRow(3);
+        hdrCommuneRow.values = communeHeaders;
+        hdrCommuneRow.height = 24;
+        hdrCommuneRow.eachCell((cell) => {
+            cell.font = { bold: true, size: 10, color: { argb: 'FFFFFFFF' } };
+            cell.fill = subHdrFill;
+            cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+            cell.border = thinBorder;
+        });
+
+        const cStart = 4;
+        const dsXaStats = [];
+        NAM_THU_MUC_XA.forEach((xaName, idx) => {
+            const rNum = cStart + idx;
+            const listXa = dsThang.filter(h => h.xaThuMuc === xaName);
+            const cHoanThanh = listXa.filter(h => h.trangThai === '4').length;
+            dsXaStats.push({ xa: xaName, tong: listXa.length, hoanThanh: cHoanThanh });
+
+            const row = wsCommune.getRow(rNum);
+            row.values = [
+                idx + 1,
+                xaName,
+                { formula: `COUNTIF(Chi_Tiet_Ho_So!$D$${dStart}:$D$${dEnd},B${rNum})` },
+                { formula: `COUNTIFS(Chi_Tiet_Ho_So!$D$${dStart}:$D$${dEnd},B${rNum},Chi_Tiet_Ho_So!$L$${dStart}:$L$${dEnd},"4. Đã có bản vẽ")` },
+                { formula: `C${rNum}-D${rNum}` },
+                { formula: `IF(C${rNum}>0,D${rNum}/C${rNum},0)` },
+                { formula: `SUMIF(Chi_Tiet_Ho_So!$D$${dStart}:$D$${dEnd},B${rNum},Chi_Tiet_Ho_So!$I$${dStart}:$I$${dEnd})` },
+                { formula: `SUMIF(Chi_Tiet_Ho_So!$D$${dStart}:$D$${dEnd},B${rNum},Chi_Tiet_Ho_So!$N$${dStart}:$N$${dEnd})` }
+            ];
+            row.height = 21;
+            row.eachCell((cell, colNumber) => {
+                cell.font = { size: 10, bold: [2, 6].includes(colNumber) };
+                cell.border = thinBorder;
+                if (idx % 2 === 1) cell.fill = zebraFill;
+                if ([1, 3, 4, 5, 6].includes(colNumber)) {
+                    cell.alignment = { vertical: 'middle', horizontal: 'center' };
+                } else if (colNumber === 2) {
+                    cell.alignment = { vertical: 'middle', horizontal: 'left' };
+                } else {
+                    cell.alignment = { vertical: 'middle', horizontal: 'right' };
+                }
+                if ([3, 4, 5, 8].includes(colNumber)) cell.numFmt = '#,##0';
+                if (colNumber === 6) cell.numFmt = '0.0%';
+                if (colNumber === 7) cell.numFmt = '#,##0.0';
+            });
+        });
+
+        const cEnd = cStart + NAM_THU_MUC_XA.length - 1;
+        const cTot = cEnd + 1;
+        const totCommuneRow = wsCommune.getRow(cTot);
+        totCommuneRow.values = [
+            '', 'TỔNG CỘNG',
+            { formula: `SUM(C${cStart}:C${cEnd})` },
+            { formula: `SUM(D${cStart}:D${cEnd})` },
+            { formula: `SUM(E${cStart}:E${cEnd})` },
+            { formula: `IF(C${cTot}>0,D${cTot}/C${cTot},0)` },
+            { formula: `SUM(G${cStart}:G${cEnd})` },
+            { formula: `SUM(H${cStart}:H${cEnd})` }
+        ];
+        totCommuneRow.height = 23;
+        totCommuneRow.eachCell((cell, colNumber) => {
+            cell.font = { bold: true, size: 10, color: { argb: 'FF1E3A5F' } };
+            cell.fill = totalFill;
+            cell.border = thinBorder;
+            if ([1, 3, 4, 5, 6].includes(colNumber)) {
+                cell.alignment = { vertical: 'middle', horizontal: 'center' };
+            } else if (colNumber === 2) {
+                cell.alignment = { vertical: 'middle', horizontal: 'left' };
+            } else {
+                cell.alignment = { vertical: 'middle', horizontal: 'right' };
+            }
+            if ([3, 4, 5, 8].includes(colNumber)) cell.numFmt = '#,##0';
+            if (colNumber === 6) cell.numFmt = '0.0%';
+            if (colNumber === 7) cell.numFmt = '#,##0.0';
+        });
+
+        // --- SHEET 4: Thu_Chi_Thang ---
+        wsFinance.mergeCells('A1:G1');
+        wsFinance.getCell('A1').value = `BÁO CÁO THU - CHI VÀ LỢI NHUẬN THÁNG ${thang}/${nam} — CN U MINH THƯỢNG`;
+        wsFinance.getCell('A1').font = { bold: true, size: 14, color: { argb: 'FFFFFFFF' } };
+        wsFinance.getCell('A1').fill = navyFill;
+        wsFinance.getCell('A1').alignment = { vertical: 'middle', horizontal: 'left' };
+        wsFinance.getRow(1).height = 28;
+
+        const finHeaders = [
+            'Hạng mục', 'Mã / Diễn giải', 'Chủ đất / Ghi chú',
+            'Diện tích (m²)', 'Số tiền Thu (VNĐ)', 'Số tiền Chi (VNĐ)', 'Chênh lệch (VNĐ)'
+        ];
+        const hdrFinRow = wsFinance.getRow(3);
+        hdrFinRow.values = finHeaders;
+        hdrFinRow.height = 24;
+        hdrFinRow.eachCell((cell) => {
+            cell.font = { bold: true, size: 10, color: { argb: 'FFFFFFFF' } };
+            cell.fill = subHdrFill;
+            cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+            cell.border = thinBorder;
+        });
+
+        const fStart = 4;
+        let fRowIdx = fStart;
+        let tongThuThuc = 0;
+
+        dsThang.forEach((hs) => {
+            const dtVal = parseFloat(String(hs.dienTich || '0').replace(/,/g, '.')) || 0;
+            const thuVal = tinhTienBanVe(dtVal).gia;
+            tongThuThuc += thuVal;
+            const ma = (hs.soTrichDo && hs.soTrichDo.trim()) ? hs.soTrichDo.trim() : hs.id;
+
+            const row = wsFinance.getRow(fRowIdx);
+            row.values = [
+                'Thu đo đạc',
+                ma,
+                hs.chuDat || '-',
+                dtVal,
+                thuVal,
+                0,
+                { formula: `E${fRowIdx}-F${fRowIdx}` }
+            ];
+            row.height = 20;
+            row.eachCell((cell, colNumber) => {
+                cell.font = { size: 10 };
+                cell.border = thinBorder;
+                if ([4, 5, 6, 7].includes(colNumber)) {
+                    cell.alignment = { vertical: 'middle', horizontal: 'right' };
+                    cell.numFmt = colNumber === 4 ? '#,##0.0' : '#,##0';
+                } else {
+                    cell.alignment = { vertical: 'middle', horizontal: 'left' };
+                }
+            });
+            fRowIdx++;
+        });
+
+        chiPhiList.forEach((c) => {
+            const chiVal = Number(c.soTien) || 0;
+            const row = wsFinance.getRow(fRowIdx);
+            row.values = [
+                'Chi hoạt động',
+                c.noiDung || 'Khoản chi',
+                `Tháng ${thang}/${nam}`,
+                0,
+                0,
+                chiVal,
+                { formula: `E${fRowIdx}-F${fRowIdx}` }
+            ];
+            row.height = 20;
+            row.eachCell((cell, colNumber) => {
+                cell.font = { size: 10 };
+                cell.border = thinBorder;
+                if ([4, 5, 6, 7].includes(colNumber)) {
+                    cell.alignment = { vertical: 'middle', horizontal: 'right' };
+                    cell.numFmt = colNumber === 4 ? '#,##0.0' : '#,##0';
+                } else {
+                    cell.alignment = { vertical: 'middle', horizontal: 'left' };
+                }
+            });
+            fRowIdx++;
+        });
+
+        const fEnd = Math.max(fStart, fRowIdx - 1);
+        const fTot = fEnd + 1;
+        const totFinRow = wsFinance.getRow(fTot);
+        totFinRow.values = [
+            'TỔNG HỢP',
+            `Tháng ${thang}/${nam}`,
+            '',
+            { formula: `SUM(D${fStart}:D${fEnd})` },
+            { formula: `SUM(E${fStart}:E${fEnd})` },
+            { formula: `SUM(F${fStart}:F${fEnd})` },
+            { formula: `E${fTot}-F${fTot}` }
+        ];
+        totFinRow.height = 23;
+        totFinRow.eachCell((cell, colNumber) => {
+            cell.font = { bold: true, size: 10, color: { argb: 'FF1E3A5F' } };
+            cell.fill = totalFill;
+            cell.border = thinBorder;
+            if ([4, 5, 6, 7].includes(colNumber)) {
+                cell.alignment = { vertical: 'middle', horizontal: 'right' };
+                cell.numFmt = colNumber === 4 ? '#,##0.0' : '#,##0';
+            } else {
+                cell.alignment = { vertical: 'middle', horizontal: 'left' };
+            }
+        });
+
+        // --- SHEET 1: Dashboard ---
+        wsDash.mergeCells('A1:J1');
+        wsDash.getCell('A1').value = `DASHBOARD TIẾN ĐỘ HỒ SƠ & THU CHI — CN U MINH THƯỢNG (THÁNG ${thang}/${nam})`;
+        wsDash.getCell('A1').font = { bold: true, size: 14, color: { argb: 'FFFFFFFF' } };
+        wsDash.getCell('A1').fill = navyFill;
+        wsDash.getCell('A1').alignment = { vertical: 'middle', horizontal: 'left' };
+        wsDash.getRow(1).height = 28;
+
+        // KPI summary rows
+        wsDash.getRow(3).values = ['TỔNG HỒ SƠ', 'ĐÃ HOÀN THÀNH', 'TỶ LỆ HOÀN THÀNH', 'TỔNG DIỆN TÍCH (m²)', 'TỔNG THU (VNĐ)', 'TỔNG CHI (VNĐ)', 'CHÊNH LỆCH (VNĐ)'];
+        wsDash.getRow(3).height = 22;
+        wsDash.getRow(3).eachCell((cell) => {
+            cell.font = { bold: true, size: 9.5, color: { argb: 'FF1E3A5F' } };
+            cell.fill = secFill;
+            cell.alignment = { vertical: 'middle', horizontal: 'center' };
+            cell.border = thinBorder;
+        });
+
+        const kpiRow = wsDash.getRow(4);
+        kpiRow.values = [
+            { formula: `Tong_Hop_Xa!C${cTot}` },
+            { formula: `Tong_Hop_Xa!D${cTot}` },
+            { formula: `Tong_Hop_Xa!F${cTot}` },
+            { formula: `Tong_Hop_Xa!G${cTot}` },
+            { formula: `Thu_Chi_Thang!E${fTot}` },
+            { formula: `Thu_Chi_Thang!F${fTot}` },
+            { formula: `Thu_Chi_Thang!G${fTot}` }
+        ];
+        kpiRow.height = 26;
+        kpiRow.eachCell((cell, colNumber) => {
+            cell.font = { bold: true, size: 12, color: { argb: 'FF0F172A' } };
+            cell.alignment = { vertical: 'middle', horizontal: 'center' };
+            cell.border = thinBorder;
+            if ([1, 2].includes(colNumber)) cell.numFmt = '#,##0';
+            if (colNumber === 3) cell.numFmt = '0.0%';
+            if (colNumber === 4) cell.numFmt = '#,##0.0';
+            if ([5, 6, 7].includes(colNumber)) cell.numFmt = '#,##0';
+        });
+
+        const stCounts = {
+            st1: dsThang.filter(h => (h.trangThai || '1') === '1').length,
+            st2: dsThang.filter(h => h.trangThai === '2').length,
+            st3: dsThang.filter(h => h.trangThai === '3').length,
+            st4: dsThang.filter(h => h.trangThai === '4').length
+        };
+
+        const imgBase64 = taoAnhBieuDoDashboard(kyBaoCao, dsXaStats, stCounts, tongThuThuc, tongChiThang);
+        if (imgBase64) {
+            const imgId = wb.addImage({
+                base64: imgBase64,
+                extension: 'png'
+            });
+            wsDash.addImage(imgId, {
+                tl: { col: 0, row: 5 },
+                ext: { width: 960, height: 332 }
+            });
+        }
+
+        // Set reasonable column widths on all sheets
+        [wsDash, wsDetail, wsCommune, wsFinance].forEach((ws) => {
+            ws.columns.forEach((col) => {
+                col.width = Math.max(col.width || 15, 16);
+            });
+        });
+        wsDetail.getColumn(5).width = 24;
+        wsDetail.getColumn(8).width = 18;
+        wsDetail.getColumn(11).width = 20;
+        wsDetail.getColumn(12).width = 18;
+        wsCommune.getColumn(2).width = 20;
+        wsFinance.getColumn(2).width = 26;
+        wsFinance.getColumn(3).width = 24;
+
+        const buffer = await wb.xlsx.writeBuffer();
+        const blob = new Blob([buffer], {
+            type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        });
+        const suffix = chiTinhHoanThanh ? '_Buoc4' : '';
+        saveAs(blob, `Bao_Cao_Dia_Chinh_${thang}_${nam}${suffix}_UMT.xlsx`);
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+        document.getElementById('chonTinh').value = TINH_MAC_DINH;
+        capNhatDanhSachXa(XA_MAC_DINH);
+        document.getElementById('maXa').value = MA_XA_THEO_TEN[xacDinhThuMucXa(XA_MAC_DINH)] || 'VH';
+        capNhatHienThiForm('1');
+        capNhatMaHoSoInput();
+
+        const isLoggedIn = await initAuthAndPermissions();
+        if (isLoggedIn) {
+            apDungPhanQuyenGiaoDien();
+            dangKyDongBoQuyenRealtime();
+            await taiDanhSachGoiYNguoiThucHien();
+            await taiHoSoTuSupabase();
+            setTimeout(() => { fitAllFeatures(); }, 300);
+        }
+    });
+</script>
+</body>
+</html>
