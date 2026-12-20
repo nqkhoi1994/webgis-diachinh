@@ -3556,8 +3556,9 @@
             type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
         });
         const suffix = chiTinhHoanThanh ? '_Buoc4' : '';
-        saveAs(blob, `Bao_Cao_Dia_Chinh_${thang}_${nam}${suffix}_UMT.xlsx`);
-    }
+saveAs(blob, `Bao_Cao_Dia_Chinh_${thang}_${nam}${suffix}_UMT.xlsx`);
+}
+
 window.addEventListener('DOMContentLoaded', async () => {
     const isLoggedIn = await initAuthAndPermissions();
     if (isLoggedIn) {
