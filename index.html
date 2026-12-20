@@ -3528,7 +3528,16 @@
         const suffix = chiTinhHoanThanh ? '_Buoc4' : '';
         saveAs(blob, `Bao_Cao_Dia_Chinh_${thang}_${nam}${suffix}_UMT.xlsx`);
     }
+function toggleXemMatKhau() {
+    const input = document.getElementById('login-password');
+    const btn = document.getElementById('btn-toggle-password');
+    if (!input || !btn) return;
 
+    const dangAn = input.type === 'password';
+    input.type = dangAn ? 'text' : 'password';
+    btn.textContent = dangAn ? '🙈' : '👁';
+    btn.title = dangAn ? 'Ẩn mật khẩu' : 'Xem mật khẩu';
+}
     window.addEventListener('DOMContentLoaded', async () => {
         document.getElementById('chonTinh').value = TINH_MAC_DINH;
         capNhatDanhSachXa(XA_MAC_DINH);
