@@ -1467,15 +1467,10 @@
             btn.textContent = 'Đăng nhập';
         }
     }
-}
-            setTimeout(() => { fitAllFeatures(); }, 300);
-        }
-    }
 
     async function xuLyDangXuat() {
         await sbClient.auth.signOut();
         location.reload();
-    }
 
     let db;
     const request = indexedDB.open("GeoTemplateDB", 1);
