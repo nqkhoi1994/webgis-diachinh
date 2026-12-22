@@ -481,11 +481,15 @@
 
 <!-- NÚT KÍCH HOẠT NỔI -->
 <div class="floating-triggers" id="floatingTriggers">
+    <button type="button" class="trigger-btn" onclick="openLeftDrawer()">
+        <span>📝 Nhập / Sửa Hồ sơ</span>
+    </button>
     <button type="button" class="trigger-btn" onclick="openBottomDrawer()">
         <span>📋 Danh sách Hồ sơ</span>
         <span class="trigger-pill-count" id="triggerTotalCount">0</span>
     </button>
 </div>
+
 <!-- NGĂN KÉO TRÁI: FORM HỒ SƠ -->
 <aside class="left-drawer" id="leftDrawer">
     <div class="drawer-top">
@@ -735,8 +739,7 @@
     <div class="table-topbar">
         <span class="table-topbar-title">📋 Danh sách Hồ sơ & Thư mục Xã</span>
         <div style="display:flex; gap:6px; align-items:center;">
-           <button type="button" class="btn-export" data-allow="admin,ky_thuat,tiep_nhan" style="background:#2563eb;" onclick="moBaoCaoTienDoThang()">📈 BC Tiến độ tháng</button>
-            <button type="button" class="btn-export" data-allow="admin,ky_thuat,tiep_nhan" style="background:#0f62fe;" onclick="moNhapHoSoMoi()">➕ Nhập hồ sơ mới</button>
+            <button type="button" class="btn-export" data-allow="admin,ky_thuat,tiep_nhan" style="background:#2563eb;" onclick="moBaoCaoTienDoThang()">📈 BC Tiến độ tháng</button>
             <button type="button" class="btn-export" data-allow="admin,ky_thuat,tiep_nhan" style="background:#16a34a;" onclick="moBaoCaoThuChiThang()">💰 BC Thu chi tháng</button>
             <button type="button" class="btn-close-drawer" onclick="closeBottomDrawer()" title="Ẩn danh sách">&times;</button>
         </div>
@@ -897,21 +900,7 @@
         </div>
     </div>
 </div>
-<div id="modalChiTietHoSo" class="modal-center-backdrop" onclick="if(event.target===this) dongModalChiTietHoSo()">
-    <div class="modal-center-box" role="dialog" aria-modal="true">
-        <div class="modal-center-header">
-            <h3 id="tieuDeChiTietHoSo">Thông tin chi tiết hồ sơ</h3>
-            <button type="button" class="close-btn" style="color:#fff;" onclick="dongModalChiTietHoSo()">&times;</button>
-        </div>
-        <div class="modal-center-body">
-            <div id="noiDungChiTietHoSo" class="detail-grid"></div>
-        </div>
-        <div class="modal-center-footer">
-            <button type="button" class="btn-reset" onclick="dongModalChiTietHoSo()">Đóng</button>
-            <button type="button" class="btn-act btn-edit" style="padding:7px 14px;font-size:12px;" id="btnSuaTuChiTiet">✏️ Sửa hồ sơ</button>
-        </div>
-    </div>
-</div>
+
 <!-- Client Supabase -->
 <script src="supabase-client.js"></script>
 
@@ -2361,13 +2350,13 @@ async function xuLyDangXuat() {
                     <button type="button" class="btn-act btn-fee" title="Tính tiền bản vẽ theo diện tích" onclick="moPopupTinhTienTheoId('${hs.id}', event)">💰 Tiền</button>
                     <button type="button" class="btn-act btn-print-main" onclick="moModalInHoSo('${hs.id}'); event.stopPropagation();">🖨 In</button>
                     <button type="button" class="btn-act btn-change" onclick="chuyenTrangThaiTiepTheo('${hs.id}', event)">➔ Chuyển</button>
-                    ${canEdit ? `<button type="button" class="btn-act btn-info-hs" onclick="moChiTietHoSo('${hs.id}'); event.stopPropagation();">ℹ️ Thông tin</button>` : ''}
+                    ${canEdit ? `<button type="button" class="btn-act btn-edit" onclick="chonHoSo('${hs.id}', true); event.stopPropagation();">Sửa</button>` : ''}
                     ${canDelete ? `<button type="button" class="btn-act btn-del" onclick="xoaHoSo('${hs.id}', event)">Xóa</button>` : ''}
                 </td>
             `;
             tbody.appendChild(tr);
         });
-window.danhSachHoSoData = dataFilteres;
+
         document.getElementById('statCount').innerText = dataFiltered.length;
         const totalArea = dataFiltered.reduce((sum, item) => sum + (parseFloat(item.dienTich) || 0), 0);
         document.getElementById('statArea').innerText = `${totalArea.toLocaleString()} m²`;
@@ -3648,43 +3637,6 @@ function dangXuatKhiTatApp() {
 
 window.addEventListener('pagehide', dangXuatKhiTatApp);
 window.addEventListener('beforeunload', dangXuatKhiTatApp);
-    function dongModalChiTietHoSo() {
-    const m = document.getElementById('modalChiTietHoSo');
-    if (m) m.style.display = 'none';
-}
-
-function moChiTietHoSo(hoSoId) {
-    const ds = Array.isArray(window.danhSachHoSoData) ? window.danhSachHoSoData : [];
-    const hs = ds.find(x => String(x.id ?? '') === String(hoSoId)) || {};
-    const box = document.getElementById('noiDungChiTietHoSo');
-    const title = document.getElementById('tieuDeChiTietHoSo');
-    const btnEdit = document.getElementById('btnSuaTuChiTiet');
-
-    if (title) title.textContent = `Thông tin chi tiết hồ sơ - ${hs.maHoSo || hs.id || ''}`;
-    if (box) {
-        const rows = [
-            ['Mã hồ sơ', hs.maHoSo || hs.id || '—'],
-            ['Số trích đo', hs.soTrichDo || '—'],
-            ['Xã / Phường', hs.xaThuMuc || hs.xa || '—'],
-            ['Tờ / Thửa', `${hs.soTo || '—'} / ${hs.soThua || '—'}`],
-            ['Chủ sử dụng đất', hs.chuDat || '—'],
-            ['Người thực hiện', hs.nguoiThucHien || '—'],
-            ['Lịch đo đạc', hs.lichDoDac || '—'],
-            ['Diện tích', hs.dienTich ? `${hs.dienTich} m²` : '—']
-        ];
-        box.innerHTML = rows.map(([k, v]) => `
-            <div class="detail-item"><div class="detail-label">${k}</div><div class="detail-value">${v}</div></div>
-        `).join('');
-    }
-    if (btnEdit) {
-        btnEdit.onclick = () => {
-            dongModalChiTietHoSo();
-            if (typeof chonHoSo === 'function') chonHoSo(hs.id, true);
-        };
-    }
-    const m = document.getElementById('modalChiTietHoSo');
-    if (m) m.style.display = 'flex';
-}
 </script>
 </body>
 </html>
