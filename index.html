@@ -2362,6 +2362,8 @@ async function xuLyDangXuat() {
 
            const isCheckedHandover = selectedHandoverIds.includes(hs.id);
 
+     const isCheckedHandover = selectedHandoverIds.includes(hs.id);
+
         tr.innerHTML = `
             <td style="text-align:center;" onclick="event.stopPropagation();"><input type="checkbox" class="chk-row" ${isCheckedHandover ? 'checked' : ''} onchange="toggleChonBanGiao('${hs.id}', this.checked)"></td>
             <td><b>${hs.id}</b></td>
@@ -2385,8 +2387,7 @@ async function xuLyDangXuat() {
                 ${canDelete ? `<button type="button" class="btn-act btn-del" onclick="xoaHoSo('${hs.id}', event)">Xóa</button>` : ''}
             </td>
         `;
-            `;
-            tbody.appendChild(tr);
+        tbody.appendChild(tr);
         });
 
         document.getElementById('statCount').innerText = dataFiltered.length;
