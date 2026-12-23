@@ -461,6 +461,26 @@
 /* Làm bảng danh sách sắc nét hơn */
 .table-body table tbody tr { transition: background 0.12s; }
 .table-body table tbody tr:hover { background: #eff6ff !important; }
+        /* BIẾN #leftDrawer THÀNH MODAL NHẬP/SỬA GIỮA MÀN HÌNH (GIỮ NGUYÊN 100% CHỨC NĂNG) */
+.left-drawer {
+    top: 50% !important;
+    left: 50% !important;
+    bottom: auto !important;
+    width: 680px !important;
+    max-width: calc(100vw - 24px) !important;
+    max-height: 90vh !important;
+    transform: translate(-50%, -50%) scale(0.96) !important;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.4) !important;
+    z-index: 3300 !important;
+}
+.left-drawer.open {
+    transform: translate(-50%, -50%) scale(1) !important;
+}
+@media (min-width: 820px) {
+    .table-container.form-open {
+        left: 14px !important;
+    }
+}
     </style>
 </head>
 <body>
