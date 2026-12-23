@@ -480,6 +480,19 @@
     .table-container.form-open {
         left: 14px !important;
     }
+
+/* Khóa các ô nhập khi ở chế độ Chỉ xem */
+.left-drawer.readonly-mode input,
+.left-drawer.readonly-mode select,
+.left-drawer.readonly-mode textarea {
+    pointer-events: none !important;
+    background: #f8fafc !important;
+    color: #334155 !important;
+    border-color: #e2e8f0 !important;
+}
+.left-drawer.readonly-mode #btn-luu-ho-so,
+.left-drawer.readonly-mode .btn-reset {
+    display: none !important;
 }
     </style>
 </head>
@@ -1691,21 +1704,22 @@ async function xuLyDangXuat() {
     map.addInteraction(selectInteraction);
     selectInteraction.on('select', function(e) {
         if (e.selected.length > 0) {
-            chonHoSo(e.selected[0].getId(), false);
+            // chonHoSo(e.selected[0].getId(), false);
         }
     });
 
-    function switchLayer(val) {
-        const isStreet = val === 'street';
-        streetLayer.setVisible(isStreet);
-        satLayer.setVisible(!isStreet);
-        if (isStreet) {
-            streetSource.refresh();
-        } else {
-            satSource.refresh();
-        }
-        map.renderSync();
-        setTimeout(() => map.updateSize(), 80);
+    // Mở bảng ở chế độ CHỈ XEM (không cho sửa)
+    function xemChiTietHoSo(id) {
+        chonHoSo(id, true);
+        const drawer = document.getElementById('leftDrawer');
+        if (drawer) drawer.classList.add('readonly-mode');
+    }
+
+    // Mở bảng ở chế độ SỬA (cho phép chỉnh sửa & lưu)
+    function suaHoSo(id) {
+        chonHoSo(id, true);
+        const drawer = document.getElementById('leftDrawer');
+        if (drawer) drawer.classList.remove('readonly-mode');
     }
 
     function tinhDienTichTuToaDoVN2000(strToaDo) {
@@ -1875,10 +1889,13 @@ async function xuLyDangXuat() {
         xoaForm();
     }
 
-    function xoaForm() {
-        const hoSoIdEl = document.getElementById('hoSoId');
-        hoSoIdEl.removeAttribute('data-edit-mode');
-        hoSoIdEl.removeAttribute('data-old-id');
+   function xoaForm() {
+    const drawer = document.getElementById('leftDrawer');
+    if (drawer) drawer.classList.remove('readonly-mode');
+
+    const hoSoIdEl = document.getElementById('hoSoId');
+    hoSoIdEl.removeAttribute('data-edit-mode');
+    hoSoIdEl.removeAttribute('data-old-id');
         document.getElementById('soTo').value = '';
         document.getElementById('soThua').value = '';
         document.getElementById('chuDat').value = '';
@@ -2361,7 +2378,7 @@ async function xuLyDangXuat() {
         dataFiltered.forEach((hs) => {
             const tr = document.createElement('tr');
             tr.setAttribute('id', `row-${hs.id}`);
-            tr.onclick = (e) => { if (!e.target.classList.contains('btn-act') && !e.target.closest('a')) chonHoSo(hs.id, true); };
+           tr.onclick = null;
 
             let stHtml = '';
             if (hs.trangThai === '2') stHtml = '<span class="badge-st-2">2. Đang đo vẽ</span>';
@@ -2397,12 +2414,13 @@ async function xuLyDangXuat() {
             <td>${hs.dienTich} m²</td>
             <td>${pdfHtml}</td>
             <td style="white-space: nowrap;">
-            <button type="button" class="btn-act" style="background:#0f62fe;" title="Xem chi tiết hồ sơ" onclick="chonHoSo('${hs.id}', true); event.stopPropagation();">ℹ️ Xem</button>
+            <button type="button" class="btn-act" style="background:#0f62fe;" title="Xem chi tiết hồ sơ" onclick="xemChiTietHoSo('${hs.id}'); event.stopPropagation();">ℹ️ Xem</button>
                 <button type="button" class="btn-act btn-handover" title="Bàn giao hồ sơ cho nhân viên" onclick="moModalBanGiaoDon('${hs.id}', event)">🤝 Giao</button>
                 <button type="button" class="btn-act btn-fee" title="Tính tiền bản vẽ theo diện tích" onclick="moPopupTinhTienTheoId('${hs.id}', event)">💰 Tiền</button>
                 <button type="button" class="btn-act btn-print-main" onclick="moModalInHoSo('${hs.id}'); event.stopPropagation();">🖨 In</button>
                 <button type="button" class="btn-act btn-change" onclick="chuyenTrangThaiTiepTheo('${hs.id}', event)">➔ Chuyển</button>
-                ${canEdit ? `<button type="button" class="btn-act btn-edit" onclick="chonHoSo('${hs.id}', true); event.stopPropagation();">Sửa</button>` : ''}
+                ${canEdit ? `<button type="button" class="btn-act btn-edit" onclick="suaHoSo('${hs.id}'); event.stopPropagation();">Sửa</button>` : ''}
+```
                 ${canDelete ? `<button type="button" class="btn-act btn-del" onclick="xoaHoSo('${hs.id}', event)">Xóa</button>` : ''}
             </td>
         `;
