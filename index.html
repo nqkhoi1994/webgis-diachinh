@@ -437,6 +437,30 @@
     background: #f1f5f9;
     color: #0f172a;
 }
+        /* === NÂNG CẤP GIAO DIỆN PRO & BÀN GIAO HỒ SƠ === */
+.btn-handover { background: #7c3aed; color: #fff; }
+.btn-handover:hover { background: #6d28d9; }
+.btn-handover-top {
+    background: linear-gradient(135deg, #7c3aed, #6d28d9);
+    color: #fff; border: none; padding: 5px 10px;
+    border-radius: 6px; font-size: 11px; cursor: pointer; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 4px;
+    box-shadow: 0 2px 6px rgba(124, 58, 237, 0.3);
+}
+.btn-handover-top:hover { filter: brightness(1.08); }
+.chk-row { width: 14px; height: 14px; cursor: pointer; accent-color: #7c3aed; }
+.handover-badge {
+    display: inline-block; background: #f5f3ff; color: #6d28d9;
+    border: 1px solid #ddd6fe; border-radius: 999px;
+    padding: 1px 7px; font-size: 10px; font-weight: 700; margin-top: 2px;
+}
+.handover-history-item {
+    background: #f8fafc; border-left: 3px solid #7c3aed;
+    padding: 8px 10px; border-radius: 6px; margin-bottom: 6px; font-size: 12px;
+}
+/* Làm bảng danh sách sắc nét hơn */
+.table-body table tbody tr { transition: background 0.12s; }
+.table-body table tbody tr:hover { background: #eff6ff !important; }
     </style>
 </head>
 <body>
@@ -739,6 +763,8 @@
     <div class="table-topbar">
         <span class="table-topbar-title">📋 Danh sách Hồ sơ & Thư mục Xã</span>
         <div style="display:flex; gap:6px; align-items:center;">
+            <button type="button" class="btn-handover-top" onclick="moModalBanGiaoNhieu()">🤝 Bàn giao đã chọn (<span id="handoverSelectedCount">0</span>)</button>
+<button type="button" class="btn-export" style="background:#475569;" onclick="moModalLichSuBanGiao()">📜 Lịch sử bàn giao</button>
             <button type="button" class="btn-export" data-allow="admin,ky_thuat,tiep_nhan" style="background:#2563eb;" onclick="moBaoCaoTienDoThang()">📈 BC Tiến độ tháng</button>
             <button type="button" class="btn-export" data-allow="admin,ky_thuat,tiep_nhan" style="background:#16a34a;" onclick="moBaoCaoThuChiThang()">💰 BC Thu chi tháng</button>
             <button type="button" class="btn-close-drawer" onclick="closeBottomDrawer()" title="Ẩn danh sách">&times;</button>
@@ -767,6 +793,7 @@
         <table>
             <thead>
                 <tr>
+                    <th style="width:32px;text-align:center;"><input type="checkbox" class="chk-row" id="chkAllHoSo" onchange="chonTatCaBanGiao(this.checked)" title="Chọn tất cả để bàn giao"></th>
                     <th>Mã HS</th>
                     <th>Số trích đo</th>
                     <th>Xã</th>
@@ -2333,26 +2360,31 @@ async function xuLyDangXuat() {
                 ? pdfs.map((f, i) => `<a class="pdf-link-badge" href="${f.url}" target="_blank" rel="noopener noreferrer" title="${f.name}">📎 PDF ${i + 1}</a>`).join('')
                 : '-';
 
-            tr.innerHTML = `
-                <td><b>${hs.id}</b></td>
-                <td style="white-space: nowrap; font-weight: 700; color: #0f62fe;">${soTrichDoText}</td>
-                <td>${hs.xaThuMuc || '-'}</td>
-                <td>${hs.soTo && hs.soThua ? hs.soTo + '/' + hs.soThua : '-'}</td>
-                <td>${hs.chuDat || '-'}</td>
-                <td style="white-space: nowrap; font-weight: 600; color: #059669;">${lichDoText}</td>
-                <td>${nguoiThucHienText}</td>
-                <td>${stHtml}</td>
-                <td style="white-space: nowrap; font-weight: 600; color: #1d4ed8;">${hs.ngayThang || '-'}</td>
-                <td>${hs.mucDich}</td>
-                <td>${hs.dienTich} m²</td>
-                <td>${pdfHtml}</td>
-                <td style="white-space: nowrap;">
-                    <button type="button" class="btn-act btn-fee" title="Tính tiền bản vẽ theo diện tích" onclick="moPopupTinhTienTheoId('${hs.id}', event)">💰 Tiền</button>
-                    <button type="button" class="btn-act btn-print-main" onclick="moModalInHoSo('${hs.id}'); event.stopPropagation();">🖨 In</button>
-                    <button type="button" class="btn-act btn-change" onclick="chuyenTrangThaiTiepTheo('${hs.id}', event)">➔ Chuyển</button>
-                    ${canEdit ? `<button type="button" class="btn-act btn-edit" onclick="chonHoSo('${hs.id}', true); event.stopPropagation();">Sửa</button>` : ''}
-                    ${canDelete ? `<button type="button" class="btn-act btn-del" onclick="xoaHoSo('${hs.id}', event)">Xóa</button>` : ''}
-                </td>
+           const isCheckedHandover = selectedHandoverIds.includes(hs.id);
+
+        tr.innerHTML = `
+            <td style="text-align:center;" onclick="event.stopPropagation();"><input type="checkbox" class="chk-row" ${isCheckedHandover ? 'checked' : ''} onchange="toggleChonBanGiao('${hs.id}', this.checked)"></td>
+            <td><b>${hs.id}</b></td>
+            <td style="white-space: nowrap; font-weight: 700; color: #0f62fe;">${soTrichDoText}</td>
+            <td>${hs.xaThuMuc || '-'}</td>
+            <td>${hs.soTo && hs.soThua ? hs.soTo + '/' + hs.soThua : '-'}</td>
+            <td>${hs.chuDat || '-'}</td>
+            <td style="white-space: nowrap; font-weight: 600; color: #059669;">${lichDoText}</td>
+            <td>${nguoiThucHienText}</td>
+            <td>${stHtml}</td>
+            <td style="white-space: nowrap; font-weight: 600; color: #1d4ed8;">${hs.ngayThang || '-'}</td>
+            <td>${hs.mucDich}</td>
+            <td>${hs.dienTich} m²</td>
+            <td>${pdfHtml}</td>
+            <td style="white-space: nowrap;">
+                <button type="button" class="btn-act btn-handover" title="Bàn giao hồ sơ cho nhân viên" onclick="moModalBanGiaoDon('${hs.id}', event)">🤝 Giao</button>
+                <button type="button" class="btn-act btn-fee" title="Tính tiền bản vẽ theo diện tích" onclick="moPopupTinhTienTheoId('${hs.id}', event)">💰 Tiền</button>
+                <button type="button" class="btn-act btn-print-main" onclick="moModalInHoSo('${hs.id}'); event.stopPropagation();">🖨 In</button>
+                <button type="button" class="btn-act btn-change" onclick="chuyenTrangThaiTiepTheo('${hs.id}', event)">➔ Chuyển</button>
+                ${canEdit ? `<button type="button" class="btn-act btn-edit" onclick="chonHoSo('${hs.id}', true); event.stopPropagation();">Sửa</button>` : ''}
+                ${canDelete ? `<button type="button" class="btn-act btn-del" onclick="xoaHoSo('${hs.id}', event)">Xóa</button>` : ''}
+            </td>
+        `;
             `;
             tbody.appendChild(tr);
         });
@@ -3637,6 +3669,296 @@ function dangXuatKhiTatApp() {
 
 window.addEventListener('pagehide', dangXuatKhiTatApp);
 window.addEventListener('beforeunload', dangXuatKhiTatApp);
+    // =========================================================================
+    // HỆ THỐNG BÀN GIAO HỒ SƠ CHO NHÂN VIÊN (ĐƠN & HÀNG LOẠT + IN PHIẾU A4)
+    // =========================================================================
+    let selectedHandoverIds = [];
+    const HANDOVER_HISTORY_KEY = 'webgis_lich_su_ban_giao_v1';
+
+    function capNhatBoDemBanGiao() {
+        const el = document.getElementById('handoverSelectedCount');
+        if (el) el.textContent = selectedHandoverIds.length;
+    }
+
+    function toggleChonBanGiao(id, checked) {
+        if (checked) {
+            if (!selectedHandoverIds.includes(id)) selectedHandoverIds.push(id);
+        } else {
+            selectedHandoverIds = selectedHandoverIds.filter(x => x !== id);
+        }
+        capNhatBoDemBanGiao();
+    }
+
+    function chonTatCaBanGiao(checked) {
+        const rows = document.querySelectorAll('#danhSachHoSo tr');
+        selectedHandoverIds = [];
+        rows.forEach(tr => {
+            const id = (tr.id || '').replace('row-', '');
+            const chk = tr.querySelector('.chk-row');
+            if (chk) chk.checked = checked;
+            if (checked && id) selectedHandoverIds.push(id);
+        });
+        capNhatBoDemBanGiao();
+    }
+
+    function moModalBanGiaoDon(id, event) {
+        if (event) event.stopPropagation();
+        selectedHandoverIds = [id];
+        capNhatBoDemBanGiao();
+        moModalBanGiao();
+    }
+
+    function moModalBanGiaoNhieu() {
+        if (!selectedHandoverIds.length) {
+            alert('Vui lòng tích chọn ít nhất 1 hồ sơ ở cột đầu tiên để bàn giao!');
+            return;
+        }
+        moModalBanGiao();
+    }
+
+    async function moModalBanGiao() {
+        const dsChon = selectedHandoverIds
+            .map(id => danhSachHoSoData.find(h => h.id === id))
+            .filter(Boolean);
+        if (!dsChon.length) return;
+
+        let dsNhanVien = [];
+        try {
+            const { data } = await sbClient
+                .from('employees')
+                .select('full_name, email, role, is_active')
+                .neq('is_active', false)
+                .order('full_name', { ascending: true });
+            dsNhanVien = data || [];
+        } catch (_) {}
+
+        const nguoiGiaoMacDinh = window.currentUserProfile?.full_name || window.currentUserProfile?.email || 'Admin';
+        const homNay = new Date().toISOString().split('T')[0];
+
+        const optNV = dsNhanVien.map(nv => {
+            const ten = (nv.full_name || nv.email || '').trim();
+            return `<option value="${ten}">${ten} (${(nv.role || '').toUpperCase()})</option>`;
+        }).join('');
+
+        const listPreview = dsChon.map(h =>
+            `<span style="display:inline-block;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;padding:2px 7px;border-radius:5px;font-size:11px;font-weight:700;margin:2px;">${h.id} - ${h.chuDat || 'Chưa tên'}</span>`
+        ).join('');
+
+        const old = document.getElementById('modal-ban-giao');
+        if (old) old.remove();
+
+        const html = `
+        <div id="modal-ban-giao" style="position:fixed;inset:0;background:rgba(15,23,42,0.6);z-index:3500;display:flex;align-items:center;justify-content:center;padding:14px;">
+            <div style="background:#fff;border-radius:12px;width:540px;max-width:96%;padding:20px;box-shadow:0 16px 40px rgba(15,23,42,0.3);max-height:92vh;overflow-y:auto;">
+                <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:10px;margin-bottom:12px;">
+                    <h3 style="margin:0;font-size:15.5px;color:#0f172a;">🤝 BÀN GIAO HỒ SƠ (${dsChon.length} hồ sơ)</h3>
+                    <button type="button" onclick="document.getElementById('modal-ban-giao').remove()" style="border:none;background:none;font-size:22px;cursor:pointer;color:#64748b;">&times;</button>
+                </div>
+
+                <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:8px 10px;margin-bottom:12px;max-height:90px;overflow-y:auto;">
+                    <div style="font-size:11px;font-weight:700;color:#475569;margin-bottom:4px;">Danh sách hồ sơ bàn giao:</div>
+                    ${listPreview}
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>👤 Người bàn giao</label>
+                        <input type="text" id="bg-nguoi-giao" value="${nguoiGiaoMacDinh}" style="background:#f1f5f9;font-weight:600;">
+                    </div>
+                    <div class="form-group">
+                        <label style="color:#6d28d9;">👷 Nhân viên nhận bàn giao *</label>
+                        <select id="bg-nguoi-nhan" style="border-color:#7c3aed;font-weight:700;">
+                            <option value="">-- Chọn nhân viên nhận --</option>
+                            ${optNV}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>📅 Ngày bàn giao</label>
+                        <input type="date" id="bg-ngay-giao" value="${homNay}">
+                    </div>
+                    <div class="form-group">
+                        <label>⏰ Hạn hoàn thành (tuỳ chọn)</label>
+                        <input type="date" id="bg-han-xong">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>📋 Nội dung / Bước bàn giao</label>
+                    <select id="bg-muc-dich">
+                        <option value="Đi đo đạc thực địa">Đi đo đạc thực địa</option>
+                        <option value="Xử lý nội nghiệp / vẽ bản vẽ">Xử lý nội nghiệp / vẽ bản vẽ</option>
+                        <option value="Xin số tờ/thửa, ký duyệt VPDK">Xin số tờ/thửa, ký duyệt VPDK</option>
+                        <option value="Hoàn thiện hồ sơ & trả kết quả khách">Hoàn thiện hồ sơ & trả kết quả khách</option>
+                        <option value="Chuyển giao quản lý hồ sơ">Chuyển giao quản lý hồ sơ</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>📝 Ghi chú bàn giao (tuỳ chọn)</label>
+                    <textarea id="bg-ghi-chu" rows="2" placeholder="Ví dụ: Kèm sổ đỏ bản photo, đã hẹn khách 8h sáng..."></textarea>
+                </div>
+
+                <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;flex-wrap:wrap;">
+                    <button type="button" onclick="thucHienBanGiaoHoSo(false)" style="background:#7c3aed;color:#fff;border:none;padding:8px 14px;border-radius:7px;font-weight:700;cursor:pointer;font-size:12.5px;">✅ Xác nhận bàn giao</button>
+                    <button type="button" onclick="thucHienBanGiaoHoSo(true)" style="background:#0f62fe;color:#fff;border:none;padding:8px 14px;border-radius:7px;font-weight:700;cursor:pointer;font-size:12.5px;">🖨 Giao & In phiếu A4</button>
+                    <button type="button" onclick="document.getElementById('modal-ban-giao').remove()" style="background:#e2e8f0;color:#334155;border:none;padding:8px 12px;border-radius:7px;font-weight:600;cursor:pointer;font-size:12.5px;">Đóng</button>
+                </div>
+            </div>
+        </div>`;
+        document.body.insertAdjacentHTML('beforeend', html);
+    }
+
+    async function thucHienBanGiaoHoSo(inPhieuNgay = false) {
+        const nguoiGiao = (document.getElementById('bg-nguoi-giao').value || '').trim();
+        const nguoiNhan = (document.getElementById('bg-nguoi-nhan').value || '').trim();
+        const ngayGiao = document.getElementById('bg-ngay-giao').value || new Date().toISOString().split('T')[0];
+        const hanXong = document.getElementById('bg-han-xong').value || '';
+        const mucDich = document.getElementById('bg-muc-dich').value;
+        const ghiChu = (document.getElementById('bg-ghi-chu').value || '').trim();
+
+        if (!nguoiNhan) {
+            alert('Vui lòng chọn nhân viên nhận bàn giao!');
+            return;
+        }
+
+        const dsChon = selectedHandoverIds
+            .map(id => danhSachHoSoData.find(h => h.id === id))
+            .filter(Boolean);
+        if (!dsChon.length) return;
+
+        const { error } = await sbClient
+            .from('ho_so_dia_chinh')
+            .update({
+                nguoi_thuc_hien: nguoiNhan,
+                updated_at: new Date().toISOString()
+            })
+            .in('id', selectedHandoverIds);
+
+        if (error) {
+            alert('Lỗi cập nhật bàn giao lên Supabase: ' + error.message);
+            return;
+        }
+
+        const record = {
+            thoiGian: new Date().toISOString(),
+            ngayGiao,
+            hanXong,
+            nguoiGiao,
+            nguoiNhan,
+            mucDich,
+            ghiChu,
+            hoSoList: dsChon.map(h => ({ id: h.id, chuDat: h.chuDat || '', xa: h.xaThuMuc || '', dienTich: h.dienTich || '0' }))
+        };
+        let history = [];
+        try { history = JSON.parse(localStorage.getItem(HANDOVER_HISTORY_KEY) || '[]'); } catch (_) {}
+        history.unshift(record);
+        localStorage.setItem(HANDOVER_HISTORY_KEY, JSON.stringify(history.slice(0, 100)));
+
+        const modal = document.getElementById('modal-ban-giao');
+        if (modal) modal.remove();
+
+        selectedHandoverIds = [];
+        const chkAll = document.getElementById('chkAllHoSo');
+        if (chkAll) chkAll.checked = false;
+        capNhatBoDemBanGiao();
+
+        await taiHoSoTuSupabase();
+
+        if (inPhieuNgay) {
+            inPhieuBanGiao(record);
+        } else {
+            alert(`✅ Đã bàn giao thành công ${dsChon.length} hồ sơ cho ${nguoiNhan}!`);
+        }
+    }
+
+    function inPhieuBanGiao(record) {
+        const rows = (record.hoSoList || []).map((h, i) => `
+            <tr>
+                <td style="text-align:center;">${i + 1}</td>
+                <td><b>${h.id}</b></td>
+                <td>${h.chuDat || '-'}</td>
+                <td>${h.xa || '-'}</td>
+                <td style="text-align:right;">${h.dienTich || 0} m²</td>
+            </tr>
+        `).join('');
+
+        const win = window.open('', '_blank');
+        win.document.write(`
+            <html>
+            <head>
+                <title>Phiếu Bàn Giao Hồ Sơ</title>
+                <style>
+                    body { font-family: "Times New Roman", serif; padding: 28px; font-size: 13pt; line-height: 1.55; }
+                    h2 { text-align: center; margin: 14px 0 4px; }
+                    .sub { text-align: center; font-style: italic; margin-bottom: 16px; }
+                    table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 12pt; }
+                    th, td { border: 1px solid #333; padding: 6px 8px; text-align: left; }
+                    th { background: #f3f4f6; text-align: center; }
+                    .sign { display: flex; justify-content: space-between; margin-top: 32px; padding: 0 36px; text-align: center; }
+                    .space { height: 75px; }
+                </style>
+            </head>
+            <body>
+                <div><b>CÔNG TY TNHH TƯ VẤN - ĐO ĐẠC ĐIỀN THỊNH</b><br>Chi nhánh U Minh Thượng</div>
+                <h2>BIÊN BẢN BÀN GIAO HỒ SƠ ĐỊA CHÍNH</h2>
+                <div class="sub">Ngày bàn giao: ${dinhDangNgayVN(record.ngayGiao)}</div>
+                <p><b>Bên giao:</b> ${record.nguoiGiao} &nbsp;&nbsp;|&nbsp;&nbsp; <b>Bên nhận:</b> ${record.nguoiNhan}</p>
+                <p><b>Nội dung bàn giao:</b> ${record.mucDich}${record.hanXong ? ` &nbsp;&nbsp;|&nbsp;&nbsp; <b>Hạn xong:</b> ${dinhDangNgayVN(record.hanXong)}` : ''}</p>
+                ${record.ghiChu ? `<p><b>Ghi chú:</b> ${record.ghiChu}</p>` : ''}
+                <table>
+                    <thead>
+                        <tr><th style="width:45px;">STT</th><th>Mã HS</th><th>Chủ sử dụng đất</th><th>Xã</th><th>Diện tích</th></tr>
+                    </thead>
+                    <tbody>${rows}</tbody>
+                </table>
+                <div class="sign">
+                    <div><b>BÊN GIAO</b><br><i>(Ký, ghi rõ họ tên)</i><div class="space"></div><b>${record.nguoiGiao}</b></div>
+                    <div><b>BÊN NHẬN</b><br><i>(Ký, ghi rõ họ tên)</i><div class="space"></div><b>${record.nguoiNhan}</b></div>
+                </div>
+                <script>window.print();<\/script>
+            </body>
+            </html>
+        `);
+        win.document.close();
+    }
+
+    function moModalLichSuBanGiao() {
+        let history = [];
+        try { history = JSON.parse(localStorage.getItem(HANDOVER_HISTORY_KEY) || '[]'); } catch (_) {}
+
+        const itemsHtml = history.length
+            ? history.map((rec, idx) => `
+                <div class="handover-history-item">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                        <b>${dinhDangNgayVN(rec.ngayGiao)} — ${rec.nguoiGiao} ➔ <span style="color:#6d28d9;">${rec.nguoiNhan}</span></b>
+                        <button type="button" onclick='inPhieuBanGiao(JSON.parse(localStorage.getItem("${HANDOVER_HISTORY_KEY}"))[${idx}])' style="border:none;background:#0f62fe;color:#fff;padding:2px 8px;border-radius:4px;font-size:11px;cursor:pointer;font-weight:600;">🖨 In lại</button>
+                    </div>
+                    <div><b>Nội dung:</b> ${rec.mucDich} (${(rec.hoSoList || []).length} hồ sơ: ${(rec.hoSoList || []).map(h => h.id).join(', ')})</div>
+                    ${rec.ghiChu ? `<div style="color:#475569;"><b>Ghi chú:</b> ${rec.ghiChu}</div>` : ''}
+                </div>
+            `).join('')
+            : '<div style="text-align:center;color:#64748b;padding:18px;">Chưa có lịch sử bàn giao nào.</div>';
+
+        const old = document.getElementById('modal-lich-su-ban-giao');
+        if (old) old.remove();
+
+        document.body.insertAdjacentHTML('beforeend', `
+        <div id="modal-lich-su-ban-giao" style="position:fixed;inset:0;background:rgba(15,23,42,0.6);z-index:3500;display:flex;align-items:center;justify-content:center;padding:14px;">
+            <div style="background:#fff;border-radius:12px;width:620px;max-width:96%;padding:18px;box-shadow:0 16px 40px rgba(15,23,42,0.3);max-height:90vh;overflow-y:auto;">
+                <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:10px;margin-bottom:12px;">
+                    <h3 style="margin:0;font-size:15px;color:#0f172a;">📜 Lịch sử bàn giao hồ sơ</h3>
+                    <button type="button" onclick="document.getElementById('modal-lich-su-ban-giao').remove()" style="border:none;background:none;font-size:20px;cursor:pointer;">&times;</button>
+                </div>
+                <div>${itemsHtml}</div>
+                <div style="text-align:right;margin-top:12px;">
+                    <button type="button" onclick="document.getElementById('modal-lich-su-ban-giao').remove()" style="background:#e2e8f0;color:#334155;border:none;padding:7px 14px;border-radius:6px;font-weight:600;cursor:pointer;">Đóng</button>
+                </div>
+            </div>
+        </div>`);
+    }
 </script>
 </body>
 </html>
