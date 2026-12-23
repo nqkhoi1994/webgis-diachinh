@@ -2397,6 +2397,7 @@ async function xuLyDangXuat() {
             <td>${hs.dienTich} m²</td>
             <td>${pdfHtml}</td>
             <td style="white-space: nowrap;">
+            <button type="button" class="btn-act" style="background:#0f62fe;" title="Xem chi tiết hồ sơ" onclick="chonHoSo('${hs.id}', true); event.stopPropagation();">ℹ️ Xem</button>
                 <button type="button" class="btn-act btn-handover" title="Bàn giao hồ sơ cho nhân viên" onclick="moModalBanGiaoDon('${hs.id}', event)">🤝 Giao</button>
                 <button type="button" class="btn-act btn-fee" title="Tính tiền bản vẽ theo diện tích" onclick="moPopupTinhTienTheoId('${hs.id}', event)">💰 Tiền</button>
                 <button type="button" class="btn-act btn-print-main" onclick="moModalInHoSo('${hs.id}'); event.stopPropagation();">🖨 In</button>
