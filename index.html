@@ -3962,16 +3962,51 @@ window.addEventListener('beforeunload', dangXuatKhiTatApp);
         win.document.close();
     }
 
+    function xoaMotLichSuBanGiao(idx) {
+        if (window.currentUserProfile?.role !== 'admin') {
+            alert('Chỉ tài khoản Quản trị (ADMIN) mới có quyền xóa lịch sử bàn giao!');
+            return;
+        }
+        let history = [];
+        try { history = JSON.parse(localStorage.getItem(HANDOVER_HISTORY_KEY) || '[]'); } catch (_) {}
+        const rec = history[idx];
+        if (!rec) return;
+
+        const tenNhan = rec.nguoiNhan || 'nhân viên';
+        const ngay = dinhDangNgayVN(rec.ngayGiao);
+        if (!confirm(`Xóa lịch sử bàn giao ngày ${ngay} cho ${tenNhan}?`)) return;
+
+        history.splice(idx, 1);
+        localStorage.setItem(HANDOVER_HISTORY_KEY, JSON.stringify(history));
+        moModalLichSuBanGiao();
+    }
+
+    function xoaToanBoLichSuBanGiao() {
+        if (window.currentUserProfile?.role !== 'admin') {
+            alert('Chỉ tài khoản Quản trị (ADMIN) mới có quyền xóa toàn bộ lịch sử bàn giao!');
+            return;
+        }
+        if (!confirm('Bạn có chắc muốn xóa TOÀN BỘ lịch sử bàn giao hồ sơ? Hành động này không thể hoàn tác.')) return;
+
+        localStorage.removeItem(HANDOVER_HISTORY_KEY);
+        moModalLichSuBanGiao();
+    }
+
     function moModalLichSuBanGiao() {
         let history = [];
         try { history = JSON.parse(localStorage.getItem(HANDOVER_HISTORY_KEY) || '[]'); } catch (_) {}
 
+        const isAdmin = window.currentUserProfile?.role === 'admin';
+
         const itemsHtml = history.length
             ? history.map((rec, idx) => `
                 <div class="handover-history-item">
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
                         <b>${dinhDangNgayVN(rec.ngayGiao)} — ${rec.nguoiGiao} ➔ <span style="color:#6d28d9;">${rec.nguoiNhan}</span></b>
-                        <button type="button" onclick='inPhieuBanGiao(JSON.parse(localStorage.getItem("${HANDOVER_HISTORY_KEY}"))[${idx}])' style="border:none;background:#0f62fe;color:#fff;padding:2px 8px;border-radius:4px;font-size:11px;cursor:pointer;font-weight:600;">🖨 In lại</button>
+                        <div style="display:flex;gap:5px;white-space:nowrap;">
+                            <button type="button" onclick='inPhieuBanGiao(JSON.parse(localStorage.getItem("${HANDOVER_HISTORY_KEY}"))[${idx}])' style="border:none;background:#0f62fe;color:#fff;padding:2px 8px;border-radius:4px;font-size:11px;cursor:pointer;font-weight:600;">🖨 In lại</button>
+                            ${isAdmin ? `<button type="button" onclick="xoaMotLichSuBanGiao(${idx})" style="border:none;background:#ef4444;color:#fff;padding:2px 8px;border-radius:4px;font-size:11px;cursor:pointer;font-weight:600;">🗑 Xóa</button>` : ''}
+                        </div>
                     </div>
                     <div><b>Nội dung:</b> ${rec.mucDich} (${(rec.hoSoList || []).length} hồ sơ: ${(rec.hoSoList || []).map(h => h.id).join(', ')})</div>
                     ${rec.ghiChu ? `<div style="color:#475569;"><b>Ghi chú:</b> ${rec.ghiChu}</div>` : ''}
@@ -3990,10 +4025,15 @@ window.addEventListener('beforeunload', dangXuatKhiTatApp);
                     <button type="button" onclick="document.getElementById('modal-lich-su-ban-giao').remove()" style="border:none;background:none;font-size:20px;cursor:pointer;">&times;</button>
                 </div>
                 <div>${itemsHtml}</div>
-                <div style="text-align:right;margin-top:12px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;">
+                    ${(isAdmin && history.length)
+                        ? `<button type="button" onclick="xoaToanBoLichSuBanGiao()" style="background:#fee2e2;color:#dc2626;border:1px solid #fecaca;padding:7px 12px;border-radius:6px;font-weight:700;cursor:pointer;font-size:12px;">🗑 Xóa toàn bộ lịch sử</button>`
+                        : '<span></span>'}
                     <button type="button" onclick="document.getElementById('modal-lich-su-ban-giao').remove()" style="background:#e2e8f0;color:#334155;border:none;padding:7px 14px;border-radius:6px;font-weight:600;cursor:pointer;">Đóng</button>
                 </div>
             </div>
+        </div>`);
+    }
         </div>`);
     }
 </script>
