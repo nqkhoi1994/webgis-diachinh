@@ -2399,29 +2399,30 @@ async function xuLyDangXuat() {
 
            const isCheckedHandover = selectedHandoverIds.includes(hs.id);
 
-        tr.innerHTML = `
-            <td style="text-align:center;" onclick="event.stopPropagation();"><input type="checkbox" class="chk-row" ${isCheckedHandover ? 'checked' : ''} onchange="toggleChonBanGiao('${hs.id}', this.checked)"></td>
-            <td><b>${hs.id}</b></td>
-            <td style="white-space: nowrap; font-weight: 700; color: #0f62fe;">${soTrichDoText}</td>
-            <td>${hs.xaThuMuc || '-'}</td>
-            <td>${hs.soTo && hs.soThua ? hs.soTo + '/' + hs.soThua : '-'}</td>
-            <td>${hs.chuDat || '-'}</td>
-            <td style="white-space: nowrap; font-weight: 600; color: #059669;">${lichDoText}</td>
-            <td>${nguoiThucHienText}</td>
-            <td>${stHtml}</td>
-            <td style="white-space: nowrap; font-weight: 600; color: #1d4ed8;">${hs.ngayThang || '-'}</td>
-            <td>${hs.mucDich}</td>
-            <td>${hs.dienTich} m²</td>
-            <td>${pdfHtml}</td>
-            <td style="white-space: nowrap;">
-                <button type="button" class="btn-act" style="background:#0f62fe;" title="Xem chi tiết hồ sơ" onclick="xemChiTietHoSo('${hs.id}'); event.stopPropagation();">ℹ️ Xem</button>
-                <button type="button" class="btn-act btn-handover" title="Bàn giao hồ sơ cho nhân viên" onclick="moModalBanGiaoDon('${hs.id}', event)">🤝 Giao</button>
-                <button type="button" class="btn-act btn-fee" title="Tính tiền bản vẽ theo diện tích" onclick="moPopupTinhTienTheoId('${hs.id}', event)">💰 Tiền</button>
-                <button type="button" class="btn-act btn-print-main" onclick="moModalInHoSo('${hs.id}'); event.stopPropagation();">🖨 In</button>
-                <button type="button" class="btn-act btn-change" onclick="chuyenTrangThaiTiepTheo('${hs.id}', event)">➔ Chuyển</button>
-                ${canEdit ? `<button type="button" class="btn-act btn-edit" onclick="suaHoSo('${hs.id}'); event.stopPropagation();">Sửa</button>` : ''}
-                ${canDelete ? `<button type="button" class="btn-act btn-del" onclick="xoaHoSo('${hs.id}', event)">Xóa</button>` : ''}
-            </td>
+       const btnXem = '<button type="button" class="btn-act" style="background:#0f62fe;" title="Xem chi tiết hồ sơ" onclick="xemChiTietHoSo(\'' + hs.id + '\'); event.stopPropagation();">ℹ️ Xem</button>';
+        const btnGiao = '<button type="button" class="btn-act btn-handover" title="Bàn giao hồ sơ cho nhân viên" onclick="moModalBanGiaoDon(\'' + hs.id + '\', event)">🤝 Giao</button>';
+        const btnTien = '<button type="button" class="btn-act btn-fee" title="Tính tiền bản vẽ theo diện tích" onclick="moPopupTinhTienTheoId(\'' + hs.id + '\', event)">💰 Tiền</button>';
+        const btnIn = '<button type="button" class="btn-act btn-print-main" onclick="moModalInHoSo(\'' + hs.id + '\'); event.stopPropagation();">🖨 In</button>';
+        const btnChuyen = '<button type="button" class="btn-act btn-change" onclick="chuyenTrangThaiTiepTheo(\'' + hs.id + '\', event)">➔ Chuyển</button>';
+        const btnSua = canEdit ? '<button type="button" class="btn-act btn-edit" onclick="suaHoSo(\'' + hs.id + '\'); event.stopPropagation();">Sửa</button>' : '';
+        const btnXoa = canDelete ? '<button type="button" class="btn-act btn-del" onclick="xoaHoSo(\'' + hs.id + '\', event)">Xóa</button>' : '';
+
+        tr.innerHTML =
+            '<td style="text-align:center;" onclick="event.stopPropagation();"><input type="checkbox" class="chk-row" ' + (isCheckedHandover ? 'checked' : '') + ' onchange="toggleChonBanGiao(\'' + hs.id + '\', this.checked)"></td>' +
+            '<td><b>' + hs.id + '</b></td>' +
+            '<td style="white-space: nowrap; font-weight: 700; color: #0f62fe;">' + soTrichDoText + '</td>' +
+            '<td>' + (hs.xaThuMuc || '-') + '</td>' +
+            '<td>' + (hs.soTo && hs.soThua ? hs.soTo + '/' + hs.soThua : '-') + '</td>' +
+            '<td>' + (hs.chuDat || '-') + '</td>' +
+            '<td style="white-space: nowrap; font-weight: 600; color: #059669;">' + lichDoText + '</td>' +
+            '<td>' + nguoiThucHienText + '</td>' +
+            '<td>' + stHtml + '</td>' +
+            '<td style="white-space: nowrap; font-weight: 600; color: #1d4ed8;">' + (hs.ngayThang || '-') + '</td>' +
+            '<td>' + hs.mucDich + '</td>' +
+            '<td>' + hs.dienTich + ' m²</td>' +
+            '<td>' + pdfHtml + '</td>' +
+            '<td style="white-space: nowrap;">' + btnXem + btnGiao + btnTien + btnIn + btnChuyen + btnSua + btnXoa + '</td>';
+
         tbody.appendChild(tr);
         });
 
