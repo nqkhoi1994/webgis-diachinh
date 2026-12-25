@@ -992,8 +992,13 @@
 <!-- Client Supabase -->
 <script src="supabase-client.js"></script>
 function locHoSoTheoQuyen(dsHoSo = []) {
-    const role = String(window.currentUserProfile?.role || '').toLowerCase();
-    if (role === 'admin') return dsHoSo;
+    if (!Array.isArray(dsHoSo) || dsHoSo.length === 0) return dsHoSo || [];
+
+    const profile = window.currentUserProfile;
+    const role = String(profile?.role || '').toLowerCase().trim();
+
+    // Chưa có role hoặc là admin thì không lọc rỗng
+    if (!role || role === 'admin') return dsHoSo;
 
     const chuanHoa = (s) => String(s || '')
         .trim()
@@ -1003,18 +1008,23 @@ function locHoSoTheoQuyen(dsHoSo = []) {
         .replace(/\s+/g, ' ');
 
     const tenHienTai = chuanHoa(
-        window.currentUserProfile?.full_name ||
-        window.currentUserProfile?.ho_ten ||
+        profile?.full_name ||
+        profile?.ho_ten ||
         window.currentUser?.user_metadata?.full_name ||
         ''
     );
-    const uidHienTai = window.currentUser?.id || '';
+    const uidHienTai = String(window.currentUser?.id || '').trim();
+
+    if (!tenHienTai && !uidHienTai) return dsHoSo;
 
     return dsHoSo.filter((h) => {
         const nguoiThucHien = chuanHoa(
-            h.nguoi_thuc_hien || h.nguoiThucHien || h.nguoi_thuchien || ''
+            h.nguoi_thuc_hien ?? h.nguoiThucHien ?? h.nguoi_thuchien ?? h.nguoiPhuTrach ?? ''
         );
-        const nguoiId = h.nguoi_thuc_hien_id || h.nguoiThucHienId || '';
+        const nguoiId = String(
+            h.nguoi_thuc_hien_id ?? h.nguoiThucHienId ?? h.assignee_id ?? ''
+        ).trim();
+
         return (uidHienTai && nguoiId === uidHienTai) || (tenHienTai && nguoiThucHien === tenHienTai);
     });
 }
