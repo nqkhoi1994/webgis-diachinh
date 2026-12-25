@@ -1553,7 +1553,7 @@ function locHoSoTheoQuyen(dsHoSo = []) {
             return;
         }
 
-       danhSachHoSoData = locHoSoTheoQuyen((data || []).map(mapRowFromDb));
+       danhSachHoSoData = (data || []).map(mapRowFromDb);
         document.getElementById('triggerTotalCount').innerText = danhSachHoSoData.length;
         capNhatMaHoSoInput();
         veTatCaThuaDat();
