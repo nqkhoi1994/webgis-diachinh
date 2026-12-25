@@ -1,3 +1,85 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ thống WebGIS Quản lý Hồ sơ Địa chính (VN-2000)</title>
+
+    <!-- Thư viện OpenLayers & Proj4js -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@v8.2.0/ol.css">
+    <script src="https://cdn.jsdelivr.net/npm/ol@v8.2.0/dist/ol.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.9.0/proj4.js"></script>
+
+    <!-- Thư viện Xuất file Word (.docx) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pizzip/3.1.4/pizzip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/docxtemplater/3.37.11/docxtemplater.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+
+    <!-- Thư viện Supabase JS -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        :root {
+            --primary: #0f62fe;
+            --primary-hover: #0043ce;
+            --slate-900: #0f172a;
+            --slate-800: #1e293b;
+            --slate-700: #334155;
+            --slate-600: #475569;
+            --slate-200: #e2e8f0;
+            --slate-100: #f1f5f9;
+            --slate-50: #f8fafc;
+            --glass: rgba(255, 255, 255, 0.96);
+            --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.14);
+            --shadow-lg: 0 10px 28px rgba(15, 23, 42, 0.22);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body, html { width: 100%; height: 100%; overflow: hidden; background: #0b1120; color: var(--slate-800); }
+
+        /* 1. BẢN ĐỒ TRÀN MÀN HÌNH */
+        #map { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; background: #0f172a; }
+
+        /* 2. THANH TIÊU ĐỀ NỔI GỌN GÀNG */
+        .topbar {
+            position: fixed; top: 12px; left: 14px; right: 14px; height: 48px;
+            background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(10px);
+            color: #fff; border-radius: 12px; padding: 0 14px;
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            box-shadow: var(--shadow-lg); border: 1px solid rgba(255,255,255,0.12);
+            z-index: 40;
+        }
+        .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 13.5px; white-space: nowrap; }
+        .brand-tag { background: var(--primary); color: #fff; padding: 2px 7px; border-radius: 5px; font-size: 11px; }
+
+        .top-search-wrap { flex: 1; max-width: 440px; position: relative; }
+        .top-search-wrap input {
+            width: 100%; padding: 6px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.12); color: #fff; font-size: 12.5px; outline: none;
+        }
+        .top-search-wrap input::placeholder { color: #cbd5e1; }
+        .top-search-wrap input:focus { background: rgba(255,255,255,0.2); border-color: #60a5fa; }
+
+        .header-actions { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+        .user-badge { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; }
+        .btn-users { background: #10b981; color: #fff; border: none; padding: 5px 10px; border-radius: 7px; font-size: 11.5px; font-weight: 700; cursor: pointer; display: none; }
+        .btn-logout { background: #ef4444; color: #fff; border: none; padding: 5px 10px; border-radius: 7px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+
+        /* 3. THANH CÔNG CỤ BẢN ĐỒ NỔI */
+        .map-tools {
+            position: fixed; top: 70px; right: 14px; z-index: 30;
+            background: var(--glass); backdrop-filter: blur(8px);
+            padding: 5px; border-radius: 10px; box-shadow: var(--shadow-md);
+            display: flex; gap: 4px; flex-wrap: wrap; border: 1px solid var(--slate-200);
+        }
+        .tool-btn {
+            background: transparent; border: 1px solid transparent; padding: 5px 9px;
+            border-radius: 7px; cursor: pointer; font-size: 11.5px; font-weight: 600; color: var(--slate-700);
+            transition: all 0.15s;
+        }
+        .tool-btn:hover { background: var(--slate-100); }
+        .tool-btn.active { background: var(--primary); color: #fff; }
         .tool-btn-gps { color: #059669; }
         .tool-btn-clear { color: #dc2626; }
 
@@ -398,7 +480,6 @@
     .table-container.form-open {
         left: 14px !important;
     }
-}
 
 /* Khóa các ô nhập khi ở chế độ Chỉ xem */
 .left-drawer.readonly-mode input,
@@ -497,7 +578,7 @@
 <!-- NGĂN KÉO TRÁI: FORM HỒ SƠ -->
 <aside class="left-drawer" id="leftDrawer">
     <div class="drawer-top">
-       <h3>Thông tin Hồ sơ Địa chính <span id="drawerModeBadgeModal" class="drawer-mode-badge is-create">Nhập mới</span></h3>
+       <h3>Thông tin Hồ sơ Địa chính <span id="drawerModeBadge" class="drawer-mode-badge is-create">Nhập mới</span></h3>
         <button type="button" class="btn-close-drawer" onclick="closeLeftDrawer()" title="Ẩn form">&times;</button>
     </div>
 
@@ -743,7 +824,7 @@
     <div class="table-topbar">
         <span class="table-topbar-title">📋 Danh sách Hồ sơ & Thư mục Xã</span>
         <div style="display:flex; gap:6px; align-items:center;">
-            <button type="button" class="btn-handover-top" data-allow="admin" onclick="moModalBanGiaoNhieu()">🤝 Bàn giao đã chọn (<span id="handoverSelectedCount">0</span>)</button>
+            <button type="button" class="btn-handover-top" onclick="moModalBanGiaoNhieu()">🤝 Bàn giao đã chọn (<span id="handoverSelectedCount">0</span>)</button>
 <button type="button" class="btn-export" style="background:#475569;" onclick="moModalLichSuBanGiao()">📜 Lịch sử bàn giao</button>
             <button type="button" class="btn-export" data-allow="admin,ky_thuat,tiep_nhan" style="background:#2563eb;" onclick="moBaoCaoTienDoThang()">📈 BC Tiến độ tháng</button>
             <button type="button" class="btn-export" data-allow="admin,tiep_nhan" style="background:#16a34a;" onclick="moBaoCaoThuChiThang()">💰 BC Thu chi tháng</button>
@@ -910,7 +991,6 @@
 
 <!-- Client Supabase -->
 <script src="supabase-client.js"></script>
-<script>
 function locHoSoTheoQuyen(dsHoSo = []) {
     if (!Array.isArray(dsHoSo) || dsHoSo.length === 0) return dsHoSo || [];
 
@@ -948,7 +1028,6 @@ function locHoSoTheoQuyen(dsHoSo = []) {
         return (uidHienTai && nguoiId === uidHienTai) || (tenHienTai && nguoiThucHien === tenHienTai);
     });
 }
-</script>
 <script>
     const PDF_BUCKET = 'ho-so-pdf';
     let currentExistingPdfs = [];
@@ -1365,6 +1444,51 @@ function locHoSoTheoQuyen(dsHoSo = []) {
     document.getElementById('newEmpPassword').value = '';
     await taiDanhSachNhanVien();
 }
+
+        btn.disabled = true;
+        msgEl.style.color = '#0d6efd';
+        msgEl.textContent = 'Đang tạo tài khoản và đồng bộ hồ sơ...';
+
+        let createdViaAuth = false;
+        if (typeof sbClient.functions?.invoke === 'function') {
+            const { data: fnData, error: fnErr } = await sbClient.functions.invoke('create-employee', {
+                body: { email, password, full_name: fullName || email.split('@')[0], role }
+            });
+            if (!fnErr && !fnData?.error) {
+                createdViaAuth = true;
+            }
+        }
+
+        if (!createdViaAuth) {
+            const { error: upsertErr } = await sbClient
+                .from('employees')
+                .upsert({
+                    email,
+                    full_name: fullName || email.split('@')[0],
+                    role,
+                    is_active: true,
+                    updated_at: new Date().toISOString()
+                }, { onConflict: 'email' });
+
+            if (upsertErr) {
+                btn.disabled = false;
+                msgEl.style.color = '#dc3545';
+                msgEl.textContent = 'Lỗi lưu phân quyền: ' + upsertErr.message;
+                return;
+            }
+        }
+
+        btn.disabled = false;
+        document.getElementById('newEmpName').value = '';
+        document.getElementById('newEmpEmail').value = '';
+        document.getElementById('newEmpPassword').value = '';
+        msgEl.style.color = '#198754';
+        msgEl.textContent = createdViaAuth
+            ? `Đã tạo tài khoản đăng nhập & đồng bộ phân quyền cho ${email}!`
+            : `Đã lưu phân quyền cho ${email} trên bảng employees (hãy tạo user cùng email trong Supabase Auth nếu chưa có).`;
+
+        await taiDanhSachNhanVien();
+    }
 
     function mapRowFromDb(row) {
         const diaChi = row.dia_chi || '';
@@ -3697,20 +3821,12 @@ window.addEventListener('beforeunload', dangXuatKhiTatApp);
 
     function moModalBanGiaoDon(id, event) {
         if (event) event.stopPropagation();
-        if (String(window.currentUserProfile?.role || '').toLowerCase().trim() !== 'admin') {
-            alert('Chỉ tài khoản ADMIN mới có quyền bàn giao hồ sơ!');
-            return;
-        }
         selectedHandoverIds = [id];
         capNhatBoDemBanGiao();
         moModalBanGiao();
     }
 
     function moModalBanGiaoNhieu() {
-        if (String(window.currentUserProfile?.role || '').toLowerCase().trim() !== 'admin') {
-            alert('Chỉ tài khoản ADMIN mới có quyền bàn giao hồ sơ!');
-            return;
-        }
         if (!selectedHandoverIds.length) {
             alert('Vui lòng tích chọn ít nhất 1 hồ sơ ở cột đầu tiên để bàn giao!');
             return;
@@ -3972,9 +4088,8 @@ window.xoaMotLichSuBanGiao = function (idx) {
         } catch (_) {}
     }
 
-    const role = String(window.currentUserProfile?.role || '').toLowerCase().trim();
+    const role = String(window.currentUserProfile?.role || '').toLowerCase();
     const isAdmin = role === 'admin';
-    const canViewAll = ['admin', 'tiep_nhan'].includes(role);
 
     const chuanHoaTen = (s) => String(s || '')
         .trim()
@@ -3992,7 +4107,7 @@ window.xoaMotLichSuBanGiao = function (idx) {
     const uidHienTai = window.currentUser?.id || '';
 
     const visibleHistory = history.filter((rec) => {
-        if (canViewAll) return true;
+        if (isAdmin) return true;
         const nhanId = rec.nguoi_nhan_id || rec.nguoiNhanId || '';
         const nguoiNhan = chuanHoaTen(rec.nguoi_nhan || rec.nguoiNhan || '');
         return (uidHienTai && nhanId === uidHienTai) || (tenHienTai && nguoiNhan === tenHienTai);
@@ -4074,13 +4189,11 @@ window.xoaToanBoLichSuVaMoLai = async function () {
     window.editingRecordId = null;
 
 function setDrawerMode(isCreate) {
-    ['drawerModeBadge', 'drawerModeBadgeModal'].forEach((id) => {
-        const badge = document.getElementById(id);
-        if (badge) {
-            badge.textContent = isCreate ? 'Nhập mới' : 'Đang sửa';
-            badge.className = 'drawer-mode-badge ' + (isCreate ? 'is-create' : 'is-edit');
-        }
-    });
+    const badge = document.getElementById('drawerModeBadge');
+    if (badge) {
+        badge.textContent = isCreate ? 'Nhập mới' : 'Đang sửa';
+        badge.className = 'drawer-mode-badge ' + (isCreate ? 'is-create' : 'is-edit');
+    }
 }
 
 window.moFormNhapMoiHoSo = function () {
