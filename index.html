@@ -2449,7 +2449,7 @@ async function xuLyDangXuat() {
            const isCheckedHandover = selectedHandoverIds.includes(hs.id);
 
        const btnXem = '<button type="button" class="btn-act" style="background:#0f62fe;" title="Xem chi tiết hồ sơ" onclick="xemChiTietHoSo(\'' + hs.id + '\'); event.stopPropagation();">ℹ️ Xem</button>';
-        const btnGiao = '<button type="button" class="btn-act btn-handover" title="Bàn giao hồ sơ cho nhân viên" onclick="moModalBanGiaoDon(\'' + hs.id + '\', event)">🤝 Giao</button>';
+        const btnGiao = role === 'admin' ? '<button type="button" class="btn-act btn-handover" title="Bàn giao hồ sơ cho nhân viên" onclick="moModalBanGiaoDon(\'' + hs.id + '\', event)">🤝 Giao</button>' : '';
         const btnTien = '<button type="button" class="btn-act btn-fee" title="Tính tiền bản vẽ theo diện tích" onclick="moPopupTinhTienTheoId(\'' + hs.id + '\', event)">💰 Tiền</button>';
         const btnIn = '<button type="button" class="btn-act btn-print-main" onclick="moModalInHoSo(\'' + hs.id + '\'); event.stopPropagation();">🖨 In</button>';
         const btnChuyen = '<button type="button" class="btn-act btn-change" onclick="chuyenTrangThaiTiepTheo(\'' + hs.id + '\', event)">➔ Chuyển</button>';
@@ -2457,7 +2457,7 @@ async function xuLyDangXuat() {
         const btnXoa = canDelete ? '<button type="button" class="btn-act btn-del" onclick="xoaHoSo(\'' + hs.id + '\', event)">Xóa</button>' : '';
 
         tr.innerHTML =
-            '<td style="text-align:center;" onclick="event.stopPropagation();"><input type="checkbox" class="chk-row" ' + (isCheckedHandover ? 'checked' : '') + ' onchange="toggleChonBanGiao(\'' + hs.id + '\', this.checked)"></td>' +
+            '<td class="admin-only-col" style="text-align:center;" onclick="event.stopPropagation();"><input type="checkbox" class="chk-row" ' + (isCheckedHandover ? 'checked' : '') + ' onchange="toggleChonBanGiao(\'' + hs.id + '\', this.checked)"></td>' +
             '<td><b>' + hs.id + '</b></td>' +
             '<td style="white-space: nowrap; font-weight: 700; color: #0f62fe;">' + soTrichDoText + '</td>' +
             '<td>' + (hs.xaThuMuc || '-') + '</td>' +
@@ -4154,10 +4154,6 @@ window.moFormNhapMoiHoSo = function () {
     } else if (drawer) {
         drawer.classList.add('open');
     }
-}
-    body:not(.role-admin) .admin-only-col,
-body:not(.role-admin) [data-allow="admin"] {
-    display: none !important;
 }
 </script>
 </body>
