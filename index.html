@@ -1297,7 +1297,7 @@
             const allowedRoles = el.getAttribute('data-allow').split(',').map(s => s.trim().toLowerCase());
             el.style.display = allowedRoles.includes(role) ? '' : 'none';
         });
-
+    }
         document.querySelectorAll('.btn-handover-top, .btn-handover').forEach(el => {
             el.style.display = isAdmin ? '' : 'none';
         });
