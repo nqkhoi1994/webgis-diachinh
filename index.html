@@ -437,7 +437,7 @@
 </div>
 
 <!-- NÚT KÍCH HOẠT NỔI -->
-<<div class="floating-triggers" id="floatingTriggers">
+<div class="floating-triggers"
     <button type="button" class="trigger-btn" onclick="openLeftDrawer()" style="display: none;">
         <span>Nhập / Sửa Hồ sơ</span>
     </button>
@@ -2287,14 +2287,14 @@ let danhSachKhoanChiTam = [];
         const rowsThu = dsThang.map((h, idx) => {
             const kq = tinhTienBanVe(h.dienTich);
             tongThu += kq.gia;
-            const ma = (h.soTrichDo && h.soTrichDo.trim()) ? h.soTrichDo.trim() : h.id;
+            const ma = (h.soTrichDo || h.so_trich_do || h.id || '').toString().trim() : h.id;
             return `
                 <tr>
                     <td style="padding:5px 6px;border-bottom:1px solid #e2e8f0;text-align:center;">${idx + 1}</td>
                     <td style="padding:5px 6px;border-bottom:1px solid #e2e8f0;font-weight:700;color:#0f62fe;">${ma}</td>
                     <td style="padding:5px 6px;border-bottom:1px solid #e2e8f0;">${h.chuDat || '-'}</td>
                     <td style="padding:5px 6px;border-bottom:1px solid #e2e8f0;text-align:right;">${h.dienTich || 0} m²</td>
-                    <td style="padding:5px 6px;border-bottom:1px solid #e2e8f0;text-align:right;font-weight:700;color:#15803d;">${kq.gia.toLocaleString('vi-VN')} đ</td>
+                    <td style="padding:5px 6px;border-bottom:1px solid #e2e8f0;text-align:right;font-weight:700;color:#15803d;">${(Number(kq?.gia) || 0).toLocaleString('vi-VN')} đ</td>
                 </tr>
             `;
         }).join('');
@@ -2304,7 +2304,7 @@ let danhSachKhoanChiTam = [];
 
         const rowsChi = danhSachKhoanChiTam.map((c, idx) => `
             <tr>
-                <td style="padding:5px 6px;border-bottom:1px solid #e2e8f0;">${c.noiDung}</td>
+                <td style="padding:5px 6px;border-bottom:1px solid #e2e8f0;">${c.noiDung || c.noi_dung || '-'}</td>
                 <td style="padding:5px 6px;border-bottom:1px solid #e2e8f0;text-align:right;color:#dc2626;font-weight:700;">${Number(c.soTien).toLocaleString('vi-VN')} đ</td>
                 <td style="padding:5px 6px;border-bottom:1px solid #e2e8f0;text-align:center;">
                     <button type="button" onclick="xoaKhoanChiThang('${thangChon}', '${c.id || ''}', ${idx}, ${chiTinhHoanThanh})" style="border:none;background:#fee2e2;color:#dc2626;border-radius:4px;padding:1px 6px;cursor:pointer;font-weight:700;">&times;</button>
@@ -2442,7 +2442,6 @@ let danhSachKhoanChiTam = [];
         await moBaoCaoThuChiThang(thangChon, chiTinhHoanThanh);
     }
 
-    let danhSachKhoanChiTam = [];
     function moBaoCaoThuChiThang(selectedMonth = null, chiTinhHoanThanh = false) {
         if (!coQuyenXemThuChi()) {
             alert('Chỉ tài khoản ADMIN và TIẾP NHẬN mới được xem Báo cáo Thu - Chi!');
