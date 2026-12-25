@@ -1292,6 +1292,23 @@
             const allowedRoles = el.getAttribute('data-allow').split(',').map(s => s.trim());
             el.style.display = allowedRoles.includes(role) ? '' : 'none';
         });
+        const roleLower = String(role || '').toLowerCase();
+        const isKyThuat = roleLower === 'ky_thuat';
+
+        document.querySelectorAll('.btn-handover-top, .btn-handover').forEach(el => {
+            el.style.display = isKyThuat ? 'none' : '';
+        });
+
+        const btnLichSu = document.querySelector('button[onclick*="moModalLichSuBanGiao"]');
+        if (btnLichSu) btnLichSu.style.display = isKyThuat ? 'none' : '';
+
+        const chkAll = document.getElementById('chkAllHoSo');
+        if (chkAll && chkAll.closest('th')) {
+            chkAll.closest('th').style.display = isKyThuat ? 'none' : '';
+        }
+        document.querySelectorAll('#danhSachHoSo tr td:first-child').forEach(td => {
+            td.style.display = isKyThuat ? 'none' : '';
+        });
     }
 
     let permissionChannel = null;
