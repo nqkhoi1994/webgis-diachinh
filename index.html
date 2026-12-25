@@ -1293,25 +1293,25 @@
             btnUsers.style.display = isAdmin ? 'inline-block' : 'none';
         }
 
-        document.querySelectorAll('[data-allow]').forEach(el => {
+      document.querySelectorAll('[data-allow]').forEach(el => {
             const allowedRoles = el.getAttribute('data-allow').split(',').map(s => s.trim().toLowerCase());
             el.style.display = allowedRoles.includes(role) ? '' : 'none';
         });
-    }
+
         document.querySelectorAll('.btn-handover-top, .btn-handover').forEach(el => {
             el.style.display = isAdmin ? '' : 'none';
         });
-    }
 
         const btnLichSu = document.querySelector('button[onclick*="moModalLichSuBanGiao"]');
-        if (btnLichSu) btnLichSu.style.display = isKyThuat ? 'none' : '';
+        if (btnLichSu) btnLichSu.style.display = isAdmin ? '' : 'none';
 
         const chkAll = document.getElementById('chkAllHoSo');
         if (chkAll && chkAll.closest('th')) {
-            chkAll.closest('th').style.display = isKyThuat ? 'none' : '';
+            chkAll.closest('th').style.display = isAdmin ? '' : 'none';
         }
+
         document.querySelectorAll('#danhSachHoSo tr td:first-child').forEach(td => {
-            td.style.display = isKyThuat ? 'none' : '';
+            td.style.display = isAdmin ? '' : 'none';
         });
     }
 
