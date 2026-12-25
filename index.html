@@ -1418,19 +1418,32 @@ function locHoSoTheoQuyen(dsHoSo = []) {
         await taiDanhSachNhanVien();
     }
 
-    async function taoTaiKhoanNhanVien() {
-        const fullName = document.getElementById('newEmpName').value.trim();
-        const role = document.getElementById('newEmpRole').value;
-        const email = document.getElementById('newEmpEmail').value.trim();
-        const password = document.getElementById('newEmpPassword').value;
-        const msgEl = document.getElementById('empAdminMsg');
-        const btn = document.getElementById('btnTaoTaiKhoanEmp');
+  async function taoTaiKhoanNhanVien() {
+    const full_name = (document.getElementById('newEmpName')?.value || '').trim();
+    const role = (document.getElementById('newEmpRole')?.value || 'ky_thuat').trim();
+    const email = (document.getElementById('newEmpEmail')?.value || '').trim();
+    const password = document.getElementById('newEmpPassword')?.value || '';
+    const msgEl = document.getElementById('empAdminMsg');
 
-        if (!email || !password || password.length < 6) {
-            msgEl.style.color = '#dc3545';
-            msgEl.textContent = 'Vui lòng nhập email hợp lệ và mật khẩu tối thiểu 6 ký tự.';
-            return;
-        }
+    if (!email || !password || password.length < 6) {
+        if (msgEl) msgEl.textContent = 'Nhập đủ email và mật khẩu tối thiểu 6 ký tự.';
+        return;
+    }
+
+    if (msgEl) msgEl.textContent = 'Đang tạo tài khoản...';
+    const { data, error } = await sbClient.functions.invoke('admin-users', {
+        body: { action: 'create', email, password, full_name, role }
+    });
+
+    if (error || data?.error) {
+        if (msgEl) msgEl.textContent = 'Lỗi: ' + (data?.error || error.message);
+        return;
+    }
+
+    if (msgEl) msgEl.textContent = 'Đã tạo và đồng bộ quyền thành công.';
+    document.getElementById('newEmpPassword').value = '';
+    await taiDanhSachNhanVien();
+}
 
         btn.disabled = true;
         msgEl.style.color = '#0d6efd';
