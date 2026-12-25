@@ -1277,7 +1277,12 @@
 
     function apDungPhanQuyenGiaoDien() {
         const profile = window.currentUserProfile || {};
-        const role = profile.role || 'tiep_nhan';
+        const role = String(profile.role || 'tiep_nhan').toLowerCase();
+        const isAdmin = role === 'admin';
+
+        document.body.classList.remove('role-admin', 'role-ky_thuat', 'role-tiep_nhan');
+        document.body.classList.add(`role-${role}`);
+
         const badge = document.getElementById('user-info-badge');
         if (badge) {
             badge.textContent = `${profile.full_name || profile.email || 'Nhân viên'} (${role.toUpperCase()})`;
@@ -1285,19 +1290,18 @@
 
         const btnUsers = document.getElementById('btn-open-users');
         if (btnUsers) {
-            btnUsers.style.display = role === 'admin' ? 'inline-block' : 'none';
+            btnUsers.style.display = isAdmin ? 'inline-block' : 'none';
         }
 
         document.querySelectorAll('[data-allow]').forEach(el => {
-            const allowedRoles = el.getAttribute('data-allow').split(',').map(s => s.trim());
+            const allowedRoles = el.getAttribute('data-allow').split(',').map(s => s.trim().toLowerCase());
             el.style.display = allowedRoles.includes(role) ? '' : 'none';
         });
-        const roleLower = String(role || '').toLowerCase();
-        const isKyThuat = roleLower === 'ky_thuat';
 
         document.querySelectorAll('.btn-handover-top, .btn-handover').forEach(el => {
-            el.style.display = isKyThuat ? 'none' : '';
+            el.style.display = isAdmin ? '' : 'none';
         });
+    }
 
         const btnLichSu = document.querySelector('button[onclick*="moModalLichSuBanGiao"]');
         if (btnLichSu) btnLichSu.style.display = isKyThuat ? 'none' : '';
@@ -4150,6 +4154,10 @@ window.moFormNhapMoiHoSo = function () {
     } else if (drawer) {
         drawer.classList.add('open');
     }
+}
+    body:not(.role-admin) .admin-only-col,
+body:not(.role-admin) [data-allow="admin"] {
+    display: none !important;
 }
 </script>
 </body>
