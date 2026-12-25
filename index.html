@@ -2287,7 +2287,7 @@ let danhSachKhoanChiTam = [];
         const rowsThu = dsThang.map((h, idx) => {
             const kq = tinhTienBanVe(h.dienTich);
             tongThu += kq.gia;
-            const ma = (h.soTrichDo || h.so_trich_do || h.id || '').toString().trim() : h.id;
+            const ma = String(h.soTrichDo || h.so_trich_do || h.id || '').trim() || h.id;
             return `
                 <tr>
                     <td style="padding:5px 6px;border-bottom:1px solid #e2e8f0;text-align:center;">${idx + 1}</td>
