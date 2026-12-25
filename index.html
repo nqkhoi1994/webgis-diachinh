@@ -1445,31 +1445,6 @@ function locHoSoTheoQuyen(dsHoSo = []) {
     await taiDanhSachNhanVien();
 }
 
-        btn.disabled = true;
-        msgEl.style.color = '#0d6efd';
-        msgEl.textContent = 'Đang tạo tài khoản và đồng bộ hồ sơ...';
-
-        let createdViaAuth = false;
-        if (typeof sbClient.functions?.invoke === 'function') {
-            const { data: fnData, error: fnErr } = await sbClient.functions.invoke('create-employee', {
-                body: { email, password, full_name: fullName || email.split('@')[0], role }
-            });
-            if (!fnErr && !fnData?.error) {
-                createdViaAuth = true;
-            }
-        }
-
-        if (!createdViaAuth) {
-            const { error: upsertErr } = await sbClient
-                .from('employees')
-                .upsert({
-                    email,
-                    full_name: fullName || email.split('@')[0],
-                    role,
-                    is_active: true,
-                    updated_at: new Date().toISOString()
-                }, { onConflict: 'email' });
-
             if (upsertErr) {
                 btn.disabled = false;
                 msgEl.style.color = '#dc3545';
