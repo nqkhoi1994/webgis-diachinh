@@ -824,8 +824,8 @@
     <div class="table-topbar">
         <span class="table-topbar-title">📋 Danh sách Hồ sơ & Thư mục Xã</span>
         <div style="display:flex; gap:6px; align-items:center;">
-            <button type="button" class="btn-handover-top" onclick="moModalBanGiaoNhieu()">🤝 Bàn giao đã chọn (<span id="handoverSelectedCount">0</span>)</button>
-<button type="button" class="btn-export" style="background:#475569;" onclick="moModalLichSuBanGiao()">📜 Lịch sử bàn giao</button>
+            <button type="button" class="btn-handover-top" data-allow="admin" onclick="moModalBanGiaoNhieu()">🤝 Bàn giao đã chọn (<span id="handoverSelectedCount">0</span>)</button>
+<button type="button" class="btn-export" data-allow="admin" style="background:#475569;" onclick="moModalLichSuBanGiao()">📜 Lịch sử bàn giao</button>
             <button type="button" class="btn-export" data-allow="admin,ky_thuat,tiep_nhan" style="background:#2563eb;" onclick="moBaoCaoTienDoThang()">📈 BC Tiến độ tháng</button>
             <button type="button" class="btn-export" data-allow="admin,tiep_nhan" style="background:#16a34a;" onclick="moBaoCaoThuChiThang()">💰 BC Thu chi tháng</button>
             <button type="button" class="btn-close-drawer" onclick="closeBottomDrawer()" title="Ẩn danh sách">&times;</button>
