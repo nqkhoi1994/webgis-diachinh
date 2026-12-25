@@ -3961,7 +3961,37 @@ window.addEventListener('beforeunload', dangXuatKhiTatApp);
         `);
         win.document.close();
     }
+window.xoaMotLichSuBanGiao = function (idx) {
+        const role = String(window.currentUserProfile?.role || '').toLowerCase();
+        if (role !== 'admin') {
+            alert('Chỉ tài khoản Quản trị (ADMIN) mới có quyền xóa lịch sử bàn giao!');
+            return;
+        }
+        let history = [];
+        try { history = JSON.parse(localStorage.getItem(HANDOVER_HISTORY_KEY) || '[]'); } catch (_) {}
+        const rec = history[idx];
+        if (!rec) return;
 
+        const tenNhan = rec.nguoiNhan || 'nhân viên';
+        const ngay = (typeof dinhDangNgayVN === 'function') ? dinhDangNgayVN(rec.ngayGiao) : (rec.ngayGiao || '');
+        if (!confirm('Xóa lịch sử bàn giao ngày ' + ngay + ' cho ' + tenNhan + '?')) return;
+
+        history.splice(idx, 1);
+        localStorage.setItem(HANDOVER_HISTORY_KEY, JSON.stringify(history));
+        moModalLichSuBanGiao();
+    };
+
+    window.xoaToanBoLichSuBanGiao = function () {
+        const role = String(window.currentUserProfile?.role || '').toLowerCase();
+        if (role !== 'admin') {
+            alert('Chỉ tài khoản Quản trị (ADMIN) mới có quyền xóa toàn bộ lịch sử bàn giao!');
+            return;
+        }
+        if (!confirm('Bạn có chắc muốn xóa TOÀN BỘ lịch sử bàn giao hồ sơ? Hành động này không thể hoàn tác.')) return;
+
+        localStorage.removeItem(HANDOVER_HISTORY_KEY);
+        moModalLichSuBanGiao();
+    };
     function moModalLichSuBanGiao() {
         let history = [];
         try { history = JSON.parse(localStorage.getItem(HANDOVER_HISTORY_KEY) || '[]'); } catch (_) {}
