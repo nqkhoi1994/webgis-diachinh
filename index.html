@@ -610,11 +610,12 @@
 
 <!-- NÚT KÍCH HOẠT NỔI -->
 <div class="floating-triggers" id="floatingTriggers">
-    <button type="button" class="trigger-btn" onclick="openLeftDrawer()">
+    <button type="button" class="trigger-btn" data-allow="admin,tiep_nhan,ky_thuat" onclick="openLeftDrawer()">
         <span>📝 Nhập / Sửa Hồ sơ</span>
-  <button type="button" class="trigger-btn trigger-btn-new" onclick="moFormNhapMoiHoSo()">
-    <span>+ Nhập mới</span>
-</button>
+    </button>
+    <button type="button" class="trigger-btn trigger-btn-new" data-allow="admin,tiep_nhan" onclick="moFormNhapMoiHoSo()">
+        <span>+ Nhập mới</span>
+    </button>
     <button type="button" class="trigger-btn" onclick="openBottomDrawer()">
         <span>📋 Danh sách Hồ sơ</span>
         <span class="trigger-pill-count" id="triggerTotalCount">0</span>
@@ -2467,7 +2468,7 @@ async function xuLyDangXuat() {
             else if (hs.trangThai === '4') stHtml = '<span class="badge-st-4">4. Đã có bản vẽ</span>';
             else stHtml = '<span class="badge-st-1">1. Nhập mới</span>';
 
-            const canEdit = ['admin', 'ky_thuat'].includes(role);
+            const canEdit = ['admin', 'ky_thuat', 'tiep_nhan'].includes(role);
             const canDelete = role === 'admin';
             const lichDoText = hs.lichDoDac ? dinhDangNgayVN(hs.lichDoDac) : '-';
             const nguoiThucHienText = hs.nguoiThucHien || '-';
