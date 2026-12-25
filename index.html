@@ -494,6 +494,31 @@
 .left-drawer.readonly-mode .btn-reset {
     display: none !important;
 }
+   .trigger-btn-new {
+    background: #059669;
+    color: #fff;
+    font-weight: 700;
+}
+.trigger-btn-new:hover {
+    background: #047857;
+}
+.drawer-mode-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    margin-left: 8px;
+}
+.drawer-mode-badge.is-create {
+    background: #d1fae5;
+    color: #065f46;
+}
+.drawer-mode-badge.is-edit {
+    background: #dbeafe;
+    color: #1e40af;
+}
     </style>
 </head>
 <body>
@@ -505,6 +530,7 @@
 <header class="topbar">
     <div class="brand">
         <span class="brand-tag">VN-2000</span>
+        <span id="drawerModeBadge" class="drawer-mode-badge is-create">Nhập mới</span>
         <span>WebGIS Quản lý Hồ sơ Địa chính</span>
     </div>
 
@@ -540,7 +566,9 @@
 <div class="floating-triggers" id="floatingTriggers">
     <button type="button" class="trigger-btn" onclick="openLeftDrawer()">
         <span>📝 Nhập / Sửa Hồ sơ</span>
-    </button>
+  <button type="button" class="trigger-btn trigger-btn-new" onclick="moFormNhapMoiHoSo()">
+    <span>+ Nhập mới</span>
+</button>
     <button type="button" class="trigger-btn" onclick="openBottomDrawer()">
         <span>📋 Danh sách Hồ sơ</span>
         <span class="trigger-pill-count" id="triggerTotalCount">0</span>
@@ -550,7 +578,7 @@
 <!-- NGĂN KÉO TRÁI: FORM HỒ SƠ -->
 <aside class="left-drawer" id="leftDrawer">
     <div class="drawer-top">
-        <h3>Thông tin Hồ sơ Địa chính</h3>
+       <h3>Thông tin Hồ sơ Địa chính <span id="drawerModeBadge" class="drawer-mode-badge is-create">Nhập mới</span></h3>
         <button type="button" class="btn-close-drawer" onclick="closeLeftDrawer()" title="Ẩn form">&times;</button>
     </div>
 
@@ -4050,6 +4078,62 @@ window.xoaMotLichSuBanGiao = function (idx) {
 
         document.body.insertAdjacentHTML('beforeend', modalHtml);
     }
+    window.editingRecordId = null;
+
+function setDrawerMode(isCreate) {
+    const badge = document.getElementById('drawerModeBadge');
+    if (badge) {
+        badge.textContent = isCreate ? 'Nhập mới' : 'Đang sửa';
+        badge.className = 'drawer-mode-badge ' + (isCreate ? 'is-create' : 'is-edit');
+    }
+}
+
+window.moFormNhapMoiHoSo = function () {
+    if (window.canEdit === false || String(window.currentUserProfile?.role || '').toLowerCase() === 'viewer') {
+        alert('Tài khoản hiện tại chỉ có quyền xem, không thể nhập hồ sơ mới.');
+        return;
+    }
+
+    window.editingRecordId = null;
+    const drawer = document.getElementById('leftDrawer');
+    const formContent = document.getElementById('formContent');
+
+    if (formContent) {
+        formContent.querySelectorAll('input, select, textarea').forEach(el => {
+            if (el.type === 'checkbox' || el.type === 'radio') {
+                el.checked = false;
+            } else {
+                el.value = '';
+            }
+            delete el.dataset.manualEdited;
+        });
+    }
+
+    // Mặc định trạng thái 1. Nhập mới, ngày hôm nay và người thực hiện theo tài khoản đăng nhập
+    const trangThaiEl = document.getElementById('trangThai') || document.querySelector('#leftDrawer [name="trangThai"]');
+    if (trangThaiEl) trangThaiEl.value = '1';
+
+    const ngayEl = document.getElementById('ngayThang') || document.querySelector('#leftDrawer [name="ngayThang"]');
+    if (ngayEl) ngayEl.value = new Date().toISOString().slice(0, 10);
+
+    const nguoiEl = document.getElementById('nguoiThucHien') || document.querySelector('#leftDrawer [name="nguoiThucHien"]');
+    const tenUser = window.currentUserProfile?.full_name || window.currentUserProfile?.ho_ten || window.currentUser?.email || '';
+    if (nguoiEl && tenUser) nguoiEl.value = tenUser;
+
+    // Nếu có hàm sinh mã hồ sơ theo xã hiện có thì gọi lại
+    const xaEl = document.getElementById('xaThuMuc') || document.getElementById('xa');
+    if (xaEl && !xaEl.value) xaEl.value = 'U Minh Thượng';
+    if (typeof tuDongSinhMaHoSo === 'function') tuDongSinhMaHoSo();
+
+    if (drawer) drawer.classList.remove('readonly-mode');
+    setDrawerMode(true);
+
+    if (typeof openLeftDrawer === 'function') {
+        openLeftDrawer();
+    } else if (drawer) {
+        drawer.classList.add('open');
+    }
+}
 </script>
 </body>
 </html>
