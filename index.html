@@ -1443,7 +1443,6 @@ function locHoSoTheoQuyen(dsHoSo = []) {
     if (msgEl) msgEl.textContent = 'Đã tạo và đồng bộ quyền thành công.';
     document.getElementById('newEmpPassword').value = '';
     await taiDanhSachNhanVien();
-}
 
             if (upsertErr) {
                 btn.disabled = false;
@@ -1451,7 +1450,6 @@ function locHoSoTheoQuyen(dsHoSo = []) {
                 msgEl.textContent = 'Lỗi lưu phân quyền: ' + upsertErr.message;
                 return;
             }
-        }
 
         btn.disabled = false;
         document.getElementById('newEmpName').value = '';
@@ -1463,7 +1461,6 @@ function locHoSoTheoQuyen(dsHoSo = []) {
             : `Đã lưu phân quyền cho ${email} trên bảng employees (hãy tạo user cùng email trong Supabase Auth nếu chưa có).`;
 
         await taiDanhSachNhanVien();
-    }
 
     function mapRowFromDb(row) {
         const diaChi = row.dia_chi || '';
@@ -1500,7 +1497,6 @@ function locHoSoTheoQuyen(dsHoSo = []) {
             updatedAt: rawNgay,
             ngayThang: dinhDangNgayVN(rawNgay)
         };
-    }
 
     function mapRowToDb(hs) {
         const xaThuMuc = xacDinhThuMucXa(hs.xaThuMuc, hs.diaChi, hs.maXa);
@@ -1528,7 +1524,6 @@ function locHoSoTheoQuyen(dsHoSo = []) {
             nguoi_tao: window.currentUserProfile?.id || null,
             updated_at: new Date().toISOString()
         };
-    }
 
     async function taiHoSoTuSupabase() {
         const { data, error } = await sbClient
