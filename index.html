@@ -4020,64 +4020,119 @@ window.xoaMotLichSuBanGiao = function (idx) {
         localStorage.removeItem(HANDOVER_HISTORY_KEY);
         moModalLichSuBanGiao();
     };
-    function moModalLichSuBanGiao() {
-        let history = [];
-        try { history = JSON.parse(localStorage.getItem(HANDOVER_HISTORY_KEY) || '[]'); } catch (_) {}
+    async function moModalLichSuBanGiao() {
+    let history = [];
+    try {
+        history = await taiLichSuBanGiaoSupabase();
+    } catch (_) {}
 
-        const isAdmin = window.currentUserProfile?.role === 'admin';
-
-        let itemsHtml = '';
-        if (history.length) {
-            itemsHtml = history.map(function (rec, idx) {
-                const dsHoSo = (rec.hoSoList || []).map(function (h) { return h.id; }).join(', ');
-                const soLuong = (rec.hoSoList || []).length;
-                const ghiChuHtml = rec.ghiChu
-                    ? '<div style="color:#475569;"><b>Ghi chú:</b> ' + rec.ghiChu + '</div>'
-                    : '';
-                const btnXoaMot = isAdmin
-                    ? '<button type="button" onclick="xoaMotLichSuBanGiao(' + idx + ')" style="border:none;background:#ef4444;color:#fff;padding:2px 8px;border-radius:4px;font-size:11px;cursor:pointer;font-weight:600;">🗑 Xóa</button>'
-                    : '';
-
-                return '<div class="handover-history-item">' +
-                    '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">' +
-                        '<b>' + dinhDangNgayVN(rec.ngayGiao) + ' — ' + rec.nguoiGiao + ' ➔ <span style="color:#6d28d9;">' + rec.nguoiNhan + '</span></b>' +
-                        '<div style="display:flex;gap:5px;white-space:nowrap;">' +
-                            '<button type="button" onclick=\'inPhieuBanGiao(JSON.parse(localStorage.getItem("' + HANDOVER_HISTORY_KEY + '"))[' + idx + '])\' style="border:none;background:#0f62fe;color:#fff;padding:2px 8px;border-radius:4px;font-size:11px;cursor:pointer;font-weight:600;">🖨 In lại</button>' +
-                            btnXoaMot +
-                        '</div>' +
-                    '</div>' +
-                    '<div><b>Nội dung:</b> ' + rec.mucDich + ' (' + soLuong + ' hồ sơ: ' + dsHoSo + ')</div>' +
-                    ghiChuHtml +
-                '</div>';
-            }).join('');
-        } else {
-            itemsHtml = '<div style="text-align:center;color:#64748b;padding:18px;">Chưa có lịch sử bàn giao nào.</div>';
-        }
-
-        const old = document.getElementById('modal-lich-su-ban-giao');
-        if (old) old.remove();
-
-        const btnXoaHet = (isAdmin && history.length)
-            ? '<button type="button" onclick="xoaToanBoLichSuBanGiao()" style="background:#fee2e2;color:#dc2626;border:1px solid #fecaca;padding:7px 12px;border-radius:6px;font-weight:700;cursor:pointer;font-size:12px;">🗑 Xóa toàn bộ lịch sử</button>'
-            : '<span></span>';
-
-        const modalHtml =
-            '<div id="modal-lich-su-ban-giao" style="position:fixed;inset:0;background:rgba(15,23,42,0.6);z-index:3500;display:flex;align-items:center;justify-content:center;padding:14px;">' +
-                '<div style="background:#fff;border-radius:12px;width:620px;max-width:96%;padding:18px;box-shadow:0 16px 40px rgba(15,23,42,0.3);max-height:90vh;overflow-y:auto;">' +
-                    '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:10px;margin-bottom:12px;">' +
-                        '<h3 style="margin:0;font-size:15px;color:#0f172a;">📜 Lịch sử bàn giao hồ sơ</h3>' +
-                        '<button type="button" onclick="document.getElementById(\'modal-lich-su-ban-giao\').remove()" style="border:none;background:none;font-size:20px;cursor:pointer;">&times;</button>' +
-                    '</div>' +
-                    '<div>' + itemsHtml + '</div>' +
-                    '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;">' +
-                        btnXoaHet +
-                        '<button type="button" onclick="document.getElementById(\'modal-lich-su-ban-giao\').remove()" style="background:#e2e8f0;color:#334155;border:none;padding:7px 14px;border-radius:6px;font-weight:600;cursor:pointer;">Đóng</button>' +
-                    '</div>' +
-                '</div>' +
-            '</div>';
-
-        document.body.insertAdjacentHTML('beforeend', modalHtml);
+    if (!Array.isArray(history) || history.length === 0) {
+        try {
+            const localHist = JSON.parse(localStorage.getItem(HANDOVER_HISTORY_KEY) || '[]');
+            if (Array.isArray(localHist) && localHist.length > 0) {
+                history = localHist.map((rec, idx) => ({ ...rec, _localIdx: idx }));
+            }
+        } catch (_) {}
     }
+
+    const role = String(window.currentUserProfile?.role || '').toLowerCase();
+    const isAdmin = role === 'admin';
+
+    const chuanHoaTen = (s) => String(s || '')
+        .trim()
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/\s+/g, ' ');
+
+    const tenHienTai = chuanHoaTen(
+        window.currentUserProfile?.full_name ||
+        window.currentUserProfile?.ho_ten ||
+        window.currentUser?.user_metadata?.full_name ||
+        ''
+    );
+    const uidHienTai = window.currentUser?.id || '';
+
+    const visibleHistory = history.filter((rec) => {
+        if (isAdmin) return true;
+        const nhanId = rec.nguoi_nhan_id || rec.nguoiNhanId || '';
+        const nguoiNhan = chuanHoaTen(rec.nguoi_nhan || rec.nguoiNhan || '');
+        return (uidHienTai && nhanId === uidHienTai) || (tenHienTai && nguoiNhan === tenHienTai);
+    });
+
+    let itemsHtml = '';
+    if (visibleHistory.length > 0) {
+        itemsHtml = visibleHistory.map((rec, idx) => {
+            const dsMa = Array.isArray(rec.danh_sach_ma) && rec.danh_sach_ma.length
+                ? rec.danh_sach_ma.join(', ')
+                : (rec.hoSoList || []).map((h) => h.id).join(', ');
+            const soLuong = rec.so_luong ?? (Array.isArray(rec.danh_sach_ma) ? rec.danh_sach_ma.length : (rec.hoSoList || []).length);
+            const ngayGiao = rec.ngay_giao || rec.ngayGiao || '';
+            const nguoiGiao = rec.nguoi_giao || rec.nguoiGiao || '';
+            const nguoiNhan = rec.nguoi_nhan || rec.nguoiNhan || '';
+            const noiDung = rec.noi_dung || (soLuong ? `Xử lý hồ sơ (${soLuong} hồ sơ: ${dsMa})` : '');
+            const ghiChu = rec.ghi_chu || rec.ghiChu || '';
+
+            const ghiChuHtml = ghiChu
+                ? '<div style="color:#475569;"><b>Ghi chú:</b> ' + ghiChu + '</div>'
+                : '';
+
+            const deleteAction = rec.id
+                ? `xoaLichSuSupabaseVaMoLai('${rec.id}')`
+                : `xoaMotLichSuBanGiao(${rec._localIdx ?? idx})`;
+
+            const btnXoaMot = isAdmin
+                ? `<button type="button" onclick="${deleteAction}" style="border:none;background:#ef4444;color:#fff;padding:2px 8px;border-radius:4px;cursor:pointer;">Xóa</button>`
+                : '';
+
+            return '<div class="handover-history-item">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">' +
+                '<b>' + ngayGiao + ' — ' + nguoiGiao + ' → <span style="color:#0d28d9;">' + nguoiNhan + '</span></b>' +
+                '<div style="display:flex;gap:4px;">' + btnXoaMot + '</div>' +
+                '</div>' +
+                (noiDung ? '<div><b>Nội dung:</b> ' + noiDung + '</div>' : '') +
+                ghiChuHtml +
+                '</div>';
+        }).join('');
+    } else {
+        itemsHtml = '<div style="color:#64748b;padding:12px 0;">Chưa có thông báo giao việc nào dành cho bạn.</div>';
+    }
+
+    const btnXoaHet = isAdmin
+        ? '<button type="button" onclick="xoaToanBoLichSuVaMoLai()" style="background:#fee2e2;color:#dc2626;border:1px solid #fecaca;padding:7px 12px;border-radius:6px;cursor:pointer;font-weight:600;">Xóa toàn bộ lịch sử</button>'
+        : '';
+
+    const oldModal = document.getElementById('modal-lich-su-ban-giao');
+    if (oldModal) oldModal.remove();
+
+    const modalHtml =
+        '<div id="modal-lich-su-ban-giao" style="position:fixed;inset:0;background:rgba(15,23,42,0.6);z-index:3500;display:flex;align-items:center;justify-content:center;">' +
+        '<div style="background:#fff;border-radius:12px;width:620px;max-width:96%;padding:18px;box-shadow:0 16px 40px rgba(15,23,42,0.3);max-height:90vh;overflow:auto;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:10px;margin-bottom:12px;">' +
+        '<h3 style="margin:0;font-size:15px;color:#0f172a;">Lịch sử bàn giao hồ sơ</h3>' +
+        '<button type="button" onclick="document.getElementById(\'modal-lich-su-ban-giao\').remove()" style="border:none;background:none;font-size:20px;cursor:pointer;">&times;</button>' +
+        '</div>' +
+        '<div>' + itemsHtml + '</div>' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;">' +
+        btnXoaHet +
+        '<button type="button" onclick="document.getElementById(\'modal-lich-su-ban-giao\').remove()" style="background:#e2e8f0;color:#334155;border:none;padding:7px 14px;border-radius:6px;cursor:pointer;font-weight:600;">Đóng</button>' +
+        '</div>' +
+        '</div>' +
+        '</div>';
+
+    document.body.insertAdjacentHTML('beforeend', modalHtml);
+}
+
+window.xoaLichSuSupabaseVaMoLai = async function (id) {
+    const ok = await xoaMotLichSuSupabase(id);
+    if (ok) moModalLichSuBanGiao();
+};
+
+window.xoaToanBoLichSuVaMoLai = async function () {
+    if (!confirm('Xóa toàn bộ lịch sử bàn giao trên Supabase?')) return;
+    const ok = await xoaToanBoLichSuSupabase();
+    if (ok) moModalLichSuBanGiao();
+};
     window.editingRecordId = null;
 
 function setDrawerMode(isCreate) {
@@ -4133,6 +4188,81 @@ window.moFormNhapMoiHoSo = function () {
     } else if (drawer) {
         drawer.classList.add('open');
     }
+}
+    // Lưu 1 lượt bàn giao mới lên Supabase
+window.luuLichSuBanGiaoSupabase = async function ({
+  nguoiNhan,
+  nguoiNhanId = null,
+  noiDung = '',
+  ghiChu = '',
+  danhSachMa = [],
+  ngayGiao = new Date().toLocaleDateString('vi-VN')
+}) {
+  const client = window.supabaseClient || window.supabase;
+  if (!client) throw new Error('Chưa khởi tạo kết nối Supabase');
+
+  const nguoiGiao =
+    window.currentUserProfile?.full_name ||
+    window.currentUser?.email ||
+    '';
+
+  const { data, error } = await client
+    .from('handover_history')
+    .insert({
+      ngay_giao: ngayGiao,
+      nguoi_giao: nguoiGiao,
+      nguoi_giao_id: window.currentUser?.id || null,
+      nguoi_nhan: nguoiNhan,
+      nguoi_nhan_id: nguoiNhanId,
+      noi_dung: noiDung,
+      ghi_chu: ghiChu,
+      danh_sach_ma: danhSachMa,
+      so_luong: danhSachMa.length
+    })
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data;
+};
+
+// Tải lịch sử (RLS đã tự lọc: ADMIN thấy hết, nhân viên chỉ thấy của mình)
+window.taiLichSuBanGiaoSupabase = async function () {
+  const client = window.supabaseClient || window.supabase;
+  if (!client) return [];
+
+  const { data, error } = await client
+    .from('handover_history')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    console.error('Lỗi tải lịch sử bàn giao:', error);
+    return [];
+  }
+  return data || [];
+};
+
+// Xóa 1 dòng (chỉ ADMIN mới xóa được nhờ RLS)
+window.xoaMotLichSuSupabase = async function (id) {
+  const client = window.supabaseClient || window.supabase;
+  const { error } = await client.from('handover_history').delete().eq('id', id);
+  if (error) {
+    alert('Không xóa được: ' + error.message);
+    return false;
+  }
+  return true;
+};
+
+// Xóa toàn bộ (chỉ ADMIN)
+window.xoaToanBoLichSuSupabase = async function () {
+  const client = window.supabaseClient || window.supabase;
+  const { error } = await client.from('handover_history').delete().not('id', 'is', null);
+  if (error) {
+    alert('Không xóa được: ' + error.message);
+    return false;
+  }
+  return true;
 }
 </script>
 </body>
