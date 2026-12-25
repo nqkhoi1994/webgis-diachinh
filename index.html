@@ -2200,42 +2200,246 @@
         };
         reader.readAsText(file);
     }
+let danhSachKhoanChiTam = [];
 
-    // BÁO CÁO TIẾN ĐỘ & THU CHI
-    function layThangNamHienTaiYYYYMM() {
-        const now = new Date();
-        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-    }
-    function locHoSoTheoThang(yyyyMm) {
-        if (!yyyyMm) return danhSachHoSoData;
-        const [nam, thang] = yyyyMm.split('-').map(Number);
-        return danhSachHoSoData.filter(hs => {
-            if (hs.updatedAt) {
-                const d = new Date(hs.updatedAt);
-                if (!isNaN(d.getTime())) return d.getFullYear() === nam && (d.getMonth() + 1) === thang;
+    async function taiChiPhiThangSupabase(kyBaoCao) {
+        const localKey = `chi_phi_thang_${kyBaoCao}`;
+        let localItems = [];
+        try {
+            localItems = JSON.parse(localStorage.getItem(localKey) || '[]');
+        } catch (_) {
+            localItems = [];
+        }
+
+        if (typeof sbClient === 'undefined' || !sbClient) return localItems;
+
+        const { data, error } = await sbClient
+            .from('chi_phi_thang')
+            .select('id, ky_bao_cao, noi_dung, so_tien, ghi_chu, created_at')
+            .eq('ky_bao_cao', kyBaoCao)
+            .order('created_at', { ascending: false });
+
+        if (error) {
+            console.warn('Lỗi tải chi_phi_thang từ Supabase, dùng localStorage:', error.message);
+            return localItems;
+        }
+
+        if ((!data || data.length === 0) && Array.isArray(localItems) && localItems.length > 0) {
+            const rowsToMigrate = localItems
+                .filter(item => item && item.noiDung && Number(item.soTien) >= 0)
+                .map(item => ({
+                    ky_bao_cao: kyBaoCao,
+                    noi_dung: String(item.noiDung).trim(),
+                    so_tien: Number(item.soTien) || 0,
+                    ghi_chu: item.ghiChu || 'Chuyển từ localStorage'
+                }));
+
+            if (rowsToMigrate.length > 0) {
+                const { data: inserted, error: migErr } = await sbClient
+                    .from('chi_phi_thang')
+                    .insert(rowsToMigrate)
+                    .select('id, ky_bao_cao, noi_dung, so_tien, ghi_chu, created_at');
+
+                if (!migErr && inserted) {
+                    localStorage.removeItem(localKey);
+                    return inserted.map(r => ({
+                        id: r.id,
+                        noiDung: r.noi_dung,
+                        soTien: Number(r.so_tien) || 0,
+                        ghiChu: r.ghi_chu || ''
+                    }));
+                }
             }
-            return false;
-        });
+        }
+
+        return (data || []).map(r => ({
+            id: r.id,
+            noiDung: r.noi_dung,
+            soTien: Number(r.so_tien) || 0,
+            ghiChu: r.ghi_chu || ''
+        }));
     }
-    function moBaoCaoTienDoThang(selectedMonth = null) {
+
+    function kiemTraQuyenThuChi() {
+        if (typeof coQuyenXemThuChi === 'function') {
+            return Boolean(coQuyenXemThuChi());
+        }
+        const role = String(window.currentUserProfile?.role || '').toLowerCase();
+        return ['admin', 'tiep_nhan'].includes(role);
+    }
+
+    async function moBaoCaoThuChiThang(selectedMonth = null, chiTinhHoanThanh = false) {
+        if (!kiemTraQuyenThuChi()) {
+            alert('Chỉ tài khoản ADMIN và TIẾP NHẬN mới được xem Báo cáo Thu - Chi!');
+            return;
+        }
+
         const thangChon = selectedMonth || layThangNamHienTaiYYYYMM();
         const [nam, thang] = thangChon.split('-');
-        const dsThang = locHoSoTheoThang(thangChon);
-        const oldModal = document.getElementById('modal-bc-tiendo');
+        let dsThang = locHoSoTheoThang(thangChon);
+        if (chiTinhHoanThanh) {
+            dsThang = dsThang.filter(h => h.trangThai === '4');
+        }
+
+        danhSachKhoanChiTam = await taiChiPhiThangSupabase(thangChon);
+
+        let tongThu = 0;
+        const rowsThu = dsThang.map((h, idx) => {
+            const kq = tinhTienBanVe(h.dienTich);
+            tongThu += kq.gia;
+            const ma = (h.soTrichDo && h.soTrichDo.trim()) ? h.soTrichDo.trim() : h.id;
+            return `
+                <tr>
+                    <td style="padding:5px 6px;border-bottom:1px solid #e2e8f0;text-align:center;">${idx + 1}</td>
+                    <td style="padding:5px 6px;border-bottom:1px solid #e2e8f0;font-weight:700;color:#0f62fe;">${ma}</td>
+                    <td style="padding:5px 6px;border-bottom:1px solid #e2e8f0;">${h.chuDat || '-'}</td>
+                    <td style="padding:5px 6px;border-bottom:1px solid #e2e8f0;text-align:right;">${h.dienTich || 0} m²</td>
+                    <td style="padding:5px 6px;border-bottom:1px solid #e2e8f0;text-align:right;font-weight:700;color:#15803d;">${kq.gia.toLocaleString('vi-VN')} đ</td>
+                </tr>
+            `;
+        }).join('');
+
+        const tongChi = danhSachKhoanChiTam.reduce((s, c) => s + (Number(c.soTien) || 0), 0);
+        const chenhLech = tongThu - tongChi;
+
+        const rowsChi = danhSachKhoanChiTam.map((c, idx) => `
+            <tr>
+                <td style="padding:5px 6px;border-bottom:1px solid #e2e8f0;">${c.noiDung}</td>
+                <td style="padding:5px 6px;border-bottom:1px solid #e2e8f0;text-align:right;color:#dc2626;font-weight:700;">${Number(c.soTien).toLocaleString('vi-VN')} đ</td>
+                <td style="padding:5px 6px;border-bottom:1px solid #e2e8f0;text-align:center;">
+                    <button type="button" onclick="xoaKhoanChiThang('${thangChon}', '${c.id || ''}', ${idx}, ${chiTinhHoanThanh})" style="border:none;background:#fee2e2;color:#dc2626;border-radius:4px;padding:1px 6px;cursor:pointer;font-weight:700;">&times;</button>
+                </td>
+            </tr>
+        `).join('');
+
+        const oldModal = document.getElementById('modal-bc-thuchi');
         if (oldModal) oldModal.remove();
-        document.body.insertAdjacentHTML('beforeend', `
-        <div id="modal-bc-tiendo" style="position:fixed;inset:0;background:rgba(15,23,42,0.6);z-index:3000;display:flex;align-items:center;justify-content:center;padding:14px;">
-            <div style="background:#fff;border-radius:10px;width:640px;max-width:96%;padding:18px;">
+
+        const modalHTML = `
+        <div id="modal-bc-thuchi" style="position:fixed;inset:0;background:rgba(15,23,42,0.6);z-index:3000;display:flex;align-items:center;justify-content:center;padding:14px;">
+            <div style="background:#fff;border-radius:10px;width:780px;max-width:96%;padding:18px;box-shadow:0 12px 30px rgba(15,23,42,0.28);max-height:92vh;overflow-y:auto;">
                 <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:10px;margin-bottom:12px;">
-                    <h3 style="margin:0;font-size:15px;">📈 BÁO CÁO TIẾN ĐỘ HỒ SƠ THÁNG ${thang}/${nam}</h3>
-                    <button type="button" onclick="document.getElementById('modal-bc-tiendo').remove()" style="border:none;background:none;font-size:20px;cursor:pointer;">&times;</button>
+                    <h3 style="margin:0;font-size:15px;color:#0f172a;">💰 BÁO CÁO THU - CHI THÁNG ${thang}/${nam}</h3>
+                    <button type="button" onclick="document.getElementById('modal-bc-thuchi').remove()" style="border:none;background:none;font-size:20px;cursor:pointer;color:#64748b;font-weight:700;">&times;</button>
                 </div>
-                <p>Tổng hồ sơ: <b>${dsThang.length}</b> | Hoàn thành: <b>${dsThang.filter(h => h.trangThai === '4').length}</b></p>
-                <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
-                    <button type="button" onclick="document.getElementById('modal-bc-tiendo').remove()" style="background:#e2e8f0;border:none;padding:7px 14px;border-radius:6px;font-weight:600;cursor:pointer;">Đóng</button>
+                <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;background:#f8fafc;padding:8px 12px;border-radius:8px;border:1px solid #e2e8f0;">
+                    <label style="font-size:12.5px;font-weight:700;">📅 Tháng:</label>
+                    <input type="month" id="thuchi-month-picker" value="${thangChon}" onchange="moBaoCaoThuChiThang(this.value, document.getElementById('chk-only-st4').checked)" style="padding:5px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:12.5px;font-weight:600;">
+                    <label style="font-size:12px;font-weight:600;display:flex;align-items:center;gap:5px;cursor:pointer;">
+                        <input type="checkbox" id="chk-only-st4" ${chiTinhHoanThanh ? 'checked' : ''} onchange="moBaoCaoThuChiThang('${thangChon}', this.checked)">
+                        Chỉ tính hồ sơ đã có bản vẽ (Bước 4)
+                    </label>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:10px;margin-bottom:14px;">
+                    <div style="background:#f0fdf4;border:1px solid #86efac;padding:10px;border-radius:8px;">
+                        <div style="font-size:11px;font-weight:700;color:#166534;">TỔNG THU BẢN VẼ (${dsThang.length} HS)</div>
+                        <div style="font-size:18px;font-weight:800;color:#15803d;margin-top:2px;">${tongThu.toLocaleString('vi-VN')} VNĐ</div>
+                    </div>
+                    <div style="background:#fef2f2;border:1px solid #fecaca;padding:10px;border-radius:8px;">
+                        <div style="font-size:11px;font-weight:700;color:#991b1b;">TỔNG CHI TRONG THÁNG</div>
+                        <div style="font-size:18px;font-weight:800;color:#dc2626;margin-top:2px;">${tongChi.toLocaleString('vi-VN')} VNĐ</div>
+                    </div>
+                    <div style="background:#eff6ff;border:1px solid #93c5fd;padding:10px;border-radius:8px;">
+                        <div style="font-size:11px;font-weight:700;color:#1e40af;">CÒN LẠI (THU - CHI)</div>
+                        <div style="font-size:18px;font-weight:800;color:${chenhLech >= 0 ? '#0f62fe' : '#dc2626'};margin-top:2px;">${chenhLech.toLocaleString('vi-VN')} VNĐ</div>
+                    </div>
+                </div>
+                <div style="font-size:12px;font-weight:700;color:#15803d;margin-bottom:5px;">1. Chi tiết khoản Thu (Tính theo đơn giá mục 2.1):</div>
+                <div style="max-height:170px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:6px;margin-bottom:12px;">
+                    <table style="width:100%;border-collapse:collapse;font-size:12px;">
+                        <thead>
+                            <tr style="background:#0f172a;color:#fff;">
+                                <th style="padding:6px;width:40px;">STT</th>
+                                <th style="padding:6px;text-align:left;">Số TĐ / Mã HS</th>
+                                <th style="padding:6px;text-align:left;">Chủ sử dụng đất</th>
+                                <th style="padding:6px;text-align:right;">Diện tích</th>
+                                <th style="padding:6px;text-align:right;">Số tiền thu</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rowsThu || '<tr><td colspan="5" style="padding:10px;text-align:center;color:#64748b;">Chưa có hồ sơ phát sinh doanh thu trong tháng này</td></tr>'}</tbody>
+                    </table>
+                </div>
+                <div style="font-size:12px;font-weight:700;color:#dc2626;margin-bottom:5px;">2. Chi tiết khoản Chi trong tháng (Xăng xe, VPP, tiếp khách...):</div>
+                <div style="display:flex;gap:6px;margin-bottom:8px;">
+                    <input type="text" id="input-chi-noidung" placeholder="Nội dung chi (VD: Xăng xe đi đo xã Vĩnh Hoà)..." style="flex:1.5;padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;">
+                    <input type="number" id="input-chi-sotien" placeholder="Số tiền (VNĐ)..." style="flex:0.8;padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;">
+                    <button type="button" onclick="themKhoanChiThang('${thangChon}', ${chiTinhHoanThanh})" style="background:#dc2626;color:#fff;border:none;padding:6px 12px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;">+ Thêm chi</button>
+                </div>
+                <div style="max-height:130px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:6px;margin-bottom:14px;">
+                    <table style="width:100%;border-collapse:collapse;font-size:12px;">
+                        <thead>
+                            <tr style="background:#7f1d1d;color:#fff;">
+                                <th style="padding:6px;text-align:left;">Nội dung chi</th>
+                                <th style="padding:6px;text-align:right;">Số tiền chi</th>
+                                <th style="padding:6px;width:50px;">Xóa</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rowsChi || '<tr><td colspan="3" style="padding:8px;text-align:center;color:#64748b;">Chưa nhập khoản chi nào trong tháng</td></tr>'}</tbody>
+                    </table>
+                </div>
+                <div style="display:flex;justify-content:flex-end;gap:8px;">
+                    <button type="button" onclick="xuatBaoCaoExcelTongHop('${thangChon}', ${chiTinhHoanThanh})" style="background:#0f766e;color:#fff;border:none;padding:7px 14px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;">📊 Xuất Excel (4 Sheet)</button>
+                    <button type="button" onclick="inBaoCaoThuChi('${thangChon}', ${chiTinhHoanThanh})" style="background:#2563eb;color:#fff;border:none;padding:7px 14px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;">🖨 In báo cáo Thu - Chi</button>
+                    <button type="button" onclick="document.getElementById('modal-bc-thuchi').remove()" style="background:#e2e8f0;color:#334155;border:none;padding:7px 14px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;">Đóng</button>
                 </div>
             </div>
-        </div>`);
+        </div>`;
+
+        document.body.insertAdjacentHTML('beforeend', modalHTML);
+    }
+
+    async function themKhoanChiThang(thangChon, chiTinhHoanThanh) {
+        if (!kiemTraQuyenThuChi()) {
+            alert('Chỉ tài khoản ADMIN và TIẾP NHẬN mới được thêm khoản chi!');
+            return;
+        }
+        const ndEl = document.getElementById('input-chi-noidung');
+        const stEl = document.getElementById('input-chi-sotien');
+        const noiDung = ndEl.value.trim();
+        const soTien = parseFloat(stEl.value) || 0;
+        if (!noiDung || soTien <= 0) {
+            alert('Vui lòng nhập nội dung chi và số tiền lớn hơn 0!');
+            return;
+        }
+
+        if (typeof sbClient !== 'undefined' && sbClient) {
+            const { data: authData } = await sbClient.auth.getUser();
+            const { error } = await sbClient.from('chi_phi_thang').insert({
+                ky_bao_cao: thangChon,
+                noi_dung: noiDung,
+                so_tien: soTien,
+                nguoi_tao: authData?.user?.id || null
+            });
+            if (error) {
+                alert('Không thể lưu khoản chi lên Supabase: ' + error.message);
+                return;
+            }
+        } else {
+            const storageKey = `chi_phi_thang_${thangChon}`;
+            danhSachKhoanChiTam.push({ noiDung, soTien });
+            localStorage.setItem(storageKey, JSON.stringify(danhSachKhoanChiTam));
+        }
+
+        await moBaoCaoThuChiThang(thangChon, chiTinhHoanThanh);
+    }
+
+    async function xoaKhoanChiThang(thangChon, id, idx, chiTinhHoanThanh) {
+        if (!kiemTraQuyenThuChi()) {
+            alert('Chỉ tài khoản ADMIN và TIẾP NHẬN mới được xóa khoản chi!');
+            return;
+        }
+        if (typeof sbClient !== 'undefined' && sbClient && id) {
+            const { error } = await sbClient.from('chi_phi_thang').delete().eq('id', id);
+            if (error) {
+                alert('Không thể xóa khoản chi trên Supabase: ' + error.message);
+                return;
+            }
+        } else {
+            const storageKey = `chi_phi_thang_${thangChon}`;
+            danhSachKhoanChiTam.splice(idx, 1);
+            localStorage.setItem(storageKey, JSON.stringify(danhSachKhoanChiTam));
+        }
+        await moBaoCaoThuChiThang(thangChon, chiTinhHoanThanh);
     }
 
     let danhSachKhoanChiTam = [];
@@ -2244,30 +2448,87 @@
             alert('Chỉ tài khoản ADMIN và TIẾP NHẬN mới được xem Báo cáo Thu - Chi!');
             return;
         }
-        const thangChon = selectedMonth || layThangNamHienTaiYYYYMM();
         const [nam, thang] = thangChon.split('-');
         let dsThang = locHoSoTheoThang(thangChon);
         if (chiTinhHoanThanh) dsThang = dsThang.filter(h => h.trangThai === '4');
-        const storageKey = `chi_phi_thang_${thangChon}`;
-        try { danhSachKhoanChiTam = JSON.parse(localStorage.getItem(storageKey) || '[]'); } catch (_) { danhSachKhoanChiTam = []; }
+
         let tongThu = 0;
-        dsThang.forEach(h => { tongThu += tinhTienBanVe(h.dienTich).gia; });
+        const rowsThu = dsThang.map((h, i) => {
+            const kq = tinhTienBanVe(h.dienTich);
+            tongThu += kq.gia;
+            const ma = (h.soTrichDo && h.soTrichDo.trim()) ? h.soTrichDo.trim() : h.id;
+            return `
+                <tr>
+                    <td style="text-align:center;">${i + 1}</td>
+                    <td>${ma}</td>
+                    <td>${h.chuDat || '-'}</td>
+                    <td style="text-align:right;">${h.dienTich || 0} m²</td>
+                    <td style="text-align:right;">${kq.gia.toLocaleString('vi-VN')} VNĐ</td>
+                </tr>
+            `;
+        }).join('');
+
         const tongChi = danhSachKhoanChiTam.reduce((s, c) => s + (Number(c.soTien) || 0), 0);
-        const oldModal = document.getElementById('modal-bc-thuchi');
-        if (oldModal) oldModal.remove();
-        document.body.insertAdjacentHTML('beforeend', `
-        <div id="modal-bc-thuchi" style="position:fixed;inset:0;background:rgba(15,23,42,0.6);z-index:3000;display:flex;align-items:center;justify-content:center;padding:14px;">
-            <div style="background:#fff;border-radius:10px;width:680px;max-width:96%;padding:18px;">
-                <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:10px;margin-bottom:12px;">
-                    <h3 style="margin:0;font-size:15px;">💰 BÁO CÁO THU - CHI THÁNG ${thang}/${nam}</h3>
-                    <button type="button" onclick="document.getElementById('modal-bc-thuchi').remove()" style="border:none;background:none;font-size:20px;cursor:pointer;">&times;</button>
+        const rowsChi = danhSachKhoanChiTam.map((c, i) => `
+            <tr>
+                <td style="text-align:center;">${i + 1}</td>
+                <td>${c.noiDung}</td>
+                <td style="text-align:right;">${Number(c.soTien).toLocaleString('vi-VN')} VNĐ</td>
+            </tr>
+        `).join('');
+
+        const win = window.open('', '_blank');
+        win.document.write(`
+            <html>
+            <head>
+                <title>Báo cáo Thu Chi tháng ${thang}/${nam}</title>
+                <style>
+                    body { font-family: "Times New Roman", serif; padding: 24px; font-size: 13pt; line-height: 1.5; }
+                    h2 { text-align: center; margin-bottom: 4px; }
+                    .sub { text-align: center; font-style: italic; margin-bottom: 14px; }
+                    table { width: 100%; border-collapse: collapse; margin-top: 8px; margin-bottom: 14px; font-size: 12pt; }
+                    th, td { border: 1px solid #333; padding: 6px 8px; text-align: left; }
+                    th { background: #f3f4f6; text-align: center; }
+                </style>
+            </head>
+            <body>
+                <div><b>CÔNG TY TNHH TƯ VẤN - ĐO ĐẠC ĐIỀN THỊNH</b><br>Chi nhánh U Minh Thượng</div>
+                <h2>BÁO CÁO TỔNG HỢP THU - CHI THÁNG ${thang}/${nam}</h2>
+                <div class="sub">Ngày lập báo cáo: ${dinhDangNgayVN()}</div>
+
+                <p><b>I. PHẦN THU DỊCH VỤ ĐO ĐẠC BẢN VẼ</b></p>
+                <table>
+                    <thead>
+                        <tr><th style="width:40px;">STT</th><th>Số trích đo / Mã HS</th><th>Chủ sử dụng đất</th><th>Diện tích</th><th>Thành tiền</th></tr>
+                    </thead>
+                    <tbody>
+                        ${rowsThu || '<tr><td colspan="5" style="text-align:center;">Không có khoản thu</td></tr>'}
+                        <tr><td colspan="4" style="text-align:right;"><b>TỔNG THU (I)</b></td><td style="text-align:right;"><b>${tongThu.toLocaleString('vi-VN')} VNĐ</b></td></tr>
+                    </tbody>
+                </table>
+
+                <p><b>II. PHẦN CHI HOẠT ĐỘNG TRONG THÁNG</b></p>
+                <table>
+                    <thead>
+                        <tr><th style="width:40px;">STT</th><th>Nội dung khoản chi</th><th style="width:180px;">Số tiền</th></tr>
+                    </thead>
+                    <tbody>
+                        ${rowsChi || '<tr><td colspan="3" style="text-align:center;">Không có khoản chi</td></tr>'}
+                        <tr><td colspan="2" style="text-align:right;"><b>TỔNG CHI (II)</b></td><td style="text-align:right;"><b>${tongChi.toLocaleString('vi-VN')} VNĐ</b></td></tr>
+                    </tbody>
+                </table>
+
+                <p style="font-size:14pt;"><b>III. CHÊNH LỆCH THU - CHI (I - II): ${(tongThu - tongChi).toLocaleString('vi-VN')} VNĐ</b></p>
+
+                <div style="display:flex;justify-content:space-between;margin-top:32px;padding:0 35px;text-align:center;">
+                    <div><b>Người lập / Người thu tiền</b><br><i>(Ký và ghi rõ họ tên)</i></div>
+                    <div><b>Phụ trách chi nhánh</b><br><i>(Ký và ghi rõ họ tên)</i></div>
                 </div>
-                <p><b>Tổng thu:</b> ${tongThu.toLocaleString('vi-VN')} VNĐ | <b>Tổng chi:</b> ${tongChi.toLocaleString('vi-VN')} VNĐ | <b>Chênh lệch:</b> ${(tongThu - tongChi).toLocaleString('vi-VN')} VNĐ</p>
-                <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
-                    <button type="button" onclick="document.getElementById('modal-bc-thuchi').remove()" style="background:#e2e8f0;border:none;padding:7px 14px;border-radius:6px;font-weight:600;cursor:pointer;">Đóng</button>
-                </div>
-            </div>
-        </div>`);
+                <script>window.print();<\/script>
+            </body>
+            </html>
+        `);
+        win.document.close();
     }
 
     function toggleXemMatKhau() {
