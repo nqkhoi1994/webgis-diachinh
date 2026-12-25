@@ -2447,7 +2447,8 @@ let danhSachKhoanChiTam = [];
             alert('Chỉ tài khoản ADMIN và TIẾP NHẬN mới được xem Báo cáo Thu - Chi!');
             return;
         }
-        const [nam, thang] = thangChon.split('-');
+    const thangChon = selectedMonth || layThangNamHienTaiYYYYMM();
+    const [nam, thang] = thangChon.split('-');
         let dsThang = locHoSoTheoThang(thangChon);
         if (chiTinhHoanThanh) dsThang = dsThang.filter(h => h.trangThai === '4');
 
@@ -2766,6 +2767,10 @@ let danhSachKhoanChiTam = [];
             setTimeout(() => { fitAllFeatures(); }, 300);
         }
     });
+    function moBaoCaoTienDoThang() {
+    if (typeof moBaoCaoTienDo === 'function') return moBaoCaoTienDo();
+    alert('Báo cáo tiến độ tháng đang được cập nhật.');
+}
 </script>
 </body>
 </html>
