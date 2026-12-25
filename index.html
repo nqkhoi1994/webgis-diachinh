@@ -827,7 +827,7 @@
             <button type="button" class="btn-handover-top" onclick="moModalBanGiaoNhieu()">🤝 Bàn giao đã chọn (<span id="handoverSelectedCount">0</span>)</button>
 <button type="button" class="btn-export" style="background:#475569;" onclick="moModalLichSuBanGiao()">📜 Lịch sử bàn giao</button>
             <button type="button" class="btn-export" data-allow="admin,ky_thuat,tiep_nhan" style="background:#2563eb;" onclick="moBaoCaoTienDoThang()">📈 BC Tiến độ tháng</button>
-            <button type="button" class="btn-export" data-allow="admin,ky_thuat,tiep_nhan" style="background:#16a34a;" onclick="moBaoCaoThuChiThang()">💰 BC Thu chi tháng</button>
+            <button type="button" class="btn-export" data-allow="admin,tiep_nhan" style="background:#16a34a;" onclick="moBaoCaoThuChiThang()">💰 BC Thu chi tháng</button>
             <button type="button" class="btn-close-drawer" onclick="closeBottomDrawer()" title="Ẩn danh sách">&times;</button>
         </div>
     </div>
@@ -2924,7 +2924,11 @@ async function xuLyDangXuat() {
     // 2. BÁO CÁO THU CHI HÀNG THÁNG
     let danhSachKhoanChiTam = [];
 
-    function moBaoCaoThuChiThang(selectedMonth = null, chiTinhHoanThanh = false) {
+    function moBaoCaoThuChiThang(selectedMonth = null, chiTinhHoanThanh = false) {const role = String(window.currentUserProfile?.role || '').toLowerCase();
+    if (!['admin', 'tiep_nhan'].includes(role)) {
+        alert('Báo cáo thu chi chỉ dành cho tài khoản ADMIN và Tiếp nhận.');
+        return;
+    }
         const thangChon = selectedMonth || layThangNamHienTaiYYYYMM();
         const [nam, thang] = thangChon.split('-');
         let dsThang = locHoSoTheoThang(thangChon);
