@@ -519,6 +519,12 @@
     background: #dbeafe;
     color: #1e40af;
 }
+    body:not(.role-admin) .admin-only-col,
+body:not(.role-admin) [data-allow="admin"],
+body:not(.role-admin) .btn-handover-top,
+body:not(.role-admin) .btn-handover {
+    display: none !important;
+}
     </style>
 </head>
 <body>
@@ -1275,10 +1281,11 @@
     let currentSelectedHoSoId = null;
     let customTemplates = [];
 
-    function apDungPhanQuyenGiaoDien() {
+ function apDungPhanQuyenGiaoDien() {
         const profile = window.currentUserProfile || {};
         const role = String(profile.role || 'tiep_nhan').toLowerCase();
         const isAdmin = role === 'admin';
+        const canFinance = ['admin', 'tiep_nhan'].includes(role);
 
         document.body.classList.remove('role-admin', 'role-ky_thuat', 'role-tiep_nhan');
         document.body.classList.add(`role-${role}`);
@@ -1289,30 +1296,15 @@
         }
 
         const btnUsers = document.getElementById('btn-open-users');
-        if (btnUsers) {
-            btnUsers.style.display = isAdmin ? 'inline-block' : 'none';
-        }
+        if (btnUsers) btnUsers.style.display = isAdmin ? 'inline-flex' : 'none';
 
-      document.querySelectorAll('[data-allow]').forEach(el => {
-            const allowedRoles = el.getAttribute('data-allow').split(',').map(s => s.trim().toLowerCase());
-            el.style.display = allowedRoles.includes(role) ? '' : 'none';
+        document.querySelectorAll('[data-allow]').forEach(el => {
+            const allowed = el.getAttribute('data-allow').split(',').map(s => s.trim().toLowerCase());
+            el.style.display = allowed.includes(role) ? '' : 'none';
         });
 
-        document.querySelectorAll('.btn-handover-top, .btn-handover').forEach(el => {
-            el.style.display = isAdmin ? '' : 'none';
-        });
-
-        const btnLichSu = document.querySelector('button[onclick*="moModalLichSuBanGiao"]');
-        if (btnLichSu) btnLichSu.style.display = isAdmin ? '' : 'none';
-
-        const chkAll = document.getElementById('chkAllHoSo');
-        if (chkAll && chkAll.closest('th')) {
-            chkAll.closest('th').style.display = isAdmin ? '' : 'none';
-        }
-
-        document.querySelectorAll('#danhSachHoSo tr td:first-child').forEach(td => {
-            td.style.display = isAdmin ? '' : 'none';
-        });
+        const btnThuChi = document.querySelector('button[onclick*="moBaoCaoThuChiThang"]');
+        if (btnThuChi) btnThuChi.style.display = canFinance ? '' : 'none';
     }
 
     let permissionChannel = null;
