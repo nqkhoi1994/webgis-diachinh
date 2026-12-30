@@ -566,6 +566,9 @@
     font-size: 10.5px;
     line-height: 1.2;
 }
+    .left-drawer.readonly-mode .bd-btn { display: none !important; }
+    .bd-row { display: flex; gap: 5px; margin-bottom: 5px; }
+    .left-drawer .bd-row input { min-width: 0; padding: 5px 6px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px; }
     </style>
 </head>
 <body>
@@ -797,6 +800,20 @@
                         </select>
                     </div>
                     <div class="form-group"><label>Diện tích (m²)</label><input type="text" id="dienTich" value="0"></div>
+                </div>
+
+                <!-- BIẾN ĐỘNG: TÁCH THỬA / THỪA KẾ / TẶNG CHO -->
+                <div id="sec-bien-dong" style="display:none; border:1px dashed #93c5fd; border-radius:8px; padding:9px; margin-bottom:9px;">
+                    <div class="form-group">
+                        <label>Diện tích cũ (m²)</label>
+                        <input type="text" id="dienTichCu" placeholder="Diện tích trước biến động" oninput="capNhatBienDong()">
+                    </div>
+                    <div id="bd-tach">
+                        <label style="display:block;font-size:11.5px;font-weight:600;margin-bottom:4px;">Các thửa tách ra (Số tờ, Số thửa, Diện tích m², Ghi chú)</label>
+                        <div id="dsThuaTach"></div>
+                        <button type="button" class="btn-upload bd-btn" onclick="themThuaTach()">+ Thêm thửa tách</button>
+                    </div>
+                    <div id="bd-ket-qua" style="font-size:12px;font-weight:700;margin-top:7px;"></div>
                 </div>
 
                 <div class="form-row">
@@ -1492,6 +1509,86 @@
         await taiDanhSachNhanVien();
     }
 
+    // ===== BIẾN ĐỘNG DIỆN TÍCH =====
+    const BD_LOAI = ['Tách thửa đất', 'Thừa kế', 'Tặng cho'];
+
+    function soThuc(v) {
+        let t = String(v || '').trim().replace(/\s/g, '');
+        if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.');
+        return parseFloat(t) || 0;
+    }
+
+    function themThuaTach(thua = {}) {
+        const row = document.createElement('div');
+        row.className = 'bd-row';
+        [['soTo', 'Tờ', 1], ['soThua', 'Thửa', 1], ['dienTich', 'Diện tích', 1.4], ['ghiChu', 'Ghi chú', 2]].forEach(([key, nhan, rong]) => {
+            const o = document.createElement('input');
+            o.dataset.key = key;
+            o.placeholder = nhan;
+            o.value = thua[key] || '';
+            o.style.flex = rong;
+            o.style.width = '100%';
+            o.addEventListener('input', capNhatBienDong);
+            row.appendChild(o);
+        });
+        const xoa = document.createElement('button');
+        xoa.type = 'button';
+        xoa.className = 'pdf-remove-btn bd-btn';
+        xoa.textContent = '×';
+        xoa.onclick = () => { row.remove(); capNhatBienDong(); };
+        row.appendChild(xoa);
+        document.getElementById('dsThuaTach').appendChild(row);
+    }
+
+    function layDanhSachThuaTach() {
+        return Array.from(document.querySelectorAll('#dsThuaTach .bd-row')).map(row => {
+            const thua = {};
+            row.querySelectorAll('input').forEach(o => { thua[o.dataset.key] = o.value.trim(); });
+            return thua;
+        }).filter(t => t.soTo || t.soThua || t.dienTich || t.ghiChu);
+    }
+
+    function capNhatBienDong() {
+        const loai = document.getElementById('mucDichChinhLy').value;
+        const laTach = loai === 'Tách thửa đất';
+        document.getElementById('sec-bien-dong').style.display = BD_LOAI.includes(loai) ? 'block' : 'none';
+        document.getElementById('bd-tach').style.display = laTach ? 'block' : 'none';
+
+        const cu = soThuc(document.getElementById('dienTichCu').value);
+        const moi = laTach
+            ? layDanhSachThuaTach().reduce((tong, t) => tong + soThuc(t.dienTich), 0)
+            : soThuc(document.getElementById('dienTich').value);
+        const el = document.getElementById('bd-ket-qua');
+        const so = n => n.toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + ' m²';
+        if (!cu || !moi) {
+            el.style.color = '#64748b';
+            el.textContent = laTach ? 'Nhập diện tích cũ và các thửa tách để đối chiếu.' : 'Nhập diện tích cũ và diện tích mới để đối chiếu.';
+            return;
+        }
+        const lech = Math.round((moi - cu) * 10) / 10;
+        el.style.color = lech > 0 ? '#15803d' : lech < 0 ? '#dc2626' : '#1d4ed8';
+        el.textContent = (laTach ? 'Tổng các thửa: ' : 'Diện tích mới: ') + so(moi) + ' | Cũ: ' + so(cu) + ' | ' +
+            (lech > 0 ? 'Tăng ' + so(lech) : lech < 0 ? 'Giảm ' + so(-lech) : 'Không đổi');
+    }
+
+    function ganBienDong(bd) {
+        document.getElementById('dienTichCu').value = bd?.dienTichCu || '';
+        document.getElementById('dsThuaTach').innerHTML = '';
+        (bd?.thuaTach || []).forEach(themThuaTach);
+        capNhatBienDong();
+    }
+
+    function layBienDong() {
+        const loai = document.getElementById('mucDichChinhLy').value;
+        if (!BD_LOAI.includes(loai)) return null;
+        const dienTichCu = document.getElementById('dienTichCu').value.trim();
+        const thuaTach = loai === 'Tách thửa đất' ? layDanhSachThuaTach() : [];
+        return (dienTichCu || thuaTach.length) ? { dienTichCu, thuaTach } : null;
+    }
+
+    document.getElementById('mucDichChinhLy').addEventListener('change', capNhatBienDong);
+    document.getElementById('dienTich').addEventListener('input', capNhatBienDong);
+
     function mapRowFromDb(row) {
         const diaChi = row.dia_chi || '';
         const maXa = row.ma_xa || 'VH';
@@ -1524,6 +1621,7 @@
             trangThai: row.trang_thai || '1',
             soTrichDo: row.so_trich_do || '',
             filesPdf: parsedPdfs,
+            bienDong: row.bien_dong || null,
             updatedAt: rawNgay,
             ngayThang: dinhDangNgayVN(rawNgay)
         };
@@ -1532,6 +1630,7 @@
     function mapRowToDb(hs) {
         const xaThuMuc = xacDinhThuMucXa(hs.xaThuMuc, hs.diaChi, hs.maXa);
         return {
+            ...(hs.bienDong !== undefined ? { bien_dong: hs.bienDong } : {}),
             id: hs.id,
             ma_xa: hs.maXa,
             xa_phuong: xaThuMuc,
@@ -1840,6 +1939,7 @@ async function xuLyDangXuat() {
         if (area > 0) {
             document.getElementById('dienTich').value = area.toFixed(1);
         }
+        capNhatBienDong();
     }
 
     document.getElementById('toaDo').addEventListener('input', capNhatDienTichTuTextToaDo);
@@ -1958,6 +2058,10 @@ async function xuLyDangXuat() {
             filesPdf: finalPdfList
         };
 
+        // Chỉ gửi cột bien_dong khi có dữ liệu (hoặc cần xóa dữ liệu cũ)
+        const bienDong = layBienDong();
+        if (bienDong || danhSachHoSoData.find(h => h.id === oldId)?.bienDong) hsData.bienDong = bienDong;
+
         let error = null;
         if (isEdit) {
             // Sửa: cập nhật đúng dòng cũ (không xóa), giữ nguyên người tạo
@@ -2013,6 +2117,7 @@ async function xuLyDangXuat() {
         document.getElementById('dienTich').value = '0';
         document.getElementById('toaDo').value = '';
         document.getElementById('soTrichDo').value = '';
+        ganBienDong(null);
         currentExistingPdfs = [];
         pendingPdfFiles = [];
         renderFormPdfLists();
@@ -2051,6 +2156,7 @@ async function xuLyDangXuat() {
         document.getElementById('muiChieu').value = hs.muiChieu || '3';
         document.getElementById('toaDo').value = hs.toaDo || '';
         document.getElementById('soTrichDo').value = hs.soTrichDo || '';
+        ganBienDong(hs.bienDong);
         currentExistingPdfs = Array.isArray(hs.filesPdf) ? [...hs.filesPdf] : [];
         pendingPdfFiles = [];
         renderFormPdfLists();
