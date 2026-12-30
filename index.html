@@ -1048,7 +1048,44 @@
         input.type = dangAn ? 'text' : 'password';
         btn.textContent = dangAn ? '🙈' : '👁';
     }
+async function taiDanhSachGoiYNguoiThucHien() {
+    const datalist = document.getElementById('dsNguoiThucHien');
+    if (!datalist || typeof sbClient === 'undefined' || !sbClient) return;
 
+    const names = new Set();
+
+    try {
+        const { data: emps } = await sbClient
+            .from('employees')
+            .select('full_name, email')
+            .eq('is_active', true);
+        (emps || []).forEach(e => {
+            const val = (e.full_name || e.email || '').trim();
+            if (val) names.add(val);
+        });
+    } catch (_) {}
+
+    try {
+        const { data: rows } = await sbClient
+            .from('ho_so_dia_chinh')
+            .select('nguoi_thuc_hien')
+            .not('nguoi_thuc_hien', 'is', null)
+            .limit(500);
+        (rows || []).forEach(r => {
+            const val = (r.nguoi_thuc_hien || '').trim();
+            if (val) names.add(val);
+        });
+    } catch (_) {}
+
+    datalist.innerHTML = '';
+    Array.from(names)
+        .sort((a, b) => a.localeCompare(b, 'vi'))
+        .forEach(name => {
+            const opt = document.createElement('option');
+            opt.value = name;
+            datalist.appendChild(opt);
+        });
+}
     async function xuLyDangNhap() {
         const email = (document.getElementById('login-email')?.value || '').trim();
         const password = document.getElementById('login-password')?.value || '';
