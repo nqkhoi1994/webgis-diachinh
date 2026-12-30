@@ -1744,12 +1744,12 @@ async function xuLyDangXuat() {
     // --- NỀN BẢN ĐỒ THƯỜNG & VỆ TINH ---
     const streetSource = new ol.source.XYZ({
         url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
-        maxZoom: 19
+        maxZoom: 17
     });
 
     const satSource = new ol.source.XYZ({
         url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-        maxZoom: 19
+        maxZoom: 17
     });
 
     const streetLayer = new ol.layer.Tile({
