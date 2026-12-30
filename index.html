@@ -932,7 +932,7 @@
         <button type="button" class="filter-btn active" id="btn-filter-all" onclick="locTheoTrangThai('all', this)">📄 Tất cả <span class="badge" id="badge-all">0</span></button>
         <button type="button" class="filter-btn" id="btn-filter-1" onclick="locTheoTrangThai('1', this)">🔵 1. Nhập mới <span class="badge" id="badge-1">0</span></button>
         <button type="button" class="filter-btn" id="btn-filter-2" onclick="locTheoTrangThai('2', this)">🟡 2. Đang đo vẽ <span class="badge" id="badge-2">0</span></button>
-        <button type="button" class="filter-btn" id="btn-filter-3" onclick="locTheoTrangThai('3', this)">🟣 3. Xin số ký <span class="badge" id="badge-3">0</span>
+        <button type="button" class="filter-btn" id="btn-filter-3" onclick="locTheoTrangThai('3', this)">🟣 3. Xin số ký <span class="badge" id="badge-3">0</span></button>
         <button type="button" class="filter-btn" id="btn-filter-4" onclick="locTheoTrangThai('4', this)">🟢 4. Đã có bản vẽ <span class="badge" id="badge-4">0</span></button>
     </div>
 
@@ -1568,7 +1568,6 @@
             soTrichDo: row.so_trich_do || '',
             filesPdf: parsedPdfs,
             updatedAt: rawNgay,
-            ngayThang: dinhDangNgayVN(rawNgay),
             ngayThang: dinhDangNgayVN(rawNgay),
             loaiHoSo: row.loai_ho_so || 'cap_moi',
             chiTietThuTuc: (row.chi_tiet_thu_tuc && typeof row.chi_tiet_thu_tuc === 'object') ? row.chi_tiet_thu_tuc : {}
@@ -2484,6 +2483,7 @@ if (typeof ThuTucEngine !== 'undefined') ThuTucEngine.render(loaiVal, hs.chiTiet
         document.getElementById('xa-badge-vt').innerText = danhSachHoSoData.filter(h => h.xaThuMuc === 'Vĩnh Thuận').length;
         document.getElementById('xa-badge-vp').innerText = danhSachHoSoData.filter(h => h.xaThuMuc === 'Vĩnh Phong').length;
 
+        const baseByXa = danhSachHoSoData.filter(hs => currentFilterXa === 'all' || hs.xaThuMuc === currentFilterXa);
         const baseByLoai = baseByXa.filter(hs => currentFilterLoaiHoSo === 'all' || (hs.loaiHoSo || 'cap_moi') === currentFilterLoaiHoSo);
         document.getElementById('badge-all').innerText = baseByXa.length;
         document.getElementById('badge-1').innerText = baseByXa.filter(h => h.trangThai === '1').length;
@@ -2491,7 +2491,7 @@ if (typeof ThuTucEngine !== 'undefined') ThuTucEngine.render(loaiVal, hs.chiTiet
         document.getElementById('badge-3').innerText = baseByXa.filter(h => h.trangThai === '3').length;
         document.getElementById('badge-4').innerText = baseByXa.filter(h => h.trangThai === '4').length;
 
-        const dataFiltered = baseByXa.filter(hs => {
+        const dataFiltered = baseByLoai.filter(hs => {
             const lichDoVN = hs.lichDoDac ? dinhDangNgayVN(hs.lichDoDac) : '';
             const pdfNames = (hs.filesPdf || []).map(f => f.name || '').join(' ').toLowerCase();
             const matchSearch = hs.id.toLowerCase().includes(searchVal) ||
@@ -2505,7 +2505,8 @@ if (typeof ThuTucEngine !== 'undefined') ThuTucEngine.render(loaiVal, hs.chiTiet
                                 (hs.xaThuMuc || '').toLowerCase().includes(searchVal) ||
                                 (hs.ngayThang || '').includes(searchVal);
             const matchStatus = currentFilterStatus === 'all' || hs.trangThai === currentFilterStatus;
-            return matchSearch && matchStatus;
+            const matchLoai = currentFilterLoaiHoSo === 'all' || (hs.loaiHoSo || 'cap_moi') === currentFilterLoaiHoSo;
+            return matchSearch && matchStatus && matchLoai;
         });
 
         dataFiltered.forEach((hs) => {
@@ -2543,6 +2544,7 @@ if (typeof ThuTucEngine !== 'undefined') ThuTucEngine.render(loaiVal, hs.chiTiet
         tr.innerHTML =
             '<td class="admin-only-col" style="text-align:center;" onclick="event.stopPropagation();"><input type="checkbox" class="chk-row" ' + (isCheckedHandover ? 'checked' : '') + ' onchange="toggleChonBanGiao(\'' + hs.id + '\', this.checked)"></td>' +
             '<td><b>' + hs.id + '</b></td>' +
+            '<td><span class="proc-badge">' + (typeof ThuTucEngine !== 'undefined' ? ThuTucEngine.tenNgan(hs.loaiHoSo) : 'Cấp mới') + '</span></td>' +
             '<td style="white-space: nowrap; font-weight: 700; color: #0f62fe;">' + soTrichDoText + '</td>' +
             '<td>' + (hs.xaThuMuc || '-') + '</td>' +
             '<td>' + (hs.soTo && hs.soThua ? hs.soTo + '/' + hs.soThua : '-') + '</td>' +
@@ -4237,7 +4239,8 @@ window.moFormNhapMoiHoSo = function () {
         openLeftDrawer();
     } else if (drawer) {
         drawer.classList.add('open');
-  }
+    }
+}
 
 function locTheoLoaiHoSo(loai, btn) {
     currentFilterLoaiHoSo = loai;
