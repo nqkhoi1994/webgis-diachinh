@@ -480,6 +480,7 @@
     .table-container.form-open {
         left: 14px !important;
     }
+}
 
 /* Khóa các ô nhập khi ở chế độ Chỉ xem */
 .left-drawer.readonly-mode input,
@@ -808,7 +809,7 @@
                         <select id="kinhTuyen">
                             <option value="104.5">An Giang / Kiên Giang (104°30')</option>
                             <option value="105.75">TP. Hồ Chí Minh (105°45')</option>
-                            <option value="108.75">Đà Nẵng (108°45')</option>
+                            <option value="107.75">Đà Nẵng (107°45')</option>
                             <option value="105.0">Hà Nội (105°00')</option>
                         </select>
                     </div>
@@ -1553,18 +1554,28 @@
             mui_chieu: hs.muiChieu,
             toa_do: hs.toaDo,
             trang_thai: hs.trangThai,
-            so_trich_do: hs.trangThai === '4' ? (hs.soTrichDo || '') : '',
-            files_pdf: hs.trangThai === '4' ? (hs.filesPdf || []) : [],
+            so_trich_do: hs.soTrichDo || '',
+            files_pdf: hs.filesPdf || [],
             nguoi_tao: window.currentUserProfile?.id || null,
             updated_at: new Date().toISOString()
         };
     }
 
     async function taiHoSoTuSupabase() {
-        const { data, error } = await sbClient
-            .from('ho_so_dia_chinh')
-            .select('*')
-            .order('updated_at', { ascending: false });
+        // Tải theo từng trang để không bị giới hạn số dòng của Supabase
+        const data = [];
+        let error = null;
+        while (true) {
+            const res = await sbClient
+                .from('ho_so_dia_chinh')
+                .select('*')
+                .order('updated_at', { ascending: false })
+                .order('id', { ascending: true })
+                .range(data.length, data.length + 999);
+            if (res.error) { error = res.error; break; }
+            if (!res.data || !res.data.length) break;
+            data.push(...res.data);
+        }
 
         if (error) {
             alert('Lỗi đồng bộ dữ liệu từ Supabase: ' + error.message);
@@ -1840,7 +1851,7 @@ async function xuLyDangXuat() {
     function taoFeatureTuToaDo(strToaDo, ktt, muiChieu, idHoSo) {
         if (!strToaDo) return null;
         const scaleFactor = (muiChieu === '6' || muiChieu === 6) ? '0.9996' : '0.9999';
-        const vn2000Def = `+proj=tmerc +lat_0=0 +lon_0=${ktt} +k=${scaleFactor} +x_0=500000 +y_0=0 +ellps=WGS84 +towgs84=-191.9041,-39.3032,-111.4503,-0.0092883,0.0097545,-0.0116906,0.0000000 +units=m +no_defs`;
+        const vn2000Def = `+proj=tmerc +lat_0=0 +lon_0=${ktt} +k=${scaleFactor} +x_0=500000 +y_0=0 +ellps=WGS84 +towgs84=-191.90441429,-39.30318279,-111.45032835,-0.00928836,0.01975479,-0.00427372,0.252906278 +units=m +no_defs`;
         proj4.defs("VN2000_CUSTOM", vn2000Def);
 
         const lines = strToaDo.trim().split('\n');
@@ -1951,12 +1962,26 @@ async function xuLyDangXuat() {
             filesPdf: finalPdfList
         };
 
-        const { error } = await sbClient
-            .from('ho_so_dia_chinh')
-            .upsert(mapRowToDb(hsData), { onConflict: 'id' });
-
-        if (!error && oldId && oldId !== id) {
-            await sbClient.from('ho_so_dia_chinh').delete().eq('id', oldId);
+        let error = null;
+        if (isEdit) {
+            // Sửa: cập nhật đúng dòng cũ (không xóa), giữ nguyên người tạo
+            const payload = mapRowToDb(hsData);
+            delete payload.nguoi_tao;
+            const res = await sbClient
+                .from('ho_so_dia_chinh')
+                .update(payload)
+                .eq('id', oldId || id)
+                .select('id');
+            error = res.error || (res.data?.length ? null : { message: 'Không cập nhật được (hồ sơ đã bị xóa hoặc bạn không có quyền).' });
+        } else {
+            // Thêm mới: chỉ insert, không bao giờ ghi đè; trùng mã thì cấp mã khác
+            for (let lan = 0; lan < 3; lan++) {
+                const res = await sbClient.from('ho_so_dia_chinh').insert(mapRowToDb(hsData));
+                error = res.error;
+                if (!error || error.code !== '23505') break;
+                await taiHoSoTuSupabase();
+                hsData.id = hoSoIdEl.value;
+            }
         }
 
         btnSave.disabled = false;
@@ -1965,6 +1990,9 @@ async function xuLyDangXuat() {
         if (error) {
             alert('Lỗi lưu hồ sơ lên Supabase: ' + error.message);
             return;
+        }
+        if (!isEdit && hsData.id !== id) {
+            alert(`Mã ${id} đã có người dùng. Hồ sơ được lưu với mã ${hsData.id}.`);
         }
 
         await taiHoSoTuSupabase();
@@ -4143,51 +4171,21 @@ function setDrawerMode(isCreate) {
 }
 
 window.moFormNhapMoiHoSo = function () {
-    if (window.canEdit === false || String(window.currentUserProfile?.role || '').toLowerCase() === 'viewer') {
-        alert('Tài khoản hiện tại chỉ có quyền xem, không thể nhập hồ sơ mới.');
+    const role = String(window.currentUserProfile?.role || '').toLowerCase();
+    if (!['admin', 'tiep_nhan'].includes(role)) {
+        alert('Bạn không có quyền nhập hồ sơ mới.');
         return;
     }
-
-    window.editingRecordId = null;
-    const drawer = document.getElementById('leftDrawer');
-    const formContent = document.getElementById('formContent');
-
-    if (formContent) {
-        formContent.querySelectorAll('input, select, textarea').forEach(el => {
-            if (el.type === 'checkbox' || el.type === 'radio') {
-                el.checked = false;
-            } else {
-                el.value = '';
-            }
-            delete el.dataset.manualEdited;
-        });
-    }
-
-    // Mặc định trạng thái 1. Nhập mới, ngày hôm nay và người thực hiện theo tài khoản đăng nhập
-    const trangThaiEl = document.getElementById('trangThai') || document.querySelector('#leftDrawer [name="trangThai"]');
-    if (trangThaiEl) trangThaiEl.value = '1';
-
-    const ngayEl = document.getElementById('ngayThang') || document.querySelector('#leftDrawer [name="ngayThang"]');
-    if (ngayEl) ngayEl.value = new Date().toISOString().slice(0, 10);
-
-    const nguoiEl = document.getElementById('nguoiThucHien') || document.querySelector('#leftDrawer [name="nguoiThucHien"]');
-    const tenUser = window.currentUserProfile?.full_name || window.currentUserProfile?.ho_ten || window.currentUser?.email || '';
-    if (nguoiEl && tenUser) nguoiEl.value = tenUser;
-
-    // Nếu có hàm sinh mã hồ sơ theo xã hiện có thì gọi lại
-    const xaEl = document.getElementById('xaThuMuc') || document.getElementById('xa');
-    if (xaEl && !xaEl.value) xaEl.value = 'U Minh Thượng';
-    if (typeof tuDongSinhMaHoSo === 'function') tuDongSinhMaHoSo();
-
-    if (drawer) drawer.classList.remove('readonly-mode');
+    document.getElementById('nhapAp').value = 'Ấp Vĩnh Chánh';
+    document.getElementById('mucDich').value = 'ONT';
+    document.getElementById('mucDichChinhLy').value = 'Chuyển nhượng';
+    document.getElementById('kinhTuyen').value = '104.5';
+    document.getElementById('muiChieu').value = '3';
+    xoaForm(); // thoát chế độ sửa, tạo mã hồ sơ mới
+    document.getElementById('nguoiThucHien').value = window.currentUserProfile?.full_name || '';
     setDrawerMode(true);
-
-    if (typeof openLeftDrawer === 'function') {
-        openLeftDrawer();
-    } else if (drawer) {
-        drawer.classList.add('open');
-  }
-}
+    openLeftDrawer();
+};
 </script>
 </body>
 </html>
