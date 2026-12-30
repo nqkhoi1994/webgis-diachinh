@@ -1669,7 +1669,23 @@ async function xuLyDangXuat() {
             locTheoTrangThai(st, filterBtn);
         }
     }
+function capNhatDropdownTrangThai(isNew, giaTriHienTai = '1') {
+    const sel = document.getElementById('trangThaiHoSo');
+    if (!sel) return;
 
+    if (isNew) {
+        sel.innerHTML = `<option value="1">1. Nhập hồ sơ mới</option>`;
+        sel.value = '1';
+    } else {
+        sel.innerHTML = `
+            <option value="1">1. Nhập hồ sơ mới</option>
+            <option value="2">2. Đang đo vẽ</option>
+            <option value="3">3. Xin số ký</option>
+            <option value="4">4. Đã có bản vẽ (Hoàn thành)</option>
+        `;
+        sel.value = String(giaTriHienTai || '1');
+    }
+}
     function capNhatHienThiForm(st) {
         const stNum = parseInt(st) || 1;
         const secDoVe = document.getElementById('sec-do-ve');
@@ -1994,7 +2010,7 @@ async function xuLyDangXuat() {
         document.getElementById('chonTinh').value = TINH_MAC_DINH;
         capNhatDanhSachXa(XA_MAC_DINH);
         document.getElementById('maXa').value = MA_XA_THEO_TEN[xacDinhThuMucXa(XA_MAC_DINH)] || 'VH';
-        document.getElementById('trangThaiHoSo').value = '1';
+        capNhatDropdownTrangThai(true, '1');
         capNhatHienThiForm('1');
         capNhatMaHoSoInput();
     }
@@ -2030,7 +2046,7 @@ async function xuLyDangXuat() {
         renderFormPdfLists();
 
         const st = hs.trangThai || '1';
-        document.getElementById('trangThaiHoSo').value = st;
+        capNhatDropdownTrangThai(false, st);
         capNhatHienThiForm(st);
 
         document.querySelectorAll('#danhSachHoSo tr').forEach(r => r.classList.remove('active-row'));
@@ -4165,7 +4181,8 @@ window.moFormNhapMoiHoSo = function () {
 
     // Mặc định trạng thái 1. Nhập mới, ngày hôm nay và người thực hiện theo tài khoản đăng nhập
     const trangThaiEl = document.getElementById('trangThai') || document.querySelector('#leftDrawer [name="trangThai"]');
-    if (trangThaiEl) trangThaiEl.value = '1';
+    if (trangThaiEl) capNhatDropdownTrangThai(true, '1');
+if (typeof capNhatHienThiForm === 'function') capNhatHienThiForm('1');
 
     const ngayEl = document.getElementById('ngayThang') || document.querySelector('#leftDrawer [name="ngayThang"]');
     if (ngayEl) ngayEl.value = new Date().toISOString().slice(0, 10);
