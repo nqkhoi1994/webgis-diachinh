@@ -565,19 +565,6 @@
     font-size: 10.5px;
     line-height: 1.2;
 }
-.proc-panel { border: 1px solid #bfdbfe; background: #f8fafc; border-radius: 9px; padding: 10px; margin-top: 8px; }
-.proc-panel-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 12px; font-weight: 700; color: #0f172a; }
-.proc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
-.proc-grid .full { grid-column: 1 / -1; }
-.proc-calc-box { margin-top: 8px; padding: 8px 10px; border-radius: 7px; background: #eff6ff; border: 1px solid #bfdbfe; font-size: 11.5px; color: #1e3a8a; }
-.proc-calc-box.warn { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
-.proc-actions-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.proc-btn-mini { border: 1px solid #cbd5e1; background: #fff; color: #0f172a; border-radius: 6px; padding: 4px 8px; font-size: 11px; font-weight: 700; cursor: pointer; }
-.proc-btn-mini.primary { background: #0f62fe; color: #fff; border-color: #0f62fe; }
-.proc-badge { display: inline-block; padding: 1px 6px; border-radius: 999px; font-size: 10px; font-weight: 700; background: #e0f2fe; color: #0369a1; margin-left: 4px; }
-.proc-filter-bar { display: flex; gap: 5px; padding: 5px 12px; background: #eef2ff; border-bottom: 1px solid #c7d2fe; flex-wrap: wrap; align-items: center; }
-.proc-filter-btn { padding: 2px 8px; border: 1px solid #a5b4fc; background: #fff; color: #1e1b4b; border-radius: 6px; font-size: 10.5px; font-weight: 700; cursor: pointer; }
-.proc-filter-btn.active { background: #4338ca; color: #fff; border-color: #4338ca; }
     </style>
 </head>
 <body>
@@ -589,6 +576,7 @@
 <header class="topbar">
     <div class="brand">
         <span class="brand-tag">VN-2000</span>
+        <span id="drawerModeBadge" class="drawer-mode-badge is-create">Nhập mới</span>
         <span>WebGIS Quản lý Hồ sơ Địa chính</span>
     </div>
 
@@ -658,25 +646,7 @@
                         <option value="4">4. Đã có bản vẽ (Hoàn thành)</option>
                     </select>
                 </div>
-<div class="info-section expanded" id="sec-nghiep-vu">
-    <button type="button" class="section-toggle" onclick="toggleSection(this)">
-        <span>1b. Danh mục & Thao tác nghiệp vụ</span><span>▾</span>
-    </button>
-    <div class="section-body">
-        <div class="form-group">
-            <label style="color:#0f62fe;">🗂️ Danh mục hồ sơ</label>
-            <select id="loaiHoSo" onchange="ThuTucEngine.render(this.value)" style="font-weight:700;border-color:#60a5fa;">
-                <option value="tach_thua">Tách thửa (tính DT còn lại & thửa con)</option>
-                <option value="hop_thua">Hợp thửa (gộp thửa & cộng DT)</option>
-                <option value="cap_doi">Cấp đổi (đối chiếu sổ/tờ thửa cũ - mới)</option>
-                <option value="cap_moi">Cấp mới (nguồn gốc & ranh mốc)</option>
-                <option value="chuyen_muc_dich">Chuyển mục đích (bóc tách m² chuyển/giữ)</option>
-                <option value="do_hien_trang">Đo đạc hiện trạng (hành lang, mốc giới)</option>
-            </select>
-        </div>
-        <div id="khungThaoTacThuTuc"></div>
-    </div>
-</div>
+
                 <div id="sec-co-ban">
                     <div class="form-row">
                         <div class="form-group" style="flex: 1.2;">
@@ -918,21 +888,12 @@
         <button type="button" class="xa-folder-btn" data-xa="Vĩnh Thuận" onclick="locTheoXa('Vĩnh Thuận', this)">Vĩnh Thuận <span class="badge" id="xa-badge-vt">0</span></button>
         <button type="button" class="xa-folder-btn" data-xa="Vĩnh Phong" onclick="locTheoXa('Vĩnh Phong', this)">Vĩnh Phong <span class="badge" id="xa-badge-vp">0</span></button>
     </div>
-<div class="proc-filter-bar" id="procFilterBar">
-    <span style="font-size:11px;font-weight:700;color:#3730a3;">🗂️ Nghiệp vụ:</span>
-    <button type="button" class="proc-filter-btn active" data-proc="all" onclick="locTheoLoaiHoSo('all', this)">Tất cả</button>
-    <button type="button" class="proc-filter-btn" data-proc="tach_thua" onclick="locTheoLoaiHoSo('tach_thua', this)">Tách thửa</button>
-    <button type="button" class="proc-filter-btn" data-proc="hop_thua" onclick="locTheoLoaiHoSo('hop_thua', this)">Hợp thửa</button>
-    <button type="button" class="proc-filter-btn" data-proc="cap_doi" onclick="locTheoLoaiHoSo('cap_doi', this)">Cấp đổi</button>
-    <button type="button" class="proc-filter-btn" data-proc="cap_moi" onclick="locTheoLoaiHoSo('cap_moi', this)">Cấp mới</button>
-    <button type="button" class="proc-filter-btn" data-proc="chuyen_muc_dich" onclick="locTheoLoaiHoSo('chuyen_muc_dich', this)">Chuyển MĐ</button>
-    <button type="button" class="proc-filter-btn" data-proc="do_hien_trang" onclick="locTheoLoaiHoSo('do_hien_trang', this)">Đo hiện trạng</button>
-</div>
+
     <div class="status-filter-bar">
         <button type="button" class="filter-btn active" id="btn-filter-all" onclick="locTheoTrangThai('all', this)">📄 Tất cả <span class="badge" id="badge-all">0</span></button>
         <button type="button" class="filter-btn" id="btn-filter-1" onclick="locTheoTrangThai('1', this)">🔵 1. Nhập mới <span class="badge" id="badge-1">0</span></button>
         <button type="button" class="filter-btn" id="btn-filter-2" onclick="locTheoTrangThai('2', this)">🟡 2. Đang đo vẽ <span class="badge" id="badge-2">0</span></button>
-        <button type="button" class="filter-btn" id="btn-filter-3" onclick="locTheoTrangThai('3', this)">🟣 3. Xin số ký <span class="badge" id="badge-3">0</span>
+        <button type="button" class="filter-btn" id="btn-filter-3" onclick="locTheoTrangThai('3', this)">🟣 3. Xin số ký <span class="badge" id="badge-3">0</span></button>
         <button type="button" class="filter-btn" id="btn-filter-4" onclick="locTheoTrangThai('4', this)">🟢 4. Đã có bản vẽ <span class="badge" id="badge-4">0</span></button>
     </div>
 
@@ -942,7 +903,6 @@
                 <tr>
                     <th style="width:32px;text-align:center;"><input type="checkbox" class="chk-row" id="chkAllHoSo" onchange="chonTatCaBanGiao(this.checked)" title="Chọn tất cả để bàn giao"></th>
                     <th>Mã HS</th>
-                    <th>Nghiệp vụ</th>
                     <th>Số trích đo</th>
                     <th>Xã</th>
                     <th>Tờ/Thửa</th>
@@ -1357,7 +1317,7 @@
     }
 
     let currentFilterXa = 'all';
-    let currentFilterLoaiHoSo = 'all';
+    let currentFilterStatus = 'all';
     let danhSachHoSoData = [];
     let currentSelectedHoSoId = null;
     let customTemplates = [];
@@ -1568,10 +1528,7 @@
             soTrichDo: row.so_trich_do || '',
             filesPdf: parsedPdfs,
             updatedAt: rawNgay,
-            ngayThang: dinhDangNgayVN(rawNgay),
-            ngayThang: dinhDangNgayVN(rawNgay),
-            loaiHoSo: row.loai_ho_so || 'cap_moi',
-            chiTietThuTuc: (row.chi_tiet_thu_tuc && typeof row.chi_tiet_thu_tuc === 'object') ? row.chi_tiet_thu_tuc : {}
+            ngayThang: dinhDangNgayVN(rawNgay)
         };
     }
 
@@ -1599,9 +1556,7 @@
             so_trich_do: hs.trangThai === '4' ? (hs.soTrichDo || '') : '',
             files_pdf: hs.trangThai === '4' ? (hs.filesPdf || []) : [],
             nguoi_tao: window.currentUserProfile?.id || null,
-            updated_at: new Date().toISOString(),
-            loai_ho_so: hs.loaiHoSo || 'cap_moi',
-            chi_tiet_thu_tuc: hs.chiTietThuTuc || {}
+            updated_at: new Date().toISOString()
         };
     }
 
@@ -1949,10 +1904,11 @@ async function xuLyDangXuat() {
             alert('Bạn không có quyền sửa hồ sơ đã lưu!');
             return;
         }
+
         const trangThaiVal = document.getElementById('trangThaiHoSo').value;
         const btnSave = document.getElementById('btn-luu-ho-so');
         btnSave.disabled = true;
-        btnSave.textContent = '⏳ Đang lưu hồ sơ';
+        btnSave.textContent = '⏳ Đang lưu lên Supabase...';
 
         let finalPdfList = [...currentExistingPdfs];
         if (trangThaiVal === '4' && pendingPdfFiles.length > 0) {
@@ -1992,9 +1948,7 @@ async function xuLyDangXuat() {
             toaDo: document.getElementById('toaDo').value,
             trangThai: trangThaiVal,
             soTrichDo: document.getElementById('soTrichDo').value.trim(),
-            filesPdf: finalPdfList,
-            loaiHoSo: document.getElementById('loaiHoSo')?.value || 'cap_moi',
-            chiTietThuTuc: (typeof ThuTucEngine !== 'undefined') ? ThuTucEngine.layPayload(document.getElementById('loaiHoSo')?.value || 'cap_moi') : {},
+            filesPdf: finalPdfList
         };
 
         const { error } = await sbClient
@@ -2043,10 +1997,7 @@ async function xuLyDangXuat() {
         document.getElementById('trangThaiHoSo').value = '1';
         capNhatHienThiForm('1');
         capNhatMaHoSoInput();
-    const loaiEl = document.getElementById('loaiHoSo');
-if (loaiEl) loaiEl.value = 'tach_thua';
-if (typeof ThuTucEngine !== 'undefined') ThuTucEngine.render('tach_thua', {});
-   }
+    }
 
     function chonHoSo(id, triggerMap = true) {
         const hs = danhSachHoSoData.find(item => item.id === id);
@@ -2081,10 +2032,7 @@ if (typeof ThuTucEngine !== 'undefined') ThuTucEngine.render('tach_thua', {});
         const st = hs.trangThai || '1';
         document.getElementById('trangThaiHoSo').value = st;
         capNhatHienThiForm(st);
-    const loaiVal = hs.loaiHoSo || 'cap_moi';
-const loaiEl = document.getElementById('loaiHoSo');
-if (loaiEl) loaiEl.value = loaiVal;
-if (typeof ThuTucEngine !== 'undefined') ThuTucEngine.render(loaiVal, hs.chiTietThuTuc || {});
+
         document.querySelectorAll('#danhSachHoSo tr').forEach(r => r.classList.remove('active-row'));
         const row = document.getElementById(`row-${id}`);
         if (row) row.classList.add('active-row');
@@ -2484,7 +2432,8 @@ if (typeof ThuTucEngine !== 'undefined') ThuTucEngine.render(loaiVal, hs.chiTiet
         document.getElementById('xa-badge-vt').innerText = danhSachHoSoData.filter(h => h.xaThuMuc === 'Vĩnh Thuận').length;
         document.getElementById('xa-badge-vp').innerText = danhSachHoSoData.filter(h => h.xaThuMuc === 'Vĩnh Phong').length;
 
-        const baseByLoai = baseByXa.filter(hs => currentFilterLoaiHoSo === 'all' || (hs.loaiHoSo || 'cap_moi') === currentFilterLoaiHoSo);
+        const baseByXa = danhSachHoSoData.filter(hs => currentFilterXa === 'all' || hs.xaThuMuc === currentFilterXa);
+
         document.getElementById('badge-all').innerText = baseByXa.length;
         document.getElementById('badge-1').innerText = baseByXa.filter(h => h.trangThai === '1').length;
         document.getElementById('badge-2').innerText = baseByXa.filter(h => h.trangThai === '2').length;
@@ -4238,137 +4187,7 @@ window.moFormNhapMoiHoSo = function () {
     } else if (drawer) {
         drawer.classList.add('open');
   }
-
-function locTheoLoaiHoSo(loai, btn) {
-    currentFilterLoaiHoSo = loai;
-    document.querySelectorAll('.proc-filter-btn').forEach(b => b.classList.remove('active'));
-    if (btn) btn.classList.add('active');
-    if (typeof hienThiDanhSachHoSo === 'function') hienThiDanhSachHoSo();
 }
-
-const ThuTucEngine = (() => {
-    const LABELS = {
-        tach_thua: 'Tách thửa',
-        hop_thua: 'Hợp thửa',
-        cap_doi: 'Cấp đổi',
-        cap_moi: 'Cấp mới',
-        chuyen_muc_dich: 'Chuyển MĐ',
-        do_hien_trang: 'Đo hiện trạng'
-    };
-    let tongHopCache = 0;
-    const fmt = (n) => Number(n || 0).toLocaleString('vi-VN', { maximumFractionDigits: 2 });
-
-    function render(loai, d = {}) {
-        const box = document.getElementById('khungThaoTacThuTuc');
-        if (!box) return;
-        const data = (d && typeof d === 'object') ? d : {};
-
-        if (loai === 'tach_thua') {
-            box.innerHTML = `
-                <div class="proc-panel">
-                    <div class="proc-panel-header">
-                        <span>✂️ Tách thửa</span>
-                        <button type="button" class="proc-btn-mini primary" onclick="ThuTucEngine.apDungDienTich('tt_dt_tach')">Đẩy DT</button>
-                    </div>
-                    <div class="proc-grid">
-                        <input id="tt_thua_goc" value="${data.thua_goc || ''}" placeholder="Thửa gốc">
-                        <select id="tt_hinh_thuc">
-                            <option value="chuyen_nhuong" ${data.hinh_thuc === 'chuyen_nhuong' ? 'selected' : ''}>Chuyển nhượng</option>
-                            <option value="tang_cho" ${data.hinh_thuc === 'tang_cho' ? 'selected' : ''}>Tặng cho</option>
-                            <option value="thua_ke" ${data.hinh_thuc === 'thua_ke' ? 'selected' : ''}>Thừa kế</option>
-                        </select>
-                        <input id="tt_dt_goc" type="number" step="0.1" value="${data.dt_goc || ''}" placeholder="DT gốc" oninput="ThuTucEngine.tinhTachThua()">
-                        <input id="tt_dt_tach" type="number" step="0.1" value="${data.dt_tach || ''}" placeholder="DT tách" oninput="ThuTucEngine.tinhTachThua()">
-                        <input class="full" id="tt_thua_moi" value="${data.thua_moi || ''}" placeholder="Các thửa con sau tách">
-                    </div>
-                    <div id="tt_ket_qua" class="proc-calc-box"></div>
-                    <div class="proc-actions-row">
-                        <button type="button" class="proc-btn-mini" onclick="ThuTucEngine.dongBoMucDichChinhLy()">Đồng bộ mục đích</button>
-                    </div>
-                </div>`;
-            tinhTachThua();
-        } else if (loai === 'hop_thua') {
-            box.innerHTML = `
-                <div class="proc-panel">
-                    <div class="proc-panel-header">
-                        <span>🧩 Hợp thửa</span>
-                        <button type="button" class="proc-btn-mini primary" onclick="ThuTucEngine.apDungTongHopThua()">Gán tổng DT</button>
-                    </div>
-                    <div class="proc-grid">
-                        <input class="full" id="ht_ds_thua" value="${data.ds_thua || ''}" placeholder="DS thửa hợp">
-                        <input class="full" id="ht_ds_dt" value="${data.ds_dt || ''}" placeholder="DT từng thửa (vd: 250, 300)" oninput="ThuTucEngine.tinhHopThua()">
-                    </div>
-                    <div id="ht_ket_qua" class="proc-calc-box"></div>
-                </div>`;
-            tinhHopThua();
-        } else if (loai === 'cap_doi') {
-            box.innerHTML = `<div class="proc-panel"><div class="proc-grid"><input id="cd_so_cu" value="${data.so_cu || ''}" placeholder="Số sổ cũ"><input id="cd_ly_do" value="${data.ly_do || ''}" placeholder="Lý do cấp đổi"><input id="cd_cu" value="${data.cu || ''}" placeholder="Tờ/Thửa cũ"><input id="cd_moi" value="${data.moi || ''}" placeholder="Tờ/Thửa mới"></div></div>`;
-        } else if (loai === 'chuyen_muc_dich') {
-            box.innerHTML = `<div class="proc-panel"><div class="proc-grid"><input id="cmd_tu" value="${data.tu || 'LUC'}" placeholder="Từ loại"><input id="cmd_den" value="${data.den || 'ONT'}" placeholder="Sang loại"><input class="full" id="cmd_dt" type="number" step="0.1" value="${data.dt_chuyen || ''}" placeholder="DT chuyển"></div></div>`;
-        } else if (loai === 'do_hien_trang') {
-            box.innerHTML = `<div class="proc-panel"><div class="proc-grid"><input id="dht_hanh_lang" value="${data.hanh_lang || ''}" placeholder="Hành lang"><input id="dht_so_moc" type="number" value="${data.so_moc || ''}" placeholder="Số mốc"></div></div>`;
-        } else {
-            box.innerHTML = `<div class="proc-panel"><div class="proc-grid"><input id="cm_nguon_goc" value="${data.nguon_goc || ''}" placeholder="Nguồn gốc"><input id="cm_tranh_chap" value="${data.tranh_chap || ''}" placeholder="Ranh mốc/tranh chấp"></div></div>`;
-        }
-    }
-
-    function tinhTachThua() {
-        const dtGoc = parseFloat(document.getElementById('tt_dt_goc')?.value) || 0;
-        const dtTach = parseFloat(document.getElementById('tt_dt_tach')?.value) || 0;
-        const conLai = dtGoc - dtTach;
-        const el = document.getElementById('tt_ket_qua');
-        if (!el) return;
-        el.className = conLai < 0 ? 'proc-calc-box warn' : 'proc-calc-box';
-        el.innerHTML = `DT còn lại: <b>${fmt(conLai)} m²</b>` + (conLai < 0 ? ' (⚠️ Vượt DT gốc)' : '');
-    }
-
-    function tinhHopThua() {
-        const nums = (document.getElementById('ht_ds_dt')?.value || '')
-            .split(',')
-            .map(s => parseFloat(s.trim()))
-            .filter(n => !isNaN(n));
-        tongHopCache = nums.reduce((a, b) => a + b, 0);
-        const el = document.getElementById('ht_ket_qua');
-        if (el) el.innerHTML = `Tổng DT hợp: <b>${fmt(tongHopCache)} m²</b> (${nums.length} thửa)`;
-    }
-
-    function apDungDienTich(id) {
-        const v = document.getElementById(id)?.value;
-        const dtEl = document.getElementById('dienTich');
-        if (dtEl && v !== undefined && v !== '') dtEl.value = v;
-    }
-
-    function apDungTongHopThua() {
-        const dtEl = document.getElementById('dienTich');
-        if (dtEl) dtEl.value = tongHopCache;
-    }
-
-    function dongBoMucDichChinhLy() {
-        const ht = document.getElementById('tt_hinh_thuc')?.value;
-        const sel = document.getElementById('mucDichChinhLy');
-        if (!sel) return;
-        if (ht === 'chuyen_nhuong') sel.value = 'Chuyển nhượng';
-        else if (ht === 'tang_cho') sel.value = 'Tặng cho';
-        else if (ht === 'thua_ke') sel.value = 'Thừa kế';
-    }
-
-    function layPayload(loai) {
-        const g = (id) => document.getElementById(id)?.value?.trim() || '';
-        if (loai === 'tach_thua') return { thua_goc: g('tt_thua_goc'), hinh_thuc: g('tt_hinh_thuc'), dt_goc: +g('tt_dt_goc') || 0, dt_tach: +g('tt_dt_tach') || 0, thua_moi: g('tt_thua_moi') };
-        if (loai === 'hop_thua') return { ds_thua: g('ht_ds_thua'), ds_dt: g('ht_ds_dt'), tong_dt: tongHopCache };
-        if (loai === 'cap_doi') return { so_cu: g('cd_so_cu'), ly_do: g('cd_ly_do'), cu: g('cd_cu'), moi: g('cd_moi') };
-        if (loai === 'chuyen_muc_dich') return { tu: g('cmd_tu'), den: g('cmd_den'), dt_chuyen: +g('cmd_dt') || 0 };
-        if (loai === 'do_hien_trang') return { hanh_lang: g('dht_hanh_lang'), so_moc: +g('dht_so_moc') || 0 };
-        return { nguon_goc: g('cm_nguon_goc'), tranh_chap: g('cm_tranh_chap') };
-    }
-
-    return { render, tinhTachThua, tinhHopThua, apDungDienTich, apDungTongHopThua, dongBoMucDichChinhLy, layPayload, tenNgan: (k) => LABELS[k] || 'Cấp mới' };
-})();
-
-window.addEventListener('DOMContentLoaded', () => {
-    const loai = document.getElementById('loaiHoSo')?.value || 'tach_thua';
-    if (typeof ThuTucEngine !== 'undefined') ThuTucEngine.render(loai);
-});
 </script>
 </body>
 </html>
