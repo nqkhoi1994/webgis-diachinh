@@ -4194,32 +4194,6 @@ window.moFormNhapMoiHoSo = function () {
     }
 };
 
-    // Mặc định trạng thái 1. Nhập mới, ngày hôm nay và người thực hiện theo tài khoản đăng nhập
-    const trangThaiEl = document.getElementById('trangThai') || document.querySelector('#leftDrawer [name="trangThai"]');
-    if (trangThaiEl) capNhatDropdownTrangThai(true, '1');
-if (typeof capNhatHienThiForm === 'function') capNhatHienThiForm('1');
-
-    const ngayEl = document.getElementById('ngayThang') || document.querySelector('#leftDrawer [name="ngayThang"]');
-    if (ngayEl) ngayEl.value = new Date().toISOString().slice(0, 10);
-
-    const nguoiEl = document.getElementById('nguoiThucHien') || document.querySelector('#leftDrawer [name="nguoiThucHien"]');
-    const tenUser = window.currentUserProfile?.full_name || window.currentUserProfile?.ho_ten || window.currentUser?.email || '';
-    if (nguoiEl && tenUser) nguoiEl.value = tenUser;
-
-    // Nếu có hàm sinh mã hồ sơ theo xã hiện có thì gọi lại
-    const xaEl = document.getElementById('xaThuMuc') || document.getElementById('xa');
-    if (xaEl && !xaEl.value) xaEl.value = 'U Minh Thượng';
-    if (typeof tuDongSinhMaHoSo === 'function') tuDongSinhMaHoSo();
-
-    if (drawer) drawer.classList.remove('readonly-mode');
-    setDrawerMode(true);
-
-    if (typeof openLeftDrawer === 'function') {
-        openLeftDrawer();
-    } else if (drawer) {
-        drawer.classList.add('open');
-  }
-}
 </script>
 </body>
 </html>
