@@ -1,9 +1,8 @@
 // File: supabase-client.js
-const SUPABASE_URL = 'https://gusbvdubqrzgzgsdpeiv.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_BopUTZCUycxuooVmMEzeIw_wQ6I91T6';
+var SUPABASE_URL = globalThis.SUPABASE_URL || 'https://gusbvdubqrzgzgsdpeiv.supabase.co';
+var SUPABASE_ANON_KEY = globalThis.SUPABASE_ANON_KEY || 'sb_publishable_BopUTZCUycxuooVmMEzeIw_wQ6I91T6';
 
-// Khởi tạo client (cần nhúng CDN @supabase/supabase-js@2 ở index.html trước)
-const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+var sbClient = globalThis.sbClient || window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: {
     persistSession: true,
     autoRefreshToken: true,
@@ -11,7 +10,7 @@ const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     storageKey: 'webgis_diachinh_auth'
   }
 });
-
+globalThis.sbClient = sbClient;
 // Biến toàn cục lưu thông tin phiên làm việc hiện tại
 window.currentUser = null;
 window.currentUserProfile = null;
