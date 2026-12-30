@@ -899,7 +899,75 @@
             loai_ho_so: hs.loaiHoSo || 'cap_moi', chi_tiet_thu_tuc: hs.chiTietThuTuc || {}
         };
     }
+function veTatCaThuaDat() {
+    if (typeof vectorSource === 'undefined' || !vectorSource) return;
+    vectorSource.clear();
 
+    const kt = parseFloat(document.getElementById('kinhTuyen')?.value || '104.5');
+    const mui = document.getElementById('muiChieu')?.value || '3';
+    const k0 = mui === '6' ? 0.9996 : 0.9999;
+    const vn2000Proj = `+proj=tmerc +lat_0=0 +lon_0=${kt} +k=${k0} +x_0=500000 +y_0=0 +ellps=WGS84 +towgs84=-191.90441429,-39.30318279,-111.45032835,0.00928836,-0.01975479,0.00427372,0.252906278 +units=m +no_defs`;
+
+    (danhSachHoSoData || []).forEach(hs => {
+        if (!hs.toaDo || !hs.toaDo.trim()) return;
+        const coords = [];
+        hs.toaDo.trim().split(/\r?\n/).forEach(line => {
+            const parts = line.trim().split(/[,\s;\t]+/).map(Number).filter(n => !isNaN(n));
+            if (parts.length < 2) return;
+            // Định dạng VN-2000 thường là X (Bắc > 1.000.000), Y (Đông ~500.000)
+            const x = parts[0] > 1000000 ? parts[0] : parts[1];
+            const y = parts[0] > 1000000 ? parts[1] : parts[0];
+            try {
+                const [lon, lat] = proj4(vn2000Proj, 'EPSG:4326', [y, x]);
+                if (isFinite(lon) && isFinite(lat)) {
+                    coords.push(ol.proj.fromLonLat([lon, lat]));
+                }
+            } catch (_) {}
+        });
+        if (coords.length >= 3) {
+            const first = coords[0], last = coords[coords.length - 1];
+            if (first[0] !== last[0] || first[1] !== last[1]) coords.push(first);
+            const feature = new ol.Feature({ geometry: new ol.geom.Polygon([coords]) });
+            feature.setId(hs.id);
+            feature.set('hoSoId', hs.id);
+            vectorSource.addFeature(feature);
+        }
+    });
+}
+
+function xoaForm() {
+    const idEl = document.getElementById('hoSoId');
+    if (idEl) {
+        idEl.removeAttribute('data-edit-mode');
+        idEl.value = '';
+    }
+    ['soTo', 'soThua', 'chuDat', 'cccd', 'sdt', 'lichDoDac', 'nguoiThucHien', 'toaDo', 'soTrichDo'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+    });
+    const dtEl = document.getElementById('dienTich');
+    if (dtEl) dtEl.value = '0';
+    const stEl = document.getElementById('trangThaiHoSo');
+    if (stEl) {
+        stEl.value = '1';
+        if (typeof xuLyThayDoiTrangThai === 'function') xuLyThayDoiTrangThai('1');
+    }
+    const apEl = document.getElementById('nhapAp');
+    if (apEl) apEl.value = 'Ấp Vĩnh Chánh';
+    if (typeof capNhatDanhSachXa === 'function') capNhatDanhSachXa(XA_MAC_DINH);
+    if (typeof capNhatMaHoSoInput === 'function') capNhatMaHoSoInput();
+    if (typeof currentExistingPdfs !== 'undefined') currentExistingPdfs = [];
+    if (typeof pendingPdfFiles !== 'undefined') pendingPdfFiles = [];
+    const pdfList = document.getElementById('existingPdfList');
+    if (pdfList) pdfList.innerHTML = '';
+    const pdfPreview = document.getElementById('pendingPdfPreview');
+    if (pdfPreview) pdfPreview.innerHTML = '';
+    if (typeof ThuTucEngine !== 'undefined') {
+        const loai = document.getElementById('loaiHoSo')?.value || 'tach_thua';
+        ThuTucEngine.render(loai, {});
+    }
+    if (typeof setDrawerMode === 'function') setDrawerMode(true);
+}
     async function taiHoSoTuSupabase() {
         const { data, error } = await sbClient.from('ho_so_dia_chinh').select('*').order('updated_at', { ascending: false });
         if (error) { alert('Lỗi đồng bộ dữ liệu từ Supabase: ' + error.message); return; }
