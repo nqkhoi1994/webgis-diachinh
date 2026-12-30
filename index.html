@@ -804,9 +804,15 @@
 
                 <!-- BIẾN ĐỘNG: TÁCH THỬA / THỪA KẾ / TẶNG CHO -->
                 <div id="sec-bien-dong" style="display:none; border:1px dashed #93c5fd; border-radius:8px; padding:9px; margin-bottom:9px;">
-                    <div class="form-group">
-                        <label>Diện tích cũ (m²)</label>
-                        <input type="text" id="dienTichCu" placeholder="Diện tích trước biến động" oninput="capNhatBienDong()">
+                    <div class="form-row">
+                        <div class="form-group"><label>Số tờ cũ</label><input type="text" id="soToCu" oninput="capNhatBienDong()"></div>
+                        <div class="form-group"><label>Số thửa cũ</label><input type="text" id="soThuaCu" oninput="capNhatBienDong()"></div>
+                        <div class="form-group"><label>Diện tích cũ (m²)</label><input type="text" id="dienTichCu" oninput="capNhatBienDong()"></div>
+                    </div>
+                    <div class="form-row" id="bd-moi" style="margin-bottom:6px;">
+                        <div class="form-group"><label>Số tờ mới</label><input type="text" id="soToMoi" oninput="dongBoThuaMoi('soTo', this.value)"></div>
+                        <div class="form-group"><label>Số thửa mới</label><input type="text" id="soThuaMoi" oninput="dongBoThuaMoi('soThua', this.value)"></div>
+                        <div class="form-group"><label>Diện tích mới (m²)</label><input type="text" id="dienTichMoi" oninput="dongBoThuaMoi('dienTich', this.value)"></div>
                     </div>
                     <div id="bd-tach">
                         <label style="display:block;font-size:11.5px;font-weight:600;margin-bottom:4px;">Các thửa tách ra (Số tờ, Số thửa, Diện tích m², Ghi chú)</label>
@@ -1510,7 +1516,14 @@
     }
 
     // ===== BIẾN ĐỘNG DIỆN TÍCH =====
-    const BD_LOAI = ['Tách thửa đất', 'Thừa kế', 'Tặng cho'];
+    const BD_LOAI = ['Cấp đổi GCN', 'Tách thửa đất', 'Thừa kế', 'Tặng cho'];
+    const O_THUA_MOI = { soTo: 'soToMoi', soThua: 'soThuaMoi', dienTich: 'dienTichMoi' };
+
+    // Ô "mới" và ô chính của hồ sơ (tờ, thửa, diện tích) luôn giống nhau
+    function dongBoThuaMoi(oChinh, giaTri) {
+        document.getElementById(oChinh).value = oChinh === 'dienTich' ? giaTri.replace(',', '.') : giaTri;
+        capNhatBienDong();
+    }
 
     function soThuc(v) {
         let t = String(v || '').trim().replace(/\s/g, '');
@@ -1553,6 +1566,11 @@
         const laTach = loai === 'Tách thửa đất';
         document.getElementById('sec-bien-dong').style.display = BD_LOAI.includes(loai) ? 'block' : 'none';
         document.getElementById('bd-tach').style.display = laTach ? 'block' : 'none';
+        document.getElementById('bd-moi').style.display = laTach ? 'none' : '';
+        Object.entries(O_THUA_MOI).forEach(([chinh, moiId]) => {
+            const oMoi = document.getElementById(moiId);
+            if (oMoi !== document.activeElement) oMoi.value = document.getElementById(chinh).value;
+        });
 
         const cu = soThuc(document.getElementById('dienTichCu').value);
         const moi = laTach
@@ -1572,7 +1590,7 @@
     }
 
     function ganBienDong(bd) {
-        document.getElementById('dienTichCu').value = bd?.dienTichCu || '';
+        ['soToCu', 'soThuaCu', 'dienTichCu'].forEach(k => { document.getElementById(k).value = bd?.[k] || ''; });
         document.getElementById('dsThuaTach').innerHTML = '';
         (bd?.thuaTach || []).forEach(themThuaTach);
         capNhatBienDong();
@@ -1581,13 +1599,13 @@
     function layBienDong() {
         const loai = document.getElementById('mucDichChinhLy').value;
         if (!BD_LOAI.includes(loai)) return null;
-        const dienTichCu = document.getElementById('dienTichCu').value.trim();
+        const [soToCu, soThuaCu, dienTichCu] = ['soToCu', 'soThuaCu', 'dienTichCu'].map(k => document.getElementById(k).value.trim());
         const thuaTach = loai === 'Tách thửa đất' ? layDanhSachThuaTach() : [];
-        return (dienTichCu || thuaTach.length) ? { dienTichCu, thuaTach } : null;
+        return (soToCu || soThuaCu || dienTichCu || thuaTach.length) ? { soToCu, soThuaCu, dienTichCu, thuaTach } : null;
     }
 
     document.getElementById('mucDichChinhLy').addEventListener('change', capNhatBienDong);
-    document.getElementById('dienTich').addEventListener('input', capNhatBienDong);
+    ['dienTich', 'soTo', 'soThua'].forEach(k => document.getElementById(k).addEventListener('input', capNhatBienDong));
 
     function mapRowFromDb(row) {
         const diaChi = row.dia_chi || '';
