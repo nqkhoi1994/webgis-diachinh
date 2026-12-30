@@ -4161,6 +4161,10 @@ window.xoaMotLichSuBanGiao = function (idx) {
     window.editingRecordId = null;
 
 function setDrawerMode(isCreate) {
+    // Nhập mới chỉ cho chọn trạng thái 1; khi sửa mới hiện đủ 4 trạng thái
+    document.querySelectorAll('#trangThaiHoSo option').forEach(opt => {
+        opt.hidden = opt.disabled = isCreate && opt.value !== '1';
+    });
     const badge = document.getElementById('drawerModeBadge');
     if (badge) {
         badge.textContent = isCreate ? 'Nhập mới' : 'Đang sửa';
