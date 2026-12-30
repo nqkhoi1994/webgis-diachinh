@@ -11,6 +11,7 @@ var sbClient = globalThis.sbClient || window.supabase.createClient(SUPABASE_URL,
   }
 });
 globalThis.sbClient = sbClient;
+
 // Biến toàn cục lưu thông tin phiên làm việc hiện tại
 window.currentUser = null;
 window.currentUserProfile = null;
@@ -49,16 +50,41 @@ async function layThongTinNhanVien(user) {
       .maybeSingle();
 
     if (!emailErr && byEmail) return byEmail;
+    if (emailErr) console.warn('Lỗi truy vấn employees theo email:', emailErr.message);
   }
 
-  if (error) console.warn('Lỗi truy vấn employees:', error.message);
+  if (error) console.warn('Lỗi truy vấn employees theo auth_user_id:', error.message);
   return null;
+}
+
+function apDungPhanQuyenGiaoDien(role) {
+  const normalizedRole = String(role || '').toLowerCase();
+
+  const btnUsers = document.getElementById('btn-open-users');
+  if (btnUsers) {
+    btnUsers.style.display = normalizedRole === 'admin' ? 'inline-flex' : 'none';
+  }
+
+  document.querySelectorAll('[data-allow]').forEach((el) => {
+    const allowedRoles = el
+      .getAttribute('data-allow')
+      .split(',')
+      .map((r) => r.trim().toLowerCase());
+    const isAllowed = allowedRoles.includes(normalizedRole);
+
+    if (el.id === 'btn-open-users') {
+      el.style.display = isAllowed ? 'inline-flex' : 'none';
+      return;
+    }
+    el.style.display = isAllowed ? '' : 'none';
+  });
 }
 
 // Hàm kiểm tra đăng nhập & tải phân quyền
 async function initAuthAndPermissions() {
   const modal = document.getElementById('login-modal');
   const errEl = document.getElementById('login-error');
+  if (errEl) errEl.textContent = '';
 
   const { data: { session }, error: sessionErr } = await sbClient.auth.getSession();
 
@@ -74,10 +100,11 @@ async function initAuthAndPermissions() {
   const emp = await layThongTinNhanVien(session.user);
 
   if (!emp || emp.is_active === false) {
+    const msg = 'Tài khoản chưa được cấp quyền hoặc đã bị khóa trong bảng employees.';
     if (errEl) {
-      errEl.textContent = 'Tài khoản chưa được cấp quyền hoặc đã bị khóa trong bảng employees.';
+      errEl.textContent = msg;
     } else {
-      alert('Tài khoản chưa được cấp quyền trong hệ thống!');
+      alert(msg);
     }
     await sbClient.auth.signOut({ scope: 'local' }).catch(() => {});
     xoaSessionAuthLocal();
@@ -102,43 +129,47 @@ async function initAuthAndPermissions() {
 
   if (modal) modal.style.display = 'none';
 
-  // Hiển thị tên & vai trò lên góc giao diện
   const userBadge = document.getElementById('user-info-badge');
   if (userBadge) {
     userBadge.textContent = `${profile.full_name} (${role.toUpperCase()})`;
   }
 
-  // Ẩn/hiện các công cụ trên WebGIS theo thuộc tính data-allow
-  document.querySelectorAll('[data-allow]').forEach(el => {
-    const allowedRoles = el.getAttribute('data-allow').split(',').map(r => r.trim().toLowerCase());
-    el.style.display = allowedRoles.includes(role) ? '' : 'none';
-  });
-
+  apDungPhanQuyenGiaoDien(role);
   return true;
 }
 
-// Hàm lưu hồ sơ/tọa độ mới lên Supabase (khớp cột ho_so_dia_chinh)
-async function saveParcelToSupabase(parcelData) {
+// Hàm lưu/cập nhật hồ sơ lên Supabase (ưu tiên dùng payload đầy đủ từ index.html)
+async function saveParcelToSupabase(parcelData, options = {}) {
+  const isEdit = Boolean(options.isEdit);
   const payload = {
-    id: parcelData.maHoSo || parcelData.id,
-    chu_dat: parcelData.chuSuDung || parcelData.chuDat || '',
-    so_to: parcelData.soTo || '',
-    so_thua: parcelData.soThua || '',
-    toa_do: parcelData.toaDoVN2000 || parcelData.toaDo || '',
-    nguoi_tao: window.currentUserProfile ? window.currentUserProfile.id : null,
+    id: parcelData.id || parcelData.maHoSo,
+    ma_xa: parcelData.ma_xa || parcelData.maXa || 'VH',
+    xa_phuong: parcelData.xa_phuong || parcelData.xaThuMuc || 'Vĩnh Hoà',
+    so_to: parcelData.so_to ?? parcelData.soTo ?? '',
+    so_thua: parcelData.so_thua ?? parcelData.soThua ?? '',
+    chu_dat: parcelData.chu_dat ?? parcelData.chuSuDung ?? parcelData.chuDat ?? '',
+    dia_chi: parcelData.dia_chi ?? parcelData.diaChi ?? '',
+    dien_tich: String(parcelData.dien_tich ?? parcelData.dienTich ?? '0'),
+    toa_do: parcelData.toa_do ?? parcelData.toaDoVN2000 ?? parcelData.toaDo ?? '',
+    trang_thai: String(parcelData.trang_thai ?? parcelData.trangThai ?? '1'),
     updated_at: new Date().toISOString()
   };
 
-  const { data, error } = await sbClient
-    .from('ho_so_dia_chinh')
-    .insert([payload])
-    .select();
+  if (!isEdit) {
+    payload.nguoi_tao = parcelData.nguoi_tao ?? window.currentUserProfile?.id ?? null;
+  }
+
+  const query = isEdit
+    ? sbClient.from('ho_so_dia_chinh').update(payload).eq('id', payload.id)
+    : sbClient.from('ho_so_dia_chinh').upsert([payload], { onConflict: 'id' });
+
+  const { data, error } = await query.select();
 
   if (error) {
     alert('Lỗi lưu dữ liệu: ' + error.message);
     return null;
   }
-  return data[0];
+  return data?.[0] || null;
 }
 
 // Đồng bộ trạng thái khi đăng xuất / hết phiên
@@ -148,6 +179,7 @@ sbClient.auth.onAuthStateChange((event, session) => {
     window.currentUserProfile = null;
     window.canEdit = false;
     window.canDelete = false;
+    apDungPhanQuyenGiaoDien('');
     const modal = document.getElementById('login-modal');
     if (modal) modal.style.display = 'flex';
   }
