@@ -577,7 +577,6 @@
 <header class="topbar">
     <div class="brand">
         <span class="brand-tag">VN-2000</span>
-        <span id="drawerModeBadge" class="drawer-mode-badge is-create">Nhập mới</span>
         <span>WebGIS Quản lý Hồ sơ Địa chính</span>
     </div>
 
@@ -2003,6 +2002,7 @@ async function xuLyDangXuat() {
     const hoSoIdEl = document.getElementById('hoSoId');
     hoSoIdEl.removeAttribute('data-edit-mode');
     hoSoIdEl.removeAttribute('data-old-id');
+    setDrawerMode(true);
         document.getElementById('soTo').value = '';
         document.getElementById('soThua').value = '';
         document.getElementById('chuDat').value = '';
@@ -2034,6 +2034,7 @@ async function xuLyDangXuat() {
         hoSoIdEl.value = hs.id;
         hoSoIdEl.setAttribute('data-edit-mode', 'true');
         hoSoIdEl.setAttribute('data-old-id', hs.id);
+        setDrawerMode(false);
         document.getElementById('maXa').value = hs.maXa || 'VH';
         document.getElementById('soTo').value = hs.soTo || '';
         document.getElementById('soThua').value = hs.soThua || '';
