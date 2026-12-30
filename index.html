@@ -814,6 +814,19 @@
                         <div class="form-group"><label>Số thửa mới</label><input type="text" id="soThuaMoi" oninput="dongBoThuaMoi('soThua', this.value)"></div>
                         <div class="form-group"><label>Diện tích mới (m²)</label><input type="text" id="dienTichMoi" oninput="dongBoThuaMoi('dienTich', this.value)"></div>
                     </div>
+                    <div id="bd-cn" style="display:none; margin-bottom:8px;">
+                        <div style="font-size:12px;font-weight:700;color:#1d4ed8;margin-bottom:6px;">Người chuyển nhượng</div>
+                        <div class="form-row">
+                            <div class="form-group"><label>Họ tên</label><input type="text" id="cnTen"></div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group"><label>Số CCCD</label><input type="text" id="cnCccd"></div>
+                            <div class="form-group"><label>Số điện thoại</label><input type="text" id="cnSdt"></div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group"><label>Địa chỉ</label><input type="text" id="cnDiaChi"></div>
+                        </div>
+                    </div>
                     <div id="bd-tach">
                         <label style="display:block;font-size:11.5px;font-weight:600;margin-bottom:4px;">Các thửa tách ra (Số tờ, Số thửa, Diện tích m², Ghi chú)</label>
                         <div id="dsThuaTach"></div>
@@ -1516,7 +1529,8 @@
     }
 
     // ===== BIẾN ĐỘNG DIỆN TÍCH =====
-    const BD_LOAI = ['Cấp đổi GCN', 'Tách thửa đất', 'Thừa kế', 'Tặng cho'];
+    const BD_O_CN = ['cnTen', 'cnCccd', 'cnSdt', 'cnDiaChi'];
+    const BD_LOAI = ['Chuyển nhượng', 'Cấp đổi GCN', 'Tách thửa đất', 'Thừa kế', 'Tặng cho'];
     const O_THUA_MOI = { soTo: 'soToMoi', soThua: 'soThuaMoi', dienTich: 'dienTichMoi' };
 
     // Ô "mới" và ô chính của hồ sơ (tờ, thửa, diện tích) luôn giống nhau
@@ -1566,6 +1580,7 @@
         const laTach = loai === 'Tách thửa đất';
         document.getElementById('sec-bien-dong').style.display = BD_LOAI.includes(loai) ? 'block' : 'none';
         document.getElementById('bd-tach').style.display = laTach ? 'block' : 'none';
+        document.getElementById('bd-cn').style.display = loai === 'Chuyển nhượng' ? 'block' : 'none';
         document.getElementById('bd-moi').style.display = laTach ? 'none' : '';
         Object.entries(O_THUA_MOI).forEach(([chinh, moiId]) => {
             const oMoi = document.getElementById(moiId);
@@ -1590,7 +1605,7 @@
     }
 
     function ganBienDong(bd) {
-        ['soToCu', 'soThuaCu', 'dienTichCu'].forEach(k => { document.getElementById(k).value = bd?.[k] || ''; });
+        ['soToCu', 'soThuaCu', 'dienTichCu', ...BD_O_CN].forEach(k => { document.getElementById(k).value = bd?.[k] || ''; });
         document.getElementById('dsThuaTach').innerHTML = '';
         (bd?.thuaTach || []).forEach(themThuaTach);
         capNhatBienDong();
@@ -1601,7 +1616,10 @@
         if (!BD_LOAI.includes(loai)) return null;
         const [soToCu, soThuaCu, dienTichCu] = ['soToCu', 'soThuaCu', 'dienTichCu'].map(k => document.getElementById(k).value.trim());
         const thuaTach = loai === 'Tách thửa đất' ? layDanhSachThuaTach() : [];
-        return (soToCu || soThuaCu || dienTichCu || thuaTach.length) ? { soToCu, soThuaCu, dienTichCu, thuaTach } : null;
+        const cn = {};
+        if (loai === 'Chuyển nhượng') BD_O_CN.forEach(k => { cn[k] = document.getElementById(k).value.trim(); });
+        const coDuLieu = soToCu || soThuaCu || dienTichCu || thuaTach.length || Object.values(cn).some(Boolean);
+        return coDuLieu ? { soToCu, soThuaCu, dienTichCu, thuaTach, ...cn } : null;
     }
 
     document.getElementById('mucDichChinhLy').addEventListener('change', capNhatBienDong);
