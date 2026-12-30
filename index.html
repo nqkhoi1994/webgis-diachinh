@@ -610,7 +610,7 @@
 
 <!-- NÚT KÍCH HOẠT NỔI -->
 <div class="floating-triggers" id="floatingTriggers">
-    <button type="button" class="trigger-btn trigger-btn-new" data-allow="admin,tiep_nhan" onclick="moFormNhapMoiHoSo()">
+    <button type="button" class="trigger-btn trigger-btn-new" data-allow="admin,tiep_nhan,ky_thuat" onclick="moFormNhapMoiHoSo()">
         <span>+ Nhập mới</span>
     </button>
     <button type="button" class="trigger-btn" onclick="openBottomDrawer()">
@@ -4170,7 +4170,7 @@ function setDrawerMode(isCreate) {
 
 window.moFormNhapMoiHoSo = function () {
     const role = String(window.currentUserProfile?.role || '').toLowerCase();
-    if (!['admin', 'tiep_nhan'].includes(role)) {
+    if (!['admin', 'tiep_nhan', 'ky_thuat'].includes(role)) {
         alert('Bạn không có quyền nhập hồ sơ mới.');
         return;
     }
