@@ -2809,6 +2809,7 @@ async function xuLyDangXuat() {
         const lichDoVN = hs.lichDoDac ? dinhDangNgayVN(hs.lichDoDac) : '';
         const printPayload = {
             ...hs,
+            ...(hs.bienDong || {}),
             lichDoDacVN: lichDoVN
         };
 
@@ -2848,12 +2849,16 @@ async function xuLyDangXuat() {
 
             try {
                 const zip = new PizZip(tplObj.data);
-                const doc = new window.docxtemplater(zip, { paragraphLoop: true, linebreaks: true });
+                const doc = new window.docxtemplater(zip, { paragraphLoop: true, linebreaks: true, nullGetter: () => '' });
                 doc.render(printPayload);
                 const out = doc.getZip().generate({ type: "blob", mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
                 saveAs(out, `HoSo_${hs.id}_${tplObj.name}.docx`);
             } catch (err) {
-                alert('Có lỗi khi xuất file Word template. Vui lòng kiểm tra định dạng các thẻ trong file mẫu!');
+                const dsLoi = err?.properties?.errors || [err];
+                const chiTiet = dsLoi.slice(0, 8)
+                    .map(e => '• ' + (e?.properties?.explanation || e?.message || e))
+                    .join('\n');
+                alert(`Lỗi xuất file Word từ mẫu "${tplObj.name}":\n${chiTiet}`);
                 console.error(err);
             }
         }
