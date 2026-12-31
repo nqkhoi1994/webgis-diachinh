@@ -1593,7 +1593,24 @@
         ['nCccdNgayCap', 'Ngày cấp CCCD'], ['nSdt', 'Số điện thoại'], ['nDiaChi', 'Địa chỉ người nhận']];
 
     // Bảng nhập tọa độ: mỗi điểm một ô X, một ô Y. Textarea ẩn vẫn là nơi giữ dữ liệu.
-    function taoBangToaDo(oChu) {
+    // Đọc bảng tọa độ xuất từ MicroStation/Excel: tự bỏ cột số thứ tự, chiều dài cạnh và dòng tiêu đề
+    function docDiemTuChu(chu) {
+        const laBac = v => v >= 800000 && v <= 2700000;   // X (hướng Bắc)
+        const laDong = v => v >= 100000 && v <= 999999;   // Y (hướng Đông)
+        return String(chu || '').split(/\r?\n/).map(dong => {
+            const so = dong.replace(/(\d{6,7}),(\d{1,3})(?!\d)/g, '$1.$2')
+                .trim().split(/[,;\s]+/).filter(t => /^-?\d+(\.\d+)?$/.test(t));
+            for (let i = 0; i + 1 < so.length; i++) {
+                const a = Number(so[i]), b = Number(so[i + 1]);
+                if ((laBac(a) && laDong(b)) || (laBac(b) && laDong(a))) {
+                    return a >= b ? [so[i], so[i + 1]] : [so[i + 1], so[i]];
+                }
+            }
+            return so.length === 2 ? so : null;
+        }).filter(Boolean);
+    }
+
+    function taoBangToaDo(oChu, coNutTai = false) {
         const khung = document.createElement('div');
         const ds = document.createElement('div');
         const nutThem = document.createElement('button');
@@ -1604,8 +1621,6 @@
         oChu.style.display = 'none';
         oChu.after(khung);
 
-        const tachDong = chu => String(chu || '').split('\n')
-            .map(d => d.trim().split(/[,;\s]+/).filter(Boolean)).filter(d => d.length);
         const danhSo = () => ds.querySelectorAll('.td-stt').forEach((o, i) => { o.textContent = i + 1; });
         const ghiLai = () => {
             oChu.value = Array.from(ds.children)
@@ -1630,7 +1645,8 @@
                     const chu = e.clipboardData.getData('text');
                     if (!/[\n\t ]/.test(chu.trim())) return;
                     e.preventDefault();
-                    const cacDiem = tachDong(chu);
+                    const cacDiem = docDiemTuChu(chu);
+                    if (!cacDiem.length) { alert('Không tìm thấy tọa độ VN-2000 trong đoạn vừa dán.'); return; }
                     if (!o.value && !dong.nextSibling) dong.remove();
                     cacDiem.forEach(d => themDong(d[0], d[1] || ''));
                     ghiLai();
@@ -1648,10 +1664,33 @@
         };
         oChu.veBang = () => {
             ds.innerHTML = '';
-            tachDong(oChu.value).forEach(d => themDong(d[0], d[1] || ''));
+            docDiemTuChu(oChu.value).forEach(d => themDong(d[0], d[1] || ''));
             while (ds.children.length < 3) themDong();
         };
         nutThem.onclick = () => themDong();
+        if (coNutTai) {
+            const chonFile = document.createElement('input');
+            chonFile.type = 'file';
+            chonFile.accept = '.txt,.csv';
+            chonFile.style.display = 'none';
+            const nutTai = document.createElement('button');
+            nutTai.type = 'button';
+            nutTai.className = 'btn-upload bd-btn';
+            nutTai.textContent = '📁 Tải (.txt/.csv)';
+            nutTai.style.marginLeft = '5px';
+            nutTai.onclick = () => chonFile.click();
+            chonFile.onchange = async () => {
+                const file = chonFile.files[0];
+                if (!file) return;
+                const cacDiem = docDiemTuChu(await file.text());
+                chonFile.value = '';
+                if (!cacDiem.length) { alert('Không tìm thấy tọa độ VN-2000 trong file.'); return; }
+                oChu.value = cacDiem.map(d => d.join(', ')).join('\n');
+                oChu.veBang();
+                oChu.dispatchEvent(new Event('input'));
+            };
+            khung.append(nutTai, chonFile);
+        }
         oChu.veBang();
     }
 
@@ -1727,7 +1766,7 @@
         oChu.value = thua.toaDo || '';
         khungToaDo.append(tieuDe, oChu);
         row.appendChild(khungToaDo);
-        taoBangToaDo(oChu);
+        taoBangToaDo(oChu, true);
         oChu.addEventListener('input', () => {
             const dt = tinhDienTichTuToaDoVN2000(oChu.value);
             if (dt > 0) row.querySelector('[data-key="dienTich"]').value = dt.toFixed(1);
@@ -2351,7 +2390,9 @@ async function xuLyDangXuat() {
         }
 
         await taiHoSoTuSupabase();
+        // Lưu xong thì mở lại đúng hồ sơ vừa lưu (chế độ xem), không nhảy sang form trống
         xoaForm();
+        xemChiTietHoSo(hsData.id);
     }
 
    function xoaForm() {
@@ -3228,7 +3269,9 @@ async function xuLyDangXuat() {
         if (!file) return;
         const reader = new FileReader();
         reader.onload = function(evt) {
-            document.getElementById('toaDo').value = evt.target.result;
+            const cacDiem = docDiemTuChu(evt.target.result);
+            if (!cacDiem.length) { alert('Không tìm thấy tọa độ VN-2000 trong file.'); return; }
+            document.getElementById('toaDo').value = cacDiem.map(d => d.join(', ')).join('\n');
             document.getElementById('toaDo').veBang();
             capNhatDienTichTuTextToaDo();
             const stEl = document.getElementById('trangThaiHoSo');
