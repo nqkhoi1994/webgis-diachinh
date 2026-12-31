@@ -1953,7 +1953,7 @@
         };
     }
 
-    async function taiHoSoTuSupabase() {
+    async function taiHoSoTuSupabase(imLang = false) {
         // Tải theo từng trang để không bị giới hạn số dòng của Supabase
         const data = [];
         let error = null;
@@ -1970,9 +1970,20 @@
         }
 
         if (error) {
-            alert('Lỗi đồng bộ dữ liệu từ Supabase: ' + error.message);
+            if (!imLang) alert('Lỗi đồng bộ dữ liệu từ Supabase: ' + error.message);
             return;
         }
+
+        // Số mã lớn nhất trên toàn hệ thống (nhân viên không thấy hết hồ sơ nên phải hỏi máy chủ)
+        try {
+            const res = await sbClient.rpc('wg_so_lon_nhat');
+            if (!res.error) window.soMaLonNhat = Object.fromEntries((res.data || []).map(r => [r.ma, r.so]));
+        } catch (_) {}
+
+        // Lần tải ngầm: không có gì thay đổi thì không vẽ lại
+        const dauVet = JSON.stringify(data);
+        if (imLang && dauVet === window.dauVetHoSo) return;
+        window.dauVetHoSo = dauVet;
 
         danhSachHoSoData = (data || []).map(mapRowFromDb);
         document.getElementById('triggerTotalCount').innerText = danhSachHoSoData.length;
@@ -2106,7 +2117,7 @@ async function xuLyDangXuat() {
     function taoMaHoSoTuDong() {
         const maXa = (document.getElementById('maXa').value || 'VH').trim().toUpperCase();
         const prefix = `${maXa}-`;
-        let maxNum = 0;
+        let maxNum = window.soMaLonNhat?.[maXa] || 0;
 
         danhSachHoSoData.forEach(hs => {
             if (!hs.id || !hs.id.toUpperCase().startsWith(prefix)) return;
@@ -4767,12 +4778,25 @@ function setDrawerMode(isCreate) {
     document.querySelectorAll('#trangThaiHoSo option').forEach(opt => {
         opt.hidden = opt.disabled = isCreate && opt.value !== '1';
     });
+    // Chỉ admin được giao hồ sơ (máy chủ cũng chặn)
+    const oNguoi = document.getElementById('nguoiThucHien');
+    const laAdmin = window.currentUserProfile?.role === 'admin';
+    oNguoi.readOnly = !laAdmin;
+    oNguoi.title = laAdmin ? '' : 'Chỉ quản trị viên được giao hồ sơ';
     const badge = document.getElementById('drawerModeBadge');
     if (badge) {
         badge.textContent = isCreate ? 'Nhập mới' : 'Đang sửa';
         badge.className = 'drawer-mode-badge ' + (isCreate ? 'is-create' : 'is-edit');
     }
 }
+
+// Nhân viên: tự cập nhật danh sách để thấy hồ sơ vừa được giao hoặc bị chuyển đi
+function taiNgamHoSoDuocGiao() {
+    const role = window.currentUserProfile?.role;
+    if (role && role !== 'admin' && !document.hidden && navigator.onLine) taiHoSoTuSupabase(true);
+}
+setInterval(taiNgamHoSoDuocGiao, 60000);
+document.addEventListener('visibilitychange', taiNgamHoSoDuocGiao);
 
 window.moFormNhapMoiHoSo = function () {
     const role = String(window.currentUserProfile?.role || '').toLowerCase();
