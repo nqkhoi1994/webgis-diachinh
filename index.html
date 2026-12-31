@@ -2799,6 +2799,37 @@ async function xuLyDangXuat() {
         });
     }
 
+    // Thẻ tính sẵn cho mẫu Word: tên thủ tục, tăng/giảm và số mét chênh lệch
+    function tagBienDong(hs) {
+        const muc = Array.from(document.getElementById('mucDichChinhLy').options)
+            .find(o => o.value === hs.mucDichChinhLy);
+        const tach = hs.bienDong?.thuaTach || [];
+        const cu = soThuc(hs.bienDong?.dienTichCu);
+        const moi = tach.length ? tach.reduce((t, x) => t + soThuc(x.dienTich), 0) : soThuc(hs.dienTich);
+        const lech = cu && moi ? Math.round((moi - cu) * 10) / 10 : null;
+        // Đơn tách thửa: thửa gốc và danh sách thửa sau tách (chưa nhập thì chừa 2 dòng để viết tay)
+        const soTach = hs.mucDichChinhLy === 'Tách thửa đất' ? tach : [];
+        const cacThua = (soTach.length ? soTach : [{}, {}]).map((t, i) => ({
+            stt: i + 1,
+            dienTich: t.dienTich || '……………',
+            loaiDat: hs.mucDich || ''
+        }));
+        return {
+            dienTichGiayTo: hs.bienDong?.dienTichCu || '……………',
+            cauTangGiam: lech === null ? '' : lech === 0 ? 'Diện tích không đổi.' :
+                `Diện tích ${lech > 0 ? 'tăng' : 'giảm'} ${Math.abs(lech).toLocaleString('vi-VN')}m².`,
+            soToGoc: hs.bienDong?.soToCu || hs.soTo || '',
+            soThuaGoc: hs.bienDong?.soThuaCu || hs.soThua || '',
+            dienTichGoc: hs.bienDong?.dienTichCu || hs.dienTich || '',
+            cacThua,
+            soThuaTach: String(cacThua.length).padStart(2, '0'),
+            lyDo: hs.mucDichChinhLy === 'Tách thửa đất' ? 'Tách thửa đất' : '……………………………………',
+            thuTuc: muc ? muc.textContent : (hs.mucDichChinhLy || ''),
+            tangGiam: lech === null ? '' : lech > 0 ? 'tăng' : lech < 0 ? 'giảm' : 'không đổi',
+            chenhLech: lech === null ? '' : Math.abs(lech).toLocaleString('vi-VN')
+        };
+    }
+
     function thucHienInHoSo() {
         const selectedRadio = document.querySelector('input[name="selectedTemplate"]:checked');
         if (!selectedRadio) { alert('Vui lòng chọn mẫu in!'); return; }
@@ -2810,7 +2841,8 @@ async function xuLyDangXuat() {
         const printPayload = {
             ...hs,
             ...(hs.bienDong || {}),
-            lichDoDacVN: lichDoVN
+            lichDoDacVN: lichDoVN,
+            ...tagBienDong(hs)
         };
 
         const val = selectedRadio.value;
