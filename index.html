@@ -689,6 +689,7 @@
                     <div class="form-group"><label>Số CCCD</label><input type="text" id="cccd" placeholder="CCCD"></div>
                     <div class="form-group"><label>Số điện thoại</label><input type="text" id="sdt" placeholder="Số ĐT"></div>
                 </div>
+                <div class="form-group"><label>Ngày sinh chủ sử dụng đất</label><input type="text" id="ngaySinh" placeholder="VD: 15/08/1975 hoặc 1975"></div>
                 <div class="form-row">
                     <div class="form-group">
                         <label>Tỉnh / Thành phố</label>
@@ -805,6 +806,25 @@
                         </select>
                     </div>
                     <div class="form-group"><label>Diện tích (m²)</label><input type="text" id="dienTich" value="0"></div>
+                </div>
+
+                <!-- GIẤY CHỨNG NHẬN ĐÃ CẤP -->
+                <div style="border:1px dashed #cbd5e1; border-radius:8px; padding:9px; margin-bottom:9px;">
+                    <div style="font-weight:700; margin-bottom:6px;">Giấy chứng nhận đã cấp</div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Số GCN (số phát hành)</label><input type="text" id="gcnSo"></div>
+                        <div class="form-group"><label>Số vào sổ</label><input type="text" id="gcnVaoSo"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Ngày cấp</label><input type="date" id="gcnNgayCap"></div>
+                        <div class="form-group"><label>Loại đất trên GCN</label><input type="text" id="gcnLoaiDat"></div>
+                    </div>
+                        <div class="form-group"><label>Đơn vị cấp</label><input type="text" list="dsCoQuanCap" id="gcnCoQuan"></div>
+                    <datalist id="dsCoQuanCap">
+                        <option value="Sở Tài nguyên và Môi trường tỉnh Kiên Giang">
+                        <option value="Ủy ban nhân dân huyện U Minh Thượng">
+                        <option value="Sở Nông nghiệp và Môi trường tỉnh An Giang">
+                    </datalist>
                 </div>
 
                 <!-- BIẾN ĐỘNG: TÁCH THỬA / THỪA KẾ / TẶNG CHO -->
@@ -1532,6 +1552,8 @@
 
     // ===== BIẾN ĐỘNG DIỆN TÍCH =====
     const BD_O_CN = ['cnTen', 'cnCccd', 'cnSdt', 'cnDiaChi'];
+    // Ngày sinh và giấy chứng nhận: lưu chung cột bien_dong, áp dụng cho mọi loại hồ sơ
+    const BD_O_CHUNG = ['ngaySinh', 'gcnSo', 'gcnVaoSo', 'gcnNgayCap', 'gcnLoaiDat', 'gcnCoQuan'];
     const BD_LOAI = ['Chuyển nhượng', 'Cấp đổi GCN', 'Tách thửa đất', 'Thừa kế', 'Tặng cho'];
     const O_THUA_MOI = { soTo: 'soToMoi', soThua: 'soThuaMoi', dienTich: 'dienTichMoi' };
 
@@ -1607,7 +1629,7 @@
     }
 
     function ganBienDong(bd) {
-        ['soToCu', 'soThuaCu', 'dienTichCu', ...BD_O_CN].forEach(k => { document.getElementById(k).value = bd?.[k] || ''; });
+        ['soToCu', 'soThuaCu', 'dienTichCu', ...BD_O_CN, ...BD_O_CHUNG].forEach(k => { document.getElementById(k).value = bd?.[k] || ''; });
         document.getElementById('dsThuaTach').innerHTML = '';
         (bd?.thuaTach || []).forEach(themThuaTach);
         capNhatBienDong();
@@ -1615,13 +1637,18 @@
 
     function layBienDong() {
         const loai = document.getElementById('mucDichChinhLy').value;
-        if (!BD_LOAI.includes(loai)) return null;
+        const chung = {};
+        BD_O_CHUNG.forEach(k => {
+            const v = document.getElementById(k).value.trim();
+            if (v) chung[k] = v;
+        });
+        if (!BD_LOAI.includes(loai)) return Object.keys(chung).length ? chung : null;
         const [soToCu, soThuaCu, dienTichCu] = ['soToCu', 'soThuaCu', 'dienTichCu'].map(k => document.getElementById(k).value.trim());
         const thuaTach = loai === 'Tách thửa đất' ? layDanhSachThuaTach() : [];
         const cn = {};
         if (loai === 'Chuyển nhượng') BD_O_CN.forEach(k => { cn[k] = document.getElementById(k).value.trim(); });
-        const coDuLieu = soToCu || soThuaCu || dienTichCu || thuaTach.length || Object.values(cn).some(Boolean);
-        return coDuLieu ? { soToCu, soThuaCu, dienTichCu, thuaTach, ...cn } : null;
+        const coDuLieu = soToCu || soThuaCu || dienTichCu || thuaTach.length || Object.values(cn).some(Boolean) || Object.keys(chung).length;
+        return coDuLieu ? { soToCu, soThuaCu, dienTichCu, thuaTach, ...cn, ...chung } : null;
     }
 
     document.getElementById('mucDichChinhLy').addEventListener('change', capNhatBienDong);
@@ -2815,6 +2842,12 @@ async function xuLyDangXuat() {
             loaiDat: hs.mucDich || ''
         }));
         return {
+            ngaySinhVN: hs.bienDong?.ngaySinh || '……/……/………',
+            gcnSo: hs.bienDong?.gcnSo || '………………',
+            gcnVaoSo: hs.bienDong?.gcnVaoSo || '………………',
+            gcnNgayVN: hs.bienDong?.gcnNgayCap ? dinhDangNgayVN(hs.bienDong.gcnNgayCap) : '……/……/………',
+            gcnCoQuan: hs.bienDong?.gcnCoQuan || '………………………………',
+            gcnLoaiDat: hs.bienDong?.gcnLoaiDat || '………………',
             dienTichGiayTo: hs.bienDong?.dienTichCu || '……………',
             cauTangGiam: lech === null ? '' : lech === 0 ? 'Diện tích không đổi.' :
                 `Diện tích ${lech > 0 ? 'tăng' : 'giảm'} ${Math.abs(lech).toLocaleString('vi-VN')}m².`,
