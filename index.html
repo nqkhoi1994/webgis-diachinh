@@ -578,6 +578,12 @@
     #hoSoActions .btn-act { flex: 1; padding: 8px; font-size: 12px; margin: 0; }
     .left-drawer.readonly-mode .btn-upload, .left-drawer.readonly-mode .pdf-remove-btn { display: none !important; }
     .modal, #modal-tinh-tien { z-index: 3400 !important; }
+    #popThua { position: fixed; z-index: 3300; width: 290px; max-height: 70vh; overflow: auto; background: #fff; color: #0f172a; border-radius: 10px; box-shadow: 0 8px 28px rgba(0,0,0,.35); padding: 10px 12px; font-size: 13px; }
+    #popThua .pt-dau { display: flex; justify-content: space-between; align-items: center; font-weight: 700; margin-bottom: 6px; }
+    #popThua .pt-dong { display: flex; gap: 8px; padding: 3px 0; border-bottom: 1px solid #f1f5f9; }
+    #popThua .pt-nhan { width: 90px; flex: none; color: #64748b; }
+    #popThua button { cursor: pointer; border: none; border-radius: 6px; }
+    #popThua .pt-mo { width: 100%; margin: 7px 0 4px; padding: 7px; background: #2563eb; color: #fff; font-weight: 700; }
     </style>
 </head>
 <body>
@@ -2186,6 +2192,67 @@ async function xuLyDangXuat() {
             // chonHoSo(e.selected[0].getId(), false);
         }
     });
+
+    // ===== CHUỘT PHẢI (hoặc nhấn giữ) VÀO THỬA ĐỂ XEM THÔNG TIN =====
+    function dongPopThua() { document.getElementById('popThua')?.remove(); }
+
+    function thongTinThua(maFeature) {
+        const [id, viTri] = String(maFeature).split('::');
+        const hs = danhSachHoSoData.find(h => h.id === id);
+        if (!hs) return null;
+        const t = viTri === undefined ? null : hs.bienDong?.thuaTach?.[Number(viTri)];
+        const dong = [
+            ['Người sử dụng', hs.chuDat], ['Điện thoại', hs.sdt], ['Địa chỉ', hs.diaChi],
+            ['Số tờ', t?.soTo || hs.soTo], ['Số thửa', t ? t.soThua : hs.soThua],
+            ['Diện tích', (t ? t.dienTich : hs.dienTich) ? (t ? t.dienTich : hs.dienTich) + ' m²' : '']
+        ];
+        if (t?.mucDich) dong.push(['Mục đích', t.mucDich]);
+        if (t?.nTen) dong.push(['Người nhận', t.nTen], ['ĐT người nhận', t.nSdt], ['ĐC người nhận', t.nDiaChi]);
+        return { id, laThuaTach: !!t, khoa: (t?.soTo || hs.soTo) + '/' + (t ? t.soThua : hs.soThua), dong };
+    }
+
+    function hienPopThua(danhSach, x, y) {
+        dongPopThua();
+        const pop = document.createElement('div');
+        pop.id = 'popThua';
+        const them = (cha, the, lop, chu) => {
+            const el = document.createElement(the);
+            if (lop) el.className = lop;
+            if (chu !== undefined) el.textContent = chu;
+            cha.appendChild(el);
+            return el;
+        };
+        const dau = them(pop, 'div', 'pt-dau');
+        them(dau, 'span', '', 'Thông tin thửa đất');
+        them(dau, 'button', '', '×').onclick = dongPopThua;
+        danhSach.forEach(tt => {
+            tt.dong.forEach(([nhan, giaTri]) => {
+                const d = them(pop, 'div', 'pt-dong');
+                them(d, 'span', 'pt-nhan', nhan);
+                them(d, 'span', '', giaTri || '—');
+            });
+            them(pop, 'button', 'pt-mo', 'Mở hồ sơ ' + tt.id).onclick = () => { dongPopThua(); xemChiTietHoSo(tt.id); };
+        });
+        document.body.appendChild(pop);
+        pop.style.left = Math.max(8, Math.min(x, window.innerWidth - pop.offsetWidth - 8)) + 'px';
+        pop.style.top = Math.max(8, Math.min(y, window.innerHeight - pop.offsetHeight - 8)) + 'px';
+    }
+
+    map.getViewport().addEventListener('contextmenu', e => {
+        e.preventDefault();
+        dongPopThua();
+        const tatCa = [];
+        map.forEachFeatureAtPixel(map.getEventPixel(e), f => {
+            const tt = f.getId() !== undefined && thongTinThua(f.getId());
+            if (tt) tatCa.push(tt);
+        }, { layerFilter: l => l === vectorLayer, hitTolerance: 5 });
+        // Mỗi tờ/thửa chỉ hiện một lần, ưu tiên thông tin của thửa tách
+        tatCa.sort((a, b) => b.laThuaTach - a.laThuaTach);
+        const danhSach = tatCa.filter((t, i) => tatCa.findIndex(u => u.khoa === t.khoa) === i);
+        if (danhSach.length) hienPopThua(danhSach, e.clientX, e.clientY);
+    });
+    map.on('movestart', dongPopThua);
+    map.on('singleclick', dongPopThua);
 
     // Mở bảng ở chế độ CHỈ XEM (không cho sửa)
     function xemChiTietHoSo(id) {
