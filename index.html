@@ -690,6 +690,7 @@
                     <div class="form-group"><label>Số điện thoại</label><input type="text" id="sdt" placeholder="Số ĐT"></div>
                 </div>
                 <div class="form-group"><label>Ngày sinh chủ sử dụng đất</label><input type="text" id="ngaySinh" placeholder="VD: 15/08/1975 hoặc 1975"></div>
+                <div class="form-group"><label>Ngày cấp CCCD chủ sử dụng đất</label><input type="date" id="cccdNgayCap"></div>
                 <div class="form-row">
                     <div class="form-group">
                         <label>Tỉnh / Thành phố</label>
@@ -820,6 +821,7 @@
                         <div class="form-group"><label>Loại đất trên GCN</label><input type="text" id="gcnLoaiDat"></div>
                     </div>
                         <div class="form-group"><label>Đơn vị cấp</label><input type="text" list="dsCoQuanCap" id="gcnCoQuan"></div>
+                        <div class="form-group"><label>Nguồn gốc sử dụng đất</label><input type="text" id="nguonGoc"></div>
                     <datalist id="dsCoQuanCap">
                         <option value="Sở Tài nguyên và Môi trường tỉnh Kiên Giang">
                         <option value="Ủy ban nhân dân huyện U Minh Thượng">
@@ -840,7 +842,8 @@
                         <div class="form-group"><label>Diện tích mới (m²)</label><input type="text" id="dienTichMoi" oninput="dongBoThuaMoi('dienTich', this.value)"></div>
                     </div>
                     <div id="bd-cn" style="display:none; margin-bottom:8px;">
-                        <div style="font-size:12px;font-weight:700;color:#1d4ed8;margin-bottom:6px;">Người chuyển nhượng</div>
+                        <div style="font-size:12px;font-weight:700;color:#1d4ed8;margin-bottom:6px;">Người chuyển nhượng / tặng cho / để thừa kế (bên A)</div>
+                        <div style="font-size:11px;color:#64748b;margin-bottom:6px;">Người nhận là "Chủ sử dụng đất" ở phía trên.</div>
                         <div class="form-row">
                             <div class="form-group"><label>Họ tên</label><input type="text" id="cnTen"></div>
                         </div>
@@ -850,6 +853,10 @@
                         </div>
                         <div class="form-row">
                             <div class="form-group"><label>Địa chỉ</label><input type="text" id="cnDiaChi"></div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group"><label>Ngày sinh</label><input type="text" id="cnNgaySinh" placeholder="VD: 01/01/1964"></div>
+                            <div class="form-group"><label>Ngày cấp CCCD</label><input type="date" id="cnCccdNgayCap"></div>
                         </div>
                     </div>
                     <div id="bd-tach">
@@ -1551,9 +1558,10 @@
     }
 
     // ===== BIẾN ĐỘNG DIỆN TÍCH =====
-    const BD_O_CN = ['cnTen', 'cnCccd', 'cnSdt', 'cnDiaChi'];
+    const BD_O_CN = ['cnTen', 'cnCccd', 'cnSdt', 'cnDiaChi', 'cnNgaySinh', 'cnCccdNgayCap'];
+    const BD_CO_BEN_A = ['Chuyển nhượng', 'Tặng cho', 'Thừa kế'];
     // Ngày sinh và giấy chứng nhận: lưu chung cột bien_dong, áp dụng cho mọi loại hồ sơ
-    const BD_O_CHUNG = ['ngaySinh', 'gcnSo', 'gcnVaoSo', 'gcnNgayCap', 'gcnLoaiDat', 'gcnCoQuan'];
+    const BD_O_CHUNG = ['ngaySinh', 'gcnSo', 'gcnVaoSo', 'gcnNgayCap', 'gcnLoaiDat', 'gcnCoQuan', 'cccdNgayCap', 'nguonGoc'];
     const BD_LOAI = ['Chuyển nhượng', 'Cấp đổi GCN', 'Tách thửa đất', 'Thừa kế', 'Tặng cho'];
     const O_THUA_MOI = { soTo: 'soToMoi', soThua: 'soThuaMoi', dienTich: 'dienTichMoi' };
 
@@ -1604,7 +1612,7 @@
         const laTach = loai === 'Tách thửa đất';
         document.getElementById('sec-bien-dong').style.display = BD_LOAI.includes(loai) ? 'block' : 'none';
         document.getElementById('bd-tach').style.display = laTach ? 'block' : 'none';
-        document.getElementById('bd-cn').style.display = loai === 'Chuyển nhượng' ? 'block' : 'none';
+        document.getElementById('bd-cn').style.display = BD_CO_BEN_A.includes(loai) ? 'block' : 'none';
         document.getElementById('bd-moi').style.display = laTach ? 'none' : '';
         Object.entries(O_THUA_MOI).forEach(([chinh, moiId]) => {
             const oMoi = document.getElementById(moiId);
@@ -1646,7 +1654,7 @@
         const [soToCu, soThuaCu, dienTichCu] = ['soToCu', 'soThuaCu', 'dienTichCu'].map(k => document.getElementById(k).value.trim());
         const thuaTach = loai === 'Tách thửa đất' ? layDanhSachThuaTach() : [];
         const cn = {};
-        if (loai === 'Chuyển nhượng') BD_O_CN.forEach(k => { cn[k] = document.getElementById(k).value.trim(); });
+        if (BD_CO_BEN_A.includes(loai)) BD_O_CN.forEach(k => { cn[k] = document.getElementById(k).value.trim(); });
         const coDuLieu = soToCu || soThuaCu || dienTichCu || thuaTach.length || Object.values(cn).some(Boolean) || Object.keys(chung).length;
         return coDuLieu ? { soToCu, soThuaCu, dienTichCu, thuaTach, ...cn, ...chung } : null;
     }
@@ -2827,6 +2835,32 @@ async function xuLyDangXuat() {
     }
 
     // Thẻ tính sẵn cho mẫu Word: tên thủ tục, tăng/giảm và số mét chênh lệch
+    // Thẻ cho hợp đồng, tờ khai thuế, đơn: bên A (cn...), thửa mới và các ô để viết tay
+    function tagHaiBen(hs) {
+        const bd = hs.bienDong || {};
+        const cham = '………………';
+        const chamNgay = '……/……/………';
+        const ngay = v => v ? dinhDangNgayVN(v) : chamNgay;
+        const loai = hs.mucDichChinhLy || '';
+        const thua = loai === 'Tách thửa đất' ? (bd.thuaTach || []) : [];
+        const noiDung = { 'Chuyển nhượng': 'Nhận chuyển nhượng quyền sử dụng đất', 'Tặng cho': 'Nhận tặng cho quyền sử dụng đất',
+            'Thừa kế': 'Nhận thừa kế quyền sử dụng đất', 'Cấp đổi GCN': 'Cấp đổi Giấy chứng nhận quyền sử dụng đất',
+            'Tách thửa đất': 'Tách thửa đất' };
+        return {
+            cnTen: bd.cnTen || cham,
+            cnCccd: bd.cnCccd || cham,
+            cnDiaChi: bd.cnDiaChi || cham,
+            cnNgaySinhVN: bd.cnNgaySinh || chamNgay,
+            cnNgayCapCccdVN: ngay(bd.cnCccdNgayCap),
+            ngayCapCccdVN: ngay(bd.cccdNgayCap),
+            nguonGoc: bd.nguonGoc || '…………………………………………',
+            sdtIn: hs.sdt || cham,
+            dienTichVN: String(hs.dienTich || '').replace('.', ','),
+            dsThuaMoi: thua.map(t => t.soThua).filter(Boolean).join('; ') || cham,
+            noiDungBienDong: noiDung[loai] || loai || cham
+        };
+    }
+
     function tagBienDong(hs) {
         const muc = Array.from(document.getElementById('mucDichChinhLy').options)
             .find(o => o.value === hs.mucDichChinhLy);
@@ -2838,10 +2872,14 @@ async function xuLyDangXuat() {
         const soTach = hs.mucDichChinhLy === 'Tách thửa đất' ? tach : [];
         const cacThua = (soTach.length ? soTach : [{}, {}]).map((t, i) => ({
             stt: i + 1,
+            soThua: t.soThua || '………',
+            soTo: t.soTo || hs.soTo || '………',
+            ghiChu: t.ghiChu || '',
             dienTich: t.dienTich || '……………',
             loaiDat: hs.mucDich || ''
         }));
         return {
+            ...tagHaiBen(hs),
             ngaySinhVN: hs.bienDong?.ngaySinh || '……/……/………',
             gcnSo: hs.bienDong?.gcnSo || '………………',
             gcnVaoSo: hs.bienDong?.gcnVaoSo || '………………',
