@@ -569,6 +569,11 @@
     .left-drawer.readonly-mode .bd-btn { display: none !important; }
     .bd-row { display: flex; gap: 5px; margin-bottom: 5px; }
     .left-drawer .bd-row input { min-width: 0; padding: 5px 6px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px; }
+    #hoSoActions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    #hoSoActions:empty { display: none; }
+    #hoSoActions .btn-act { flex: 1; padding: 8px; font-size: 12px; margin: 0; }
+    .left-drawer.readonly-mode .btn-upload, .left-drawer.readonly-mode .pdf-remove-btn { display: none !important; }
+    .modal, #modal-tinh-tien { z-index: 3400 !important; }
     </style>
 </head>
 <body>
@@ -892,10 +897,7 @@
     <div class="drawer-footer">
         <button type="button" class="btn-submit" id="btn-luu-ho-so" onclick="luuHoSo()">💾 Lưu hồ sơ địa chính</button>
         <button type="button" class="btn-reset" onclick="xoaForm()">➕ Làm mới Form nhập liệu</button>
-        <div class="stat-box">
-            <div class="stat-item">Đang hiển thị: <span id="statCount">0</span> HS</div>
-            <div class="stat-item">Tổng DT: <span id="statArea">0 m²</span></div>
-        </div>
+        <div id="hoSoActions"></div>
     </div>
 </aside>
 
@@ -947,7 +949,7 @@
                     <th>Mục đích</th>
                     <th>Diện tích</th>
                     <th>File PDF</th>
-                    <th style="min-width: 230px;">Thao tác</th>
+                    <th>Thao tác</th>
                 </tr>
             </thead>
             <tbody id="danhSachHoSo"></tbody>
@@ -1625,6 +1627,46 @@
     document.getElementById('mucDichChinhLy').addEventListener('change', capNhatBienDong);
     ['dienTich', 'soTo', 'soThua'].forEach(k => document.getElementById(k).addEventListener('input', capNhatBienDong));
 
+    // ===== NÚT THAO TÁC BÊN TRONG HỒ SƠ =====
+    function dongHoSo() {
+        closeLeftDrawer();
+        xoaForm();
+    }
+
+    function capNhatNutHoSo() {
+        const khung = document.getElementById('hoSoActions');
+        khung.innerHTML = '';
+        const hoSoIdEl = document.getElementById('hoSoId');
+        if (hoSoIdEl.getAttribute('data-edit-mode') !== 'true') return;
+
+        const id = hoSoIdEl.getAttribute('data-old-id');
+        const role = window.currentUserProfile?.role || 'tiep_nhan';
+        const chiXem = document.getElementById('leftDrawer').classList.contains('readonly-mode');
+        document.getElementById('drawerModeBadge').textContent = chiXem ? 'Đang xem' : 'Đang sửa';
+
+        const them = (nhan, lop, xuLy) => {
+            const nut = document.createElement('button');
+            nut.type = 'button';
+            nut.className = 'btn-act ' + lop;
+            nut.textContent = nhan;
+            nut.onclick = xuLy;
+            khung.appendChild(nut);
+        };
+
+        // Giao, Chuyển, Sửa chỉ hiện khi đang xem, để không mất nội dung đang sửa dở
+        if (chiXem && role === 'admin') them('🤝 Giao', 'btn-handover', e => { dongHoSo(); moModalBanGiaoDon(id, e); });
+        them('💰 Tiền', 'btn-fee', e => moPopupTinhTienTheoId(id, e));
+        them('🖨 In', 'btn-print-main', () => moModalInHoSo(id));
+        if (chiXem) {
+            them('➔ Chuyển', 'btn-change', async e => { await chuyenTrangThaiTiepTheo(id, e); xemChiTietHoSo(id); });
+            them('Sửa', 'btn-edit', () => suaHoSo(id));
+        }
+        if (role === 'admin') them('Xóa', 'btn-del', async e => {
+            await xoaHoSo(id, e);
+            if (!danhSachHoSoData.some(h => h.id === id)) dongHoSo();
+        });
+    }
+
     function mapRowFromDb(row) {
         const diaChi = row.dia_chi || '';
         const maXa = row.ma_xa || 'VH';
@@ -1937,6 +1979,7 @@ async function xuLyDangXuat() {
         chonHoSo(id, true);
         const drawer = document.getElementById('leftDrawer');
         if (drawer) drawer.classList.add('readonly-mode');
+        capNhatNutHoSo();
     }
 
     // Mở bảng ở chế độ SỬA (cho phép chỉnh sửa & lưu)
@@ -1944,6 +1987,7 @@ async function xuLyDangXuat() {
         chonHoSo(id, true);
         const drawer = document.getElementById('leftDrawer');
         if (drawer) drawer.classList.remove('readonly-mode');
+        capNhatNutHoSo();
     }
 
     function tinhDienTichTuToaDoVN2000(strToaDo) {
@@ -2163,6 +2207,7 @@ async function xuLyDangXuat() {
         document.getElementById('trangThaiHoSo').value = '1';
         capNhatHienThiForm('1');
         capNhatMaHoSoInput();
+        capNhatNutHoSo();
     }
 
     function chonHoSo(id, triggerMap = true) {
@@ -2650,13 +2695,6 @@ async function xuLyDangXuat() {
            const isCheckedHandover = selectedHandoverIds.includes(hs.id);
 
        const btnXem = '<button type="button" class="btn-act" style="background:#0f62fe;" title="Xem chi tiết hồ sơ" onclick="xemChiTietHoSo(\'' + hs.id + '\'); event.stopPropagation();">ℹ️ Xem</button>';
-        const btnGiao = role === 'admin' ? '<button type="button" class="btn-act btn-handover" title="Bàn giao hồ sơ cho nhân viên" onclick="moModalBanGiaoDon(\'' + hs.id + '\', event)">🤝 Giao</button>' : '';
-        const btnTien = '<button type="button" class="btn-act btn-fee" title="Tính tiền bản vẽ theo diện tích" onclick="moPopupTinhTienTheoId(\'' + hs.id + '\', event)">💰 Tiền</button>';
-        const btnIn = '<button type="button" class="btn-act btn-print-main" onclick="moModalInHoSo(\'' + hs.id + '\'); event.stopPropagation();">🖨 In</button>';
-        const btnChuyen = '<button type="button" class="btn-act btn-change" onclick="chuyenTrangThaiTiepTheo(\'' + hs.id + '\', event)">➔ Chuyển</button>';
-        const btnSua = canEdit ? '<button type="button" class="btn-act btn-edit" onclick="suaHoSo(\'' + hs.id + '\'); event.stopPropagation();">Sửa</button>' : '';
-        const btnXoa = canDelete ? '<button type="button" class="btn-act btn-del" onclick="xoaHoSo(\'' + hs.id + '\', event)">Xóa</button>' : '';
-
         tr.innerHTML =
             '<td class="admin-only-col" style="text-align:center;" onclick="event.stopPropagation();"><input type="checkbox" class="chk-row" ' + (isCheckedHandover ? 'checked' : '') + ' onchange="toggleChonBanGiao(\'' + hs.id + '\', this.checked)"></td>' +
             '<td><b>' + hs.id + '</b></td>' +
@@ -2671,14 +2709,11 @@ async function xuLyDangXuat() {
             '<td>' + hs.mucDich + '</td>' +
             '<td>' + hs.dienTich + ' m²</td>' +
             '<td>' + pdfHtml + '</td>' +
-            '<td style="white-space: nowrap;">' + btnXem + btnGiao + btnTien + btnIn + btnChuyen + btnSua + btnXoa + '</td>';
+            '<td style="white-space: nowrap;">' + btnXem + '</td>';
 
         tbody.appendChild(tr);
         });
 
-        document.getElementById('statCount').innerText = dataFiltered.length;
-        const totalArea = dataFiltered.reduce((sum, item) => sum + (parseFloat(item.dienTich) || 0), 0);
-        document.getElementById('statArea').innerText = `${totalArea.toLocaleString()} m²`;
     }
 
     function timKiemHoSo() {
