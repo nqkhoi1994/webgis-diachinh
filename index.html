@@ -1852,6 +1852,19 @@
         xoaForm();
     }
 
+    function chuanTen(t) {
+        return String(t || '').normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
+    }
+
+    // Ai cũng xem được; chỉ admin và người được giao mới sửa (máy chủ cũng chặn)
+    function duocSuaHoSo(hs) {
+        const toi = window.currentUserProfile || {};
+        if (toi.role === 'admin') return true;
+        if (!hs) return false;
+        if (chuanTen(hs.nguoiThucHien)) return chuanTen(hs.nguoiThucHien) === chuanTen(toi.full_name);
+        return String(hs.nguoiTao) === String(toi.id);
+    }
+
     function capNhatNutHoSo() {
         const khung = document.getElementById('hoSoActions');
         khung.innerHTML = '';
@@ -1876,7 +1889,7 @@
         if (chiXem && role === 'admin') them('🤝 Giao', 'btn-handover', e => { dongHoSo(); moModalBanGiaoDon(id, e); });
         them('💰 Tiền', 'btn-fee', e => moPopupTinhTienTheoId(id, e));
         them('🖨 In', 'btn-print-main', () => moModalInHoSo(id));
-        if (chiXem) {
+        if (chiXem && duocSuaHoSo(danhSachHoSoData.find(h => h.id === id))) {
             them('➔ Chuyển', 'btn-change', async e => { await chuyenTrangThaiTiepTheo(id, e); xemChiTietHoSo(id); });
             them('Sửa', 'btn-edit', () => suaHoSo(id));
         }
@@ -1888,6 +1901,7 @@
 
     function mapRowFromDb(row) {
         const diaChi = row.dia_chi || '';
+        const nguoiTao = row.nguoi_tao || '';
         const maXa = row.ma_xa || 'VH';
         const xaThuMuc = xacDinhThuMucXa(row.xa_phuong, diaChi, maXa);
         const rawNgay = row.updated_at || row.created_at || new Date().toISOString();
@@ -1909,6 +1923,7 @@
             diaChi: diaChi,
             lichDoDac: row.lich_do_dac || '',
             nguoiThucHien: row.nguoi_thuc_hien || '',
+            nguoiTao,
             mucDich: row.muc_dich || 'ONT',
             mucDichChinhLy: row.muc_dich_chinh_ly || 'Chuyển nhượng',
             dienTich: row.dien_tich || '0',
@@ -4807,6 +4822,20 @@ function docPhieuTrenMay() {
             '</div>';
         }).join('') || '<div style="text-align:center;color:#64748b;padding:18px;">' + (isAdmin ? 'Chưa có lịch sử bàn giao nào.' : 'Chưa có công việc nào được giao cho bạn.') + '</div>';
 
+        // Nhân viên: liệt kê thêm hồ sơ đang giao cho mình mà không nằm trong phiếu nào
+        let khacHtml = '';
+        if (!isAdmin) {
+            const daCo = new Set(window.dsBanGiao.flatMap(p => (p.hoSoList || []).map(h => h.id)));
+            const khac = danhSachHoSoData.filter(h => chuanTen(h.nguoiThucHien) === toi && !daCo.has(h.id));
+            if (khac.length) {
+                khacHtml = '<div class="handover-history-item"><b>Hồ sơ khác đang giao cho tôi (' + khac.length + ')</b>' +
+                    khac.map(h => '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 0;border-top:1px solid #e2e8f0;">' +
+                        '<span><b>' + an(h.id) + '</b> - ' + an(h.chuDat || 'Chưa tên') + ' • ' + an(tenTrangThai[h.trangThai || '1'] || '') + '</span>' +
+                        '<button type="button" data-ma="' + an(h.id) + '" onclick="document.getElementById(\'modal-lich-su-ban-giao\').remove();xemChiTietHoSo(this.dataset.ma)" style="border:none;background:#e0e7ff;color:#1d4ed8;padding:2px 10px;border-radius:4px;cursor:pointer;font-weight:600;">Mở</button></div>').join('') +
+                    '</div>';
+            }
+        }
+
         document.getElementById('modal-lich-su-ban-giao')?.remove();
         const btnXoaHet = (isAdmin && window.dsBanGiao.length)
             ? '<button type="button" onclick="xoaToanBoLichSuBanGiao()" style="background:#fee2e2;color:#dc2626;border:1px solid #fecaca;padding:7px 12px;border-radius:6px;font-weight:700;cursor:pointer;font-size:12px;">🗑 Xóa toàn bộ lịch sử</button>'
@@ -4819,7 +4848,7 @@ function docPhieuTrenMay() {
                         '<h3 style="margin:0;font-size:15px;color:#0f172a;">' + (isAdmin ? '📜 Lịch sử bàn giao hồ sơ' : '📋 Danh sách công việc của tôi') + '</h3>' +
                         '<button type="button" onclick="document.getElementById(\'modal-lich-su-ban-giao\').remove()" style="border:none;background:none;font-size:20px;cursor:pointer;">&times;</button>' +
                     '</div>' +
-                    '<div>' + itemsHtml + '</div>' +
+                    '<div>' + (khacHtml && !window.dsBanGiao.length ? '' : itemsHtml) + khacHtml + '</div>' +
                     '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;">' +
                         btnXoaHet +
                         '<button type="button" onclick="document.getElementById(\'modal-lich-su-ban-giao\').remove()" style="background:#e2e8f0;color:#334155;border:none;padding:7px 14px;border-radius:6px;font-weight:600;cursor:pointer;">Đóng</button>' +
