@@ -618,6 +618,10 @@
     moModalInHoSo = function (id) { goc_moIn(id); capNhatNutDuaMau(); };
 
     // ---------- Giao diện ----------
+    // iPhone tự phóng to khi chạm vào ô nhập và không thu lại, làm giao diện bị lệch. Chặn việc đó (vẫn zoom bằng 2 ngón được).
+    if (/iPhone|iPad|iPod/.test(navigator.userAgent)) {
+        document.querySelector('meta[name="viewport"]')?.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1');
+    }
     document.head.appendChild(h('style', {}, `
         #nc-hop{position:fixed;inset:0;z-index:3500;background:rgba(15,23,42,.6);display:flex;align-items:center;justify-content:center;padding:10px}
         #nc-hop .nc-khung{background:#fff;color:#0f172a;border-radius:10px;width:100%;max-height:92vh;display:flex;flex-direction:column;font-size:13px}
@@ -643,19 +647,63 @@
         .btn-act.nc-them{background:#334155}
         #hoSoActions{flex-wrap:wrap}
         @media (max-width:700px){
-            .topbar{flex-wrap:wrap;height:auto;gap:4px;padding:6px 8px}
-            .topbar .brand span:not(.brand-tag){display:none}
-            .top-search-wrap{order:3;flex:1 1 100%;max-width:none;margin:0}.top-search-wrap input{width:100%;font-size:16px}
-            .header-actions{margin-left:auto}
-            .map-tools{left:6px;right:6px;top:96px;transform:none;display:flex;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;width:auto}
-            .map-tools .tool-btn{flex:none}
-            .map-switch{top:148px;right:6px;bottom:auto;left:auto}
-            .floating-triggers{top:192px;left:6px}
-            .left-drawer,#leftDrawer{width:100vw;max-width:100vw}
-            #leftDrawer input,#leftDrawer select,#leftDrawer textarea{font-size:16px}
-            .table-container{left:0;right:0;width:auto;max-height:75vh;overflow:auto}
-            .table-topbar{flex-direction:column;align-items:stretch;gap:6px}
-            .table-topbar>div{flex-wrap:wrap}
-            .table-topbar .btn-close-drawer{margin-left:auto}
-        }`));
+            input,select,textarea{font-size:16px!important}
+            .topbar{height:auto;flex-wrap:wrap;gap:6px;padding:7px 8px;top:6px;left:6px;right:6px}
+            .topbar .brand{display:none}
+            .header-actions{width:100%;justify-content:flex-end;gap:5px}
+            .user-badge{margin-right:auto}
+            .user-badge{max-width:160px;overflow:hidden;text-overflow:ellipsis}
+            .top-search-wrap{order:3;flex:1 1 100%;max-width:none}
+            .map-tools{top:100px;left:6px;right:6px;display:flex;flex-wrap:wrap;justify-content:stretch}
+            .map-tools .tool-btn{flex:1 1 22%;padding:8px 2px;font-size:12px;white-space:nowrap}
+            .map-switch{top:auto;right:8px;bottom:78px;padding:8px 10px;font-size:13px}
+            .floating-triggers{top:auto;left:8px;right:8px;bottom:14px;flex-wrap:nowrap}
+            .floating-triggers .trigger-btn{flex:1;justify-content:center;padding:14px 6px;font-size:14px;white-space:nowrap}
+
+            /* Form hồ sơ: tràn màn hình */
+            #leftDrawer.left-drawer{top:0!important;left:0!important;width:100vw!important;max-width:100vw!important;height:100%!important;max-height:100%!important;border-radius:0;transform:none!important}
+            #leftDrawer .form-row{flex-wrap:wrap}
+            #leftDrawer .form-row .form-group{min-width:130px}
+            #hoSoActions{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+            #hoSoActions .btn-act{margin:0;padding:9px 2px;font-size:12px}
+
+            /* Danh sách hồ sơ: mỗi hồ sơ là một thẻ */
+            .table-container{left:0;right:0;bottom:0;height:82%;max-height:82%;border-radius:14px 14px 0 0;transform:translateY(105%)}
+            .table-topbar{display:block;padding:8px}
+            .table-topbar-title{display:block;margin:2px 40px 8px 0;font-size:14px}
+            .table-topbar>div{overflow-x:auto;flex-wrap:nowrap}
+            .table-topbar>div>button{flex:none;padding:8px 11px;font-size:12px;white-space:nowrap}
+            .table-topbar .btn-close-drawer{position:absolute;top:6px;right:8px;width:32px;height:30px;padding:0!important}
+            .xa-folder-bar,.status-filter-bar{flex-wrap:nowrap;overflow-x:auto;padding:6px 8px;flex:none}
+            .xa-folder-bar>*,.status-filter-bar>*{flex:none;white-space:nowrap}
+            .xa-folder-label{display:none}
+            .xa-folder-btn,.filter-btn{padding:6px 10px;font-size:12px}
+            .table-body{overflow-x:hidden}
+            .table-body table,.table-body tbody{display:block;width:100%}
+            .table-body thead{display:none}
+            .table-body tbody tr{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;column-gap:8px;row-gap:3px;align-items:center;
+                margin:8px;padding:10px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;font-size:13px}
+            .table-body tbody td{border:0;padding:0!important;max-width:none!important;min-width:0;overflow:hidden;text-overflow:ellipsis;grid-column:auto}
+            .table-body td:nth-child(1){grid-area:1/1/6/2;align-self:start}
+            .table-body td:nth-child(1) .chk-row{width:20px;height:20px}
+            .table-body td:nth-child(2){grid-area:1/2/2/4;font-size:14px}
+            .table-body td:nth-child(9){grid-area:1/4;justify-self:end}
+            .table-body td:nth-child(6){grid-area:2/2/3/5;font-size:16px;font-weight:700}
+            .table-body td:nth-child(4){grid-area:3/2}
+            .table-body td:nth-child(5){grid-area:3/3}
+            .table-body td:nth-child(5)::before{content:"Tờ/thửa "; color:#64748b}
+            .table-body td:nth-child(12){grid-area:3/4;justify-self:end;font-weight:700}
+            .table-body td:nth-child(8){grid-area:4/2/5/4}
+            .table-body td:nth-child(8)::before{content:"👤 "}
+            .table-body td:nth-child(7){grid-area:4/4;justify-self:end}
+            .table-body td:nth-child(7)::before{content:"📅 "}
+            .table-body td:nth-child(3){grid-area:5/2}
+            .table-body td:nth-child(3)::before{content:"Số TĐ: ";color:#64748b;font-weight:400}
+            .table-body td:nth-child(13){grid-area:5/3}
+            .table-body td:nth-child(14){grid-area:5/4;justify-self:end}
+            .table-body td:nth-child(14) .btn-act{padding:9px 18px;font-size:13px;margin:0}
+            .table-body td:nth-child(10),.table-body td:nth-child(11){display:none}
+            body:not(.role-admin) .table-body td:nth-child(1){display:none}
+        }
+        .table-container.open{transform:translateY(0)}`));
 })();
